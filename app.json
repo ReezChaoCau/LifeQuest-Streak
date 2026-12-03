@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "LifeQuest",
-    "slug": "lifequest",
+    "slug": "lifequest-streak",
     "scheme": "lifequest",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,7 +13,7 @@
       "infoPlist": {}
     },
     "android": {
-      "package": "com.lifequest.app",
+      "package": "com.reezchao.lifequest",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#0B0A08",
@@ -53,8 +53,9 @@
         }
       },
       "eas": {
-        "projectId": "ea94b777-0a78-440c-aed4-48eb3a2e7510"
+        "projectId": "d9df261a-df50-404d-a674-b0159791cd61"
       }
-    }
+    },
+    "owner": "reezchaocau"
   }
 }

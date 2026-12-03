@@ -44,3 +44,7 @@ yarn-error.*
 
 # Understand-Anything local graph
 .ua/
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
