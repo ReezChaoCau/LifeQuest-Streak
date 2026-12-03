@@ -143,6 +143,63 @@ Version 7 copies older unlock rows onto the matching milestones with a stored re
 
 Archiving hides an active quest from the log and keeps the row. A completed one-time quest stays in history. An active quest can be deleted only when it has no completion records and no sub quests.
 
+## Daily streak
+
+The daily streak is stored on the save (`streak_states`). It is separate from the Daily Streak achievement above, which still reads completion records and keeps its own milestones and rewards. Rules live in `src/domain/services/streakService.ts`. Numbers live in `src/domain/rules.ts`.
+
+### What counts
+
+Completing a system daily quest counts for that local day. Custom, weekly, main, and side quests do not count. The rule is the single predicate `countsTowardStreak`.
+
+The first counting completion of a local day adds 1 to the streak. Later completions the same day add nothing. The streak is a counter, not a count of dates: when the X2 Streak stat triggers, that day adds 2. The X2 chance is the sum of the stat on equipped items, capped at 15%, and it is rolled once, on the first counting completion of the day. Until items carry the stat, the chance is 0.
+
+A streak that starts from 0 opens a new run. The best streak is kept.
+
+### Breaking
+
+The day after the last counting day, the streak is still alive and at risk. When a whole local day passes with nothing counted, the streak breaks: the current streak becomes 0, and the lost value, its run, and the missed day are kept so the streak can be recovered.
+
+### Recovery
+
+One missed day can be recovered. The recovery must happen within the 2 local days after the missed day (the 48 hours after it ends), and every day after the missed day, up to yesterday, must have counted. Two missed days in a row cannot be recovered.
+
+Recovering joins the lost streak to anything counted since, and the original run continues, so milestone gifts already earned on it are not earned again. The repaired day itself adds nothing. One missed day can be recovered once.
+
+| Method | Cost | Limit |
+| --- | --- | --- |
+| Fitness challenge | Do one small exercise (push-ups, squats, pull-ups, plank, 2 km run) | Uses a free recovery. At most 2 a calendar month |
+| Watch an ad | Mock ad, for the demo | Uses a free recovery |
+| Recovery Shield (gold) | 1000 gold on hand. Lifetime gold earned does not change | None |
+| Recovery Shield (purchase) | Real money. Mocked for the demo: nothing is charged | None |
+
+Free recoveries per local calendar month depend on the streak that was lost:
+
+| Lost streak (at least) | Free recoveries a month |
+| ---: | ---: |
+| Below 10 | 0 |
+| 10 | 1 |
+| 50 | 2 |
+| 100 | 3 |
+| 200 | 5 |
+
+When the free recoveries or the fitness recoveries for the month are used up, only the shields remain.
+
+### Milestone gifts
+
+| Streak reached | Guaranteed item | Gacha rolls |
+| ---: | --- | ---: |
+| 7 | Uncommon or better | 1 |
+| 14 | Common or better | 1 |
+| 30 | Common or better | 2 |
+| 60 | Epic or better | 3 |
+| 90 | Legendary | 3 |
+
+A gift is earned when the streak reaches the milestone, including a day that jumps past it by 2. Each gift is earned once per run. A broken streak that is not recovered starts a new run, so the gifts can be earned again. Gifts wait in `streak_gifts` until the gacha engine opens them; opening a gift marks it claimed once.
+
+### Warnings and reminders
+
+The streak status is `idle` (no streak), `safe` (today counted), `at_risk` (a streak is running and today has not counted), `urgent` (at risk and the reminder time has passed), or `recoverable`. The reminder time is a local `HH:MM`, 20:00 by default, and can be turned off. On Android and iOS, push reminders are scheduled at that time for the next 3 days and rebuilt whenever the streak changes. Today's reminder is skipped once today counts. The web build shows the in-app status only.
+
 ## Equipment
 
 Three slots: weapon, armor, and accessory. A slot holds one item or nothing. An item equips only in its own slot. Equipping into a filled slot replaces the previous item, and that previous item stays owned. Unequipping clears the slot and leaves the item owned. An item the character does not own cannot be equipped. One item cannot fill two slots. The same catalog piece can be owned once. Empty slots add nothing.

@@ -1378,6 +1378,51 @@ export const en = {
     characterCreated: 'Your character has been written into the record.',
     saveExists: 'A save already exists for this account.',
   },
+  streak: {
+    status: {
+      idle: 'Complete a daily quest to start a streak.',
+      safe: 'Today counts. Your streak is safe.',
+      at_risk: 'Complete a daily quest today to keep your {{count}}-day streak.',
+      urgent: 'Your {{count}}-day streak ends at midnight. Complete a daily quest now.',
+      recoverable: 'Your {{count}}-day streak broke. You can still recover it until {{date}}.',
+    },
+    doubled: 'X2 Streak! Today added 2 to your streak.',
+    methods: {
+      fitness: 'Fitness challenge',
+      ad: 'Watch an ad',
+      shield_gold: 'Recovery Shield ({{cost}} gold)',
+      shield_purchase: 'Recovery Shield (purchase)',
+    },
+    refusals: {
+      streak_not_recoverable: 'This streak can no longer be recovered.',
+      no_free_recovery_left: 'No free recoveries are left this month.',
+      no_fitness_recovery_left: 'Both fitness recoveries for this month are used.',
+      not_enough_gold: 'You do not have enough gold for a Recovery Shield.',
+    },
+    challenges: {
+      'pushups-20': { title: '20 push-ups', description: 'Do 20 push-ups. Rest between sets if you need to.' },
+      'squats-30': { title: '30 squats', description: 'Do 30 bodyweight squats.' },
+      'pullups-5': { title: '5 pull-ups', description: 'Do 5 pull-ups, or 10 assisted ones.' },
+      'plank-60s': { title: '60-second plank', description: 'Hold a plank for one minute.' },
+      'run-2km': { title: 'Run 2 km', description: 'Run or jog 2 kilometres.' },
+    },
+    gift: 'Streak gift for {{count}} days',
+    reminders: {
+      channel: 'Streak reminders',
+      today: {
+        title: 'Your streak is waiting',
+        body: 'Complete a daily quest today to keep your {{count}}-day streak.',
+      },
+      recover: {
+        title: 'Your streak can still be saved',
+        body: 'Recover your {{count}}-day streak before the window closes.',
+      },
+      upcoming: {
+        title: 'Keep the streak going',
+        body: "Complete today's daily quest to keep your streak alive.",
+      },
+    },
+  },
   common: {
     gold: 'Gold',
     exp: 'EXP',

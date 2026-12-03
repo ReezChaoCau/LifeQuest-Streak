@@ -20,6 +20,8 @@ import {
 import { DomainError } from '@/domain/errors';
 import { questRewardNotice, type QuestRewardNotice } from '@/domain/services/rewardNotice';
 import { settleAchievements } from '@/game/achievements/settleAchievements';
+import { advanceStreak } from '@/game/commands/advanceStreak';
+import { countsTowardStreak } from '@/domain/services/streakService';
 import { periodKey } from '@/domain/services/recurrence';
 import { resolveQuestCompletion } from '@/domain/services/questService';
 import { planSystemQuestChanges } from '@/domain/services/systemQuestService';
@@ -156,6 +158,14 @@ export async function completeQuest(questId: string): Promise<QuestRewardNotice>
     listQuestCompletions(),
   ]);
   useQuestStore.getState().setLog(nextQuests, nextOccurrences, nextCompletions);
+  if (countsTowardStreak(outcome.result.quest)) {
+    try {
+      await advanceStreak(now);
+    } catch (error: unknown) {
+      // The quest reward is already saved. The next launch replays this completion into the streak.
+      console.warn('The streak could not be updated.', error);
+    }
+  }
   const notice = questRewardNotice(
     { ...outcome.result, character: outcome.character },
     outcome.grants,

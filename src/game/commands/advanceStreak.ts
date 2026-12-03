@@ -1,0 +1,45 @@
+import { getPlayer } from '@/data/repositories/playerRepository';
+import { getStreakState, listStreakGifts, saveStreakState } from '@/data/repositories/streakRepository';
+import { localDateKey } from '@/domain/services/recurrence';
+import {
+  emptyStreakState,
+  recordStreakActivity,
+  rollStreakDouble,
+  type StreakAdvance,
+} from '@/domain/services/streakService';
+import { currentStreakDoubleChance } from '@/game/streak/streakModifiers';
+import { grantDueStreakGifts, syncStreakReminders } from '@/game/streak/streakWriter';
+import { createId } from '@/lib/id';
+import { useStreakStore } from '@/stores/streakStore';
+
+/**
+ * Counts `now`'s local day toward the daily streak. Call it after a completion
+ * that `countsTowardStreak`. The first counting completion of the day rolls X2
+ * Streak; later ones the same day change nothing.
+ */
+export async function advanceStreak(now: Date, roll: () => number = Math.random): Promise<StreakAdvance> {
+  const updatedAt = now.toISOString();
+  const player = await getPlayer();
+  const stored = (await getStreakState(player.id)) ?? emptyStreakState(player.id, updatedAt);
+  const doubled = rollStreakDouble(await currentStreakDoubleChance(), roll());
+  const advance = recordStreakActivity(stored, localDateKey(now), {
+    doubled,
+    newRunId: createId(),
+    updatedAt,
+  });
+  if (advance.gained === 0) {
+    return advance;
+  }
+
+  await saveStreakState(advance.state);
+  const store = useStreakStore.getState();
+  const newGifts = await grantDueStreakGifts(advance.state, await listStreakGifts(player.id), updatedAt);
+
+  store.setState(advance.state);
+  store.setLastGainDoubled(advance.doubled);
+  if (newGifts.length > 0) {
+    store.addGifts(newGifts);
+  }
+  await syncStreakReminders();
+  return advance;
+}

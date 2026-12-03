@@ -9,6 +9,7 @@ import { listUnlockedAchievements } from '@/data/repositories/progressRepository
 import { getSetting } from '@/data/repositories/settingsRepository';
 import { assignSystemQuests } from '@/game/commands/assignSystemQuests';
 import { loadCampaignProgress } from '@/game/commands/loadCampaignProgress';
+import { loadStreak } from '@/game/commands/loadStreak';
 import { syncAdventureSkills } from '@/game/skills/syncAdventureSkills';
 import { applySavedLanguage, i18n, isAppLanguage } from '@/i18n';
 import { nowIso } from '@/lib/time';
@@ -59,6 +60,13 @@ async function bootstrapOnce(): Promise<void> {
   useInventoryStore.getState().setInventory(inventory, items);
   useProgressStore.getState().setUnlocked(unlockedAchievements);
   await loadCampaignProgress();
+  try {
+    await loadStreak(player.id);
+  } catch (error: unknown) {
+    // The streak must not block the save from opening. It loads again next launch,
+    // and completed dailies are replayed into it then.
+    console.warn('The streak could not be loaded.', error);
+  }
   useSessionStore.getState().setNeedsOnboarding(false);
 }
 

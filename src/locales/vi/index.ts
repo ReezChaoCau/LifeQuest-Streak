@@ -1380,6 +1380,51 @@ export const vi: Locale = {
     characterCreated: 'Nhân vật đã được ghi vào hồ sơ.',
     saveExists: 'Tài khoản này đã có một hồ sơ.',
   },
+  streak: {
+    status: {
+      idle: 'Hoàn thành một nhiệm vụ ngày để bắt đầu chuỗi.',
+      safe: 'Hôm nay đã được tính. Chuỗi của bạn an toàn.',
+      at_risk: 'Hoàn thành một nhiệm vụ ngày hôm nay để giữ chuỗi {{count}} ngày.',
+      urgent: 'Chuỗi {{count}} ngày sẽ mất lúc nửa đêm. Hãy hoàn thành một nhiệm vụ ngày ngay.',
+      recoverable: 'Chuỗi {{count}} ngày đã bị đứt. Bạn vẫn có thể cứu chuỗi đến hết ngày {{date}}.',
+    },
+    doubled: 'X2 Streak! Hôm nay chuỗi được cộng 2.',
+    methods: {
+      fitness: 'Thử thách thể lực',
+      ad: 'Xem quảng cáo',
+      shield_gold: 'Khiên hồi phục ({{cost}} vàng)',
+      shield_purchase: 'Khiên hồi phục (mua)',
+    },
+    refusals: {
+      streak_not_recoverable: 'Chuỗi này không còn cứu được nữa.',
+      no_free_recovery_left: 'Tháng này đã hết lượt cứu chuỗi miễn phí.',
+      no_fitness_recovery_left: 'Tháng này đã dùng hết hai lượt cứu chuỗi bằng thể lực.',
+      not_enough_gold: 'Bạn không đủ vàng để mua Khiên hồi phục.',
+    },
+    challenges: {
+      'pushups-20': { title: '20 cái hít đất', description: 'Hít đất 20 cái. Có thể nghỉ giữa các hiệp.' },
+      'squats-30': { title: '30 cái squat', description: 'Squat 30 cái không tạ.' },
+      'pullups-5': { title: '5 cái kéo xà', description: 'Kéo xà 5 cái, hoặc 10 cái có hỗ trợ.' },
+      'plank-60s': { title: 'Plank 60 giây', description: 'Giữ tư thế plank trong một phút.' },
+      'run-2km': { title: 'Chạy 2 km', description: 'Chạy hoặc chạy bộ nhẹ 2 ki-lô-mét.' },
+    },
+    gift: 'Quà chuỗi {{count}} ngày',
+    reminders: {
+      channel: 'Nhắc nhở chuỗi',
+      today: {
+        title: 'Chuỗi của bạn đang chờ',
+        body: 'Hoàn thành một nhiệm vụ ngày hôm nay để giữ chuỗi {{count}} ngày.',
+      },
+      recover: {
+        title: 'Chuỗi của bạn vẫn còn cứu được',
+        body: 'Hãy cứu chuỗi {{count}} ngày trước khi hết hạn.',
+      },
+      upcoming: {
+        title: 'Giữ vững chuỗi',
+        body: 'Hoàn thành nhiệm vụ ngày hôm nay để giữ chuỗi.',
+      },
+    },
+  },
   common: {
     gold: 'Vàng',
     exp: 'EXP',
