@@ -8,7 +8,7 @@ import { Panel, ProgressBar, Screen } from '@/components/ui';
 import { AppText } from '@/components/ui/AppText';
 import { experienceToAdvance } from '@/domain/services/levelService';
 import { AttributeAllocation } from '@/features/character/AttributeAllocation';
-import { EquipmentBoard } from '@/features/character/EquipmentBoard';
+import { EquipmentSummary } from '@/features/character/EquipmentSummary';
 import { ProfileEditor } from '@/features/character/ProfileEditor';
 import { SkillLoadout } from '@/features/character/SkillLoadout';
 import { formatNumber } from '@/lib/format';
@@ -82,7 +82,7 @@ export function CharacterScreen() {
         main={
           <>
             {identity}
-            <EquipmentBoard />
+            <EquipmentSummary />
             <SkillLoadout character={character} unlocked={unlockedSkills} />
             <AttributeAllocation character={character} inventory={inventory} items={items} />
           </>

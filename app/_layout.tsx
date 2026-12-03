@@ -14,6 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { AppShell } from '@/components/layout/AppShell';
+import { RevealHost } from '@/components/reveal/RevealHost';
 import { BootMessage } from '@/components/ui/BootMessage';
 import { AuthScreen } from '@/features/auth/AuthScreen';
 import { bootstrapGame, resetBootstrap } from '@/game/bootstrap';
@@ -176,7 +177,11 @@ export default function RootLayout() {
               <Stack.Screen name="quest/board" />
               <Stack.Screen name="campaign/battle" />
               <Stack.Screen name="character/skills" />
+              <Stack.Screen name="gacha" />
+              <Stack.Screen name="inventory" />
+              <Stack.Screen name="streak" />
             </Stack>
+            <RevealHost />
           </AppShell>
         </ThemeProvider>
       </SafeAreaProvider>
