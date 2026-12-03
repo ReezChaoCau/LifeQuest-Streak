@@ -1,7 +1,8 @@
+import { DomainError } from '@/domain/errors';
 import { PersistenceError } from '@/data/errors';
 import { supabase, throwIfError } from '@/data/supabase/client';
 import { parseEquipment, parseInventoryEntry, parseItem } from '@/domain/schemas';
-import type { Equipment, InventoryEntry, Item, PlayerInventory } from '@/domain/types';
+import type { Equipment, EquipmentSlot, InventoryEntry, Item, PlayerInventory } from '@/domain/types';
 
 interface ItemRow {
   id: string;
@@ -23,6 +24,9 @@ interface InventoryRow {
   item_id: string;
   quantity: number;
   acquired_at: string;
+  rolled_rarity: string | null;
+  bonus_stat: string | null;
+  bonus_percent: number | null;
 }
 
 interface EquipmentRow {
@@ -30,6 +34,9 @@ interface EquipmentRow {
   weapon_item_id: string | null;
   armor_item_id: string | null;
   accessory_item_id: string | null;
+  weapon_entry_id: string | null;
+  armor_entry_id: string | null;
+  accessory_entry_id: string | null;
 }
 
 function toItem(row: ItemRow): Item {
@@ -57,6 +64,7 @@ function toEntry(row: InventoryRow): InventoryEntry {
     itemId: row.item_id,
     quantity: row.quantity,
     acquiredAt: row.acquired_at,
+    roll: row.rolled_rarity ? { rarity: row.rolled_rarity, stat: row.bonus_stat, percent: row.bonus_percent } : undefined,
   });
 }
 
@@ -66,6 +74,7 @@ function toEquipment(row: EquipmentRow): Equipment {
     weaponItemId: row.weapon_item_id,
     armorItemId: row.armor_item_id,
     accessoryItemId: row.accessory_item_id,
+    entryIds: { weapon: row.weapon_entry_id, armor: row.armor_entry_id, accessory: row.accessory_entry_id },
   });
 }
 
@@ -83,7 +92,7 @@ export async function listItems(): Promise<Item[]> {
 export async function getInventory(playerId: string): Promise<PlayerInventory> {
   const { data: equipmentRow, error: equipmentError } = await supabase
     .from('equipment')
-    .select('player_id, weapon_item_id, armor_item_id, accessory_item_id')
+    .select('player_id, weapon_item_id, armor_item_id, accessory_item_id, weapon_entry_id, armor_entry_id, accessory_entry_id')
     .eq('player_id', playerId)
     .maybeSingle();
   throwIfError(equipmentError, 'Could not load equipment.');
@@ -93,7 +102,7 @@ export async function getInventory(playerId: string): Promise<PlayerInventory> {
 
   const { data: entryRows, error: entryError } = await supabase
     .from('inventory_entries')
-    .select('id, player_id, item_id, quantity, acquired_at')
+    .select('id, player_id, item_id, quantity, acquired_at, rolled_rarity, bonus_stat, bonus_percent')
     .eq('player_id', playerId)
     .order('acquired_at', { ascending: false });
   throwIfError(entryError, 'Could not load inventory.');
@@ -126,18 +135,15 @@ export async function insertInventoryEntry(entry: InventoryEntry): Promise<void>
   throwIfError(error, 'Could not add inventory item.');
 }
 
-export async function saveEquipment(equipment: Equipment): Promise<void> {
-  const { data, error } = await supabase
-    .from('equipment')
-    .update({
-      weapon_item_id: equipment.weaponItemId,
-      armor_item_id: equipment.armorItemId,
-      accessory_item_id: equipment.accessoryItemId,
-    })
-    .eq('player_id', equipment.playerId)
-    .select('player_id');
-  throwIfError(error, 'The equipment save could not be updated.');
-  if (!data?.length) {
-    throw new PersistenceError('The equipment save could not be updated.');
+export async function saveEquipmentSlot(slot: EquipmentSlot, entryId: string | null): Promise<void> {
+  const { error } = await supabase.rpc('set_equipment_slot', { p_slot: slot, p_entry_id: entryId });
+  throwIfError(error, 'The equipment slot could not be updated.');
+}
+
+export async function buyShopItem(itemId: string): Promise<void> {
+  const { error } = await supabase.rpc('buy_shop_item', { p_item_id: itemId });
+  if (error && ['item_unknown', 'already_owned', 'gold_short'].includes(error.message)) {
+    throw new DomainError(error.message);
   }
+  throwIfError(error, 'Could not buy equipment.');
 }

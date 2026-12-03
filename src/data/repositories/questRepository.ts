@@ -1,7 +1,8 @@
+import { toPlayer, type PlayerRow } from '@/data/repositories/playerRepository';
 import { PersistenceError } from '@/data/errors';
 import { requireUserId, supabase, throwIfError } from '@/data/supabase/client';
 import { parseQuest, parseQuestCompletion, parseQuestOccurrence } from '@/domain/schemas';
-import type { Quest, QuestCompletion, QuestOccurrence } from '@/domain/types';
+import type { Character, Quest, QuestCompletion, QuestOccurrence } from '@/domain/types';
 
 interface QuestRow {
   id: string;
@@ -287,22 +288,12 @@ export async function listQuestCompletions(): Promise<QuestCompletion[]> {
   return (data ?? []).map((row) => completionFromRow(row as CompletionRow));
 }
 
-export async function insertQuestCompletion(completion: QuestCompletion): Promise<void> {
-  parseQuestCompletion(completion);
-  const { error } = await supabase.from('quest_completions').insert({
-    id: completion.id,
-    quest_id: completion.questId,
-    player_id: completion.playerId,
-    occurrence_id: completion.occurrenceId,
-    experience_awarded: completion.experienceAwarded,
-    gold_awarded: completion.goldAwarded,
-    base_experience: completion.baseExperience,
-    bonus_experience: completion.bonusExperience,
-    bonus_lines: completion.bonusLines,
-    completed_at: completion.completedAt,
-    quest_type: completion.recordedQuestType,
-    category: completion.recordedCategory,
-    period_key: completion.recordedPeriodKey,
+export async function commitQuestReward(completion: QuestCompletion, character: Character, previousUpdate: string) {
+  const { data, error } = await supabase.rpc('commit_quest_reward', {
+    p_completion: parseQuestCompletion(completion), p_progress: character, p_previous_update: previousUpdate,
   });
-  throwIfError(error, 'Could not save quest completion.');
+  throwIfError(error, 'Could not commit quest rewards.');
+  return { player: toPlayer(data.player as PlayerRow), completion: parseQuestCompletion({
+    ...completion, goldAwarded: data.goldAwarded,
+  }) };
 }

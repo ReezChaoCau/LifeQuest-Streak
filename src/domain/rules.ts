@@ -58,3 +58,10 @@ export const CAMPAIGN_SKILL_MP_COST = 8;
 export const CAMPAIGN_RUN_BASE_CHANCE = 0.35;
 export const CAMPAIGN_RUN_AGILITY_FACTOR = 0.02;
 export const CAMPAIGN_RUN_MAX_CHANCE = 0.8;
+
+// Client previews. The gacha migration enforces the same rules at commit time.
+export const GACHA_ROLL_COST = 50;
+export const GACHA_BASE_ODDS = [45, 33, 15, 6, 1] as const;
+export const GACHA_MAX_LUCK_ODDS = [35, 28, 22, 11, 4] as const;
+export const GACHA_STAT_CAP = { coinBoost: 10, luckyRoll: 15, doubleStreak: 15 } as const;
+export const UPGRADE_SUCCESS = { common: 80, uncommon: 60, rare: 40, epic: 20, legendary: 0 } as const;

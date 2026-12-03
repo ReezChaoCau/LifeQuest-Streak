@@ -1,6 +1,6 @@
 import { getDatabase } from '@/data/db/client';
 import { getCharacterByPlayerId, saveCharacter } from '@/data/repositories/characterRepository';
-import { getPlayer, savePlayer } from '@/data/repositories/playerRepository';
+import { getPlayer, savePlayerName } from '@/data/repositories/playerRepository';
 import { DomainError } from '@/domain/errors';
 import { reviseCharacterProfileRecord } from '@/domain/services/characterService';
 import type { Character, Player } from '@/domain/types';
@@ -23,7 +23,7 @@ export async function reviseCharacterProfile(input: {
     const player = await getPlayer();
     const character = await getCharacterByPlayerId(player.id);
     const next = reviseCharacterProfileRecord(player, character, input, updatedAt);
-    await savePlayer(next.player);
+    next.player = await savePlayerName(next.player);
     await saveCharacter(next.character);
     published.player = next.player;
     published.character = next.character;

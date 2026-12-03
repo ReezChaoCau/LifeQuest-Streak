@@ -159,7 +159,18 @@ export interface Item {
   goldValue: number;
 }
 
+export const GACHA_STATS = ['coinBoost', 'luckyRoll', 'doubleStreak'] as const;
+export type GachaStat = (typeof GACHA_STATS)[number];
+
+export interface RolledBonus {
+  rarity: ItemRarity;
+  stat: GachaStat;
+  percent: number;
+}
+
 export interface InventoryEntry {
+  /** Shop and campaign pieces have no rolled bonus. */
+  roll?: RolledBonus;
   id: string;
   playerId: string;
   itemId: string;
@@ -168,6 +179,8 @@ export interface InventoryEntry {
 }
 
 export interface Equipment {
+  /** Older equipment records identify the sole shop copy by catalog id. */
+  entryIds?: Partial<Record<EquipmentSlot, string | null>>;
   playerId: string;
   weaponItemId: string | null;
   armorItemId: string | null;

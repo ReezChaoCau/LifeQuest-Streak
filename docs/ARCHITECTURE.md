@@ -51,7 +51,7 @@ Catalogs for classes, skills, achievements, system quests, and equipment remain 
 
 ## Consistency
 
-`bootstrapGame` is safe to call more than once after reset. A failed attempt can be retried. Commands still group writes in a sequential block; atomic multi-table Postgres RPCs can replace that later if needed.
+`bootstrapGame` is safe to call more than once after reset. A failed attempt can be retried. Gacha, shop purchases, base quest payouts and milestone grants commit through Postgres RPCs. Other commands can still group sequential writes.
 
 Screens may call `experienceToAdvance`, `getEffectiveStats`, `attributeBreakdown`, and `isSkillAvailable` to display a rule. They must not reimplement it.
 
@@ -64,3 +64,15 @@ Copy goes through i18next. Language is stored in the per-account `settings` tabl
 ## Why there is no query library
 
 The working set is one save, already in memory after startup. Commands update the stores when they finish writing, which keeps the screen and the cloud save on the same result.
+
+## Items and gacha integration
+
+Apply `supabase/migrations/20261203090000_items_and_gacha.sql` before serving this client. Inventory rows predating the migration retain their ownership and equipped catalog ids.
+
+| Caller | Contract |
+| --- | --- |
+| Draw or forge UI | Call `performGacha(requestId, { kind: 'roll' })` or `performGacha(requestId, { kind: 'upgrade', targetId, materialId, targetRarity })`. Generate one UUID per intentional action and reuse it for retries. The response contains the outcome, inventory entry id, catalog id, rarity, stat and percent. |
+| Inventory UI | Read `useInventoryStore`. Identify a copy by `entry.id`, equip it with `equipItem(entry.itemId, entry.id)`, and use `equippedEntry(inventory, slot)` for the active copy. |
+| Odds and streak consumers | `equippedGachaStats(inventory)` returns capped integer percentages. Pass `luckyRoll` to `gachaOdds` for previews and use `doubleStreak` for the daily streak decision. Postgres resolves actual draws and quest gold. |
+
+Run `psql -v ON_ERROR_STOP=1 -f scripts/check-gacha.sql` on a migrated local Supabase database for the transactional checks. The fixture rolls back.

@@ -1,6 +1,7 @@
 import { supabase, throwIfError } from '@/data/supabase/client';
 import { achievementStreakSchema, parseUnlockedAchievement } from '@/domain/schemas';
-import type { AchievementStreak, UnlockedAchievement } from '@/domain/types';
+import { toPlayer, type PlayerRow } from '@/data/repositories/playerRepository';
+import type { Character, AchievementStreak, UnlockedAchievement } from '@/domain/types';
 
 interface UnlockedRow {
   player_id: string;
@@ -43,17 +44,12 @@ export async function listUnlockedAchievements(
   return (data ?? []).map((row) => toUnlocked(row as UnlockedRow));
 }
 
-export async function insertUnlockedAchievement(unlocked: UnlockedAchievement): Promise<void> {
-  parseUnlockedAchievement(unlocked);
-  const { error } = await supabase.from('achievement_unlocks').insert({
-    player_id: unlocked.playerId,
-    achievement_id: unlocked.achievementId,
-    milestone_id: unlocked.milestoneId,
-    unlocked_at: unlocked.unlockedAt,
-    gold_awarded: unlocked.goldAwarded,
-    experience_awarded: unlocked.experienceAwarded,
-  });
-  throwIfError(error, 'Could not save achievement unlock.');
+export async function claimMilestones(unlocks: UnlockedAchievement[], character: Character, previousUpdate: string) {
+  const { data, error } = await supabase.rpc('claim_milestones', {
+    p_unlocks: unlocks.map(parseUnlockedAchievement), p_progress: character, p_previous_update: previousUpdate,
+  }).single();
+  throwIfError(error, 'Could not save milestone rewards.');
+  return toPlayer(data as PlayerRow);
 }
 
 export async function saveAchievementStreak(streak: AchievementStreak): Promise<void> {

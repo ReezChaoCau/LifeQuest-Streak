@@ -19,6 +19,13 @@ export function equippedItemId(equipment: Equipment, slot: EquipmentSlot): strin
   return equipment[SLOT_FIELD[slot]];
 }
 
+export function equippedEntry(inventory: PlayerInventory, slot: EquipmentSlot): InventoryEntry | undefined {
+  const itemId = equippedItemId(inventory.equipment, slot);
+  const copyId = inventory.equipment.entryIds?.[slot];
+  return inventory.entries.find((entry) =>
+    entry.itemId === itemId && (copyId ? entry.id === copyId : !entry.roll));
+}
+
 export function ownsItem(inventory: PlayerInventory, itemId: string): boolean {
   return inventory.entries.some((entry) => entry.itemId === itemId && entry.quantity >= 1);
 }
@@ -41,7 +48,7 @@ export function purchaseItemRecord(input: {
   purchasedAt: string;
 }): PurchaseResult {
   const item = findCatalogItem(input.itemId);
-  if (!item) {
+  if (!item || item.price === 0) {
     throw new DomainError('item_unknown');
   }
   if (ownsItem(input.inventory, item.id)) {
@@ -75,6 +82,8 @@ export function purchaseItemRecord(input: {
 }
 
 export interface EquipResult {
+  slot: EquipmentSlot;
+  entryId: string;
   inventory: PlayerInventory;
   itemId: string;
   replacedItemId: string | null;
@@ -88,6 +97,7 @@ export function equipItemRecord(
   inventory: PlayerInventory,
   itemId: string,
   slot?: EquipmentSlot,
+  entryId?: string,
 ): EquipResult {
   const item = findCatalogItem(itemId);
   if (!item) {
@@ -96,7 +106,9 @@ export function equipItemRecord(
   if (slot !== undefined && slot !== item.slot) {
     throw new DomainError('slot_mismatch');
   }
-  if (!ownsItem(inventory, item.id)) {
+  const entry = inventory.entries.find((copy) =>
+    copy.itemId === itemId && (!entryId || entryId === copy.id));
+  if (!entry) {
     throw new DomainError('not_owned');
   }
 
@@ -108,16 +120,21 @@ export function equipItemRecord(
 
   const field = SLOT_FIELD[item.slot];
   const current = inventory.equipment[field];
-  if (current === item.id) {
+  if (current === item.id && equippedEntry(inventory, item.slot)?.id === entry.id) {
     throw new DomainError('already_equipped');
   }
 
   return {
     itemId: item.id,
+    slot: item.slot,
+    entryId: entry.id,
     replacedItemId: current,
     inventory: {
       ...inventory,
-      equipment: { ...inventory.equipment, [field]: item.id },
+      equipment: {
+        ...inventory.equipment, [field]: item.id,
+        entryIds: { ...inventory.equipment.entryIds, [item.slot]: entry.id },
+      },
     },
   };
 }
@@ -141,7 +158,10 @@ export function unequipItemRecord(inventory: PlayerInventory, slot: EquipmentSlo
     itemId,
     inventory: {
       ...inventory,
-      equipment: { ...inventory.equipment, [SLOT_FIELD[slot]]: null },
+      equipment: {
+        ...inventory.equipment, [SLOT_FIELD[slot]]: null,
+        entryIds: { ...inventory.equipment.entryIds, [slot]: null },
+      },
     },
   };
 }

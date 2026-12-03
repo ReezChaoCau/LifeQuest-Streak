@@ -1,5 +1,5 @@
 import { ACHIEVEMENTS } from '@/domain/catalog/achievements';
-import { EQUIPMENT_CATALOG } from '@/domain/catalog/items';
+import { GACHA_CATALOG } from '@/domain/catalog/items';
 import { assertNever } from '@/domain/errors';
 import { applyExperience } from '@/domain/services/levelService';
 import { localDateKey, mondayOf } from '@/domain/services/recurrence';
@@ -79,7 +79,7 @@ const SCOPE_TYPES: Record<AchievementScope, ReadonlySet<MilestoneRequirement['ty
   attributes: new Set(['points_spent']),
 };
 
-const catalogItemIds = new Set(EQUIPMENT_CATALOG.map((item) => item.id));
+const catalogItemIds = new Set(GACHA_CATALOG.map((item) => item.id));
 
 export function pointsSpent(stats: CharacterStats): number {
   return STAT_KEYS.reduce((total, key) => total + Math.max(0, stats[key] - BASE_STAT_VALUE), 0);

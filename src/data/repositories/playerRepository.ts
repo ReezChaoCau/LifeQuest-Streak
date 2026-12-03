@@ -3,7 +3,7 @@ import { requireUserId, supabase, throwIfError } from '@/data/supabase/client';
 import { parsePlayer } from '@/domain/schemas';
 import type { Player } from '@/domain/types';
 
-interface PlayerRow {
+export interface PlayerRow {
   id: string;
   display_name: string;
   gold: number;
@@ -13,7 +13,7 @@ interface PlayerRow {
   updated_at: string;
 }
 
-function toPlayer(row: PlayerRow): Player {
+export function toPlayer(row: PlayerRow): Player {
   return parsePlayer({
     id: row.id,
     displayName: row.display_name,
@@ -59,20 +59,18 @@ export async function insertPlayer(player: Player): Promise<void> {
   throwIfError(error, 'Could not create the player save.');
 }
 
-export async function savePlayer(player: Player): Promise<void> {
-  const { data, error } = await supabase
-    .from('players')
-    .update({
-      display_name: player.displayName,
-      gold: player.gold,
-      lifetime_gold_earned: player.lifetimeGoldEarned,
-      onboarding_completed: player.onboardingCompleted,
-      updated_at: player.updatedAt,
-    })
-    .eq('id', player.id)
-    .select('id');
-  throwIfError(error, 'The player save could not be updated.');
-  if (!data?.length) {
-    throw new PersistenceError('The player save could not be updated.');
-  }
+export async function changeGold(goldDelta: number, earnedDelta: number): Promise<Player> {
+  const { data, error } = await supabase.rpc('change_gold', {
+    p_gold_delta: goldDelta, p_earned_delta: earnedDelta,
+  }).single();
+  throwIfError(error, 'The wallet could not be updated.');
+  return toPlayer(data as PlayerRow);
+}
+
+export async function savePlayerName(player: Player): Promise<Player> {
+  const { data, error } = await supabase.from('players')
+    .update({ display_name: player.displayName, updated_at: player.updatedAt })
+    .eq('id', player.id).select().single();
+  throwIfError(error, 'The player name could not be updated.');
+  return toPlayer(data as PlayerRow);
 }

@@ -19,7 +19,7 @@ const definitionSchema = z.object({
   id: z.string().min(1),
   slot: z.enum(EQUIPMENT_SLOTS),
   rarity: z.enum(ITEM_RARITIES),
-  price: z.number().int().positive(),
+  price: z.number().int().nonnegative(),
   statBonuses: characterStatsSchema,
 });
 
@@ -64,7 +64,13 @@ const CATALOG: readonly EquipmentDefinition[] = [
 
 export const EQUIPMENT_CATALOG: readonly EquipmentDefinition[] = CATALOG;
 
-const BY_ID = new Map(EQUIPMENT_CATALOG.map((item) => [item.id, item]));
+export const GACHA_CATALOG: readonly EquipmentDefinition[] = [
+  ...EQUIPMENT_CATALOG,
+  piece('ember-sabre', 'weapon', 'epic', 0, { strength: 3, agility: 2 }),
+  piece('astral-mantle', 'armor', 'legendary', 0, { wisdom: 3, vitality: 3 }),
+];
+
+const BY_ID = new Map(GACHA_CATALOG.map((item) => [item.id, item]));
 
 export function findCatalogItem(itemId: string): EquipmentDefinition | undefined {
   return BY_ID.get(itemId);

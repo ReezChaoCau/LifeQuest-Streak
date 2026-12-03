@@ -14,7 +14,7 @@ The app has five tabs.
 | Quests | The quest log and the quest board: the main story, today's dailies, this week's quests, accepted side quests, and quests the player wrote |
 | Story | Turn-based campaign stages (Attack / Skill / Run). Separate from the IRL Main Story quest board |
 | Character | Identity, attribute allocation, profile editing, equipment, inventory, and skills |
-| Rewards | Gold on hand, gold earned, and the equipment shop |
+| Rewards | Gold on hand, gold earned, the equipment shop, and gacha draws |
 | Progress | Level progress, milestone achievements, and reward history |
 
 ## What the player keeps
@@ -38,3 +38,8 @@ The app supports English and Vietnamese. The device language selects Vietnamese 
 The app opens on the five destinations. A device with an existing save goes to Home and keeps that save. A device with no save goes through onboarding, then Home. Mobile uses the bottom tab bar. Tablet and desktop use a left sidebar. Quest completion can still be committed through `completeQuest`.
 
 The screens show the save. The quest log can create, edit, complete, archive, and delete eligible custom quests. The game also posts a short main story, three daily quests, three weekly quests, and a board of side quests the player can accept. The character screen spends unspent attribute points, renames the character, and changes the avatar. The class stays as chosen. Each class has three passive skills, opened at levels 1, 5, and 10. A matching skill adds a small amount of experience when a quest is completed. A future level grants 3 attribute points. A save keeps the unspent points it already has. A completed quest shows the stored base experience, each passive bonus, the total, and the gold. When that completion also gains levels, the same notice shows the new level and the attribute points already granted. Dismissing it leaves the save unchanged. The rewards screen sells a fixed catalog of equipment for gold. The character screen equips and unequips owned pieces. Effective attributes include those bonuses. The stored attributes stay as allocated. The progress screen tracks milestone achievements. A milestone opens from gameplay and grants its stored gold and experience once. The reward notice shows quest rewards and any milestones that opened with them. Dismissing the notice leaves the save unchanged.
+
+
+### Items and gacha
+
+Players can spend quest gold on a random piece in Rewards, see the current odds, and equip the specific copy they prefer in Character. Rolled copies carry a permanent bonus. Character shows each copy's bonus and rarity and lets the player sacrifice a selected duplicate to attempt an upgrade. It displays the success chance and the two-copy loss condition before spending either copy. See [the game rules](GAME_RULES.md#gacha-and-duplicate-upgrades) for the economy.

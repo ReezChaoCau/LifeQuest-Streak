@@ -5,7 +5,7 @@ import {
   saveCharacter,
 } from '@/data/repositories/characterRepository';
 import { getInventory, insertInventoryEntry, listItems } from '@/data/repositories/inventoryRepository';
-import { getPlayer, savePlayer } from '@/data/repositories/playerRepository';
+import { getPlayer, changeGold } from '@/data/repositories/playerRepository';
 import { EQUIPMENT_CATALOG } from '@/domain/catalog/items';
 import { findCampaignStage } from '@/domain/catalog/campaign';
 import { DomainError } from '@/domain/errors';
@@ -94,11 +94,7 @@ export async function performCampaignAction(
 
   await db.withTransactionAsync(async () => {
     if (next.outcome === 'defeat') {
-      nextPlayer = {
-        ...nextPlayer,
-        gold: Math.max(0, nextPlayer.gold - rewards.goldLost),
-      };
-      await savePlayer(nextPlayer);
+      nextPlayer = await changeGold(-rewards.goldLost, 0);
     }
 
     if (next.outcome === 'victory') {
@@ -110,12 +106,7 @@ export async function performCampaignAction(
         unspentStatPoints: gained.unspentStatPoints,
         unspentSkillPoints: gained.unspentSkillPoints,
       };
-      nextPlayer = {
-        ...nextPlayer,
-        gold: nextPlayer.gold + rewards.gold,
-        lifetimeGoldEarned: nextPlayer.lifetimeGoldEarned + rewards.gold,
-      };
-      await savePlayer(nextPlayer);
+      nextPlayer = await changeGold(rewards.gold, rewards.gold);
       await saveCharacter(nextCharacter);
 
       if (rewards.lootItemId) {

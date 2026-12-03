@@ -10,8 +10,11 @@ import { InlineFeedback } from '@/components/ui/InlineFeedback';
 import { Panel } from '@/components/ui/Panel';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { findCatalogItem } from '@/domain/catalog/items';
-import { equippedItemId, ownsItem } from '@/domain/services/equipmentService';
-import { EQUIPMENT_SLOTS, type EquipmentSlot, type PlayerInventory } from '@/domain/types';
+import { GachaActionButton } from '@/features/equipment/GachaActionButton';
+import { UPGRADE_SUCCESS } from '@/domain/rules';
+import { upgradeMaterials } from '@/domain/services/gachaService';
+import { equippedEntry } from '@/domain/services/equipmentService';
+import { EQUIPMENT_SLOTS, type EquipmentSlot, type RolledBonus } from '@/domain/types';
 import { equipmentErrorMessage, formatStatBonuses } from '@/features/equipment/itemText';
 import { RARITY_COLOR } from '@/features/equipment/rarityColor';
 import { equipItem } from '@/game/commands/equipItem';
@@ -31,23 +34,30 @@ export function EquipmentBoard() {
     return null;
   }
 
-  const selected = selectedId ? findCatalogItem(selectedId) : undefined;
-  const occupiedId = selected ? equippedItemId(inventory.equipment, selected.slot) : null;
-  const replacing = selected !== undefined && occupiedId !== null && occupiedId !== selected.id;
+  const entry = inventory.entries.find((copy) => copy.id === selectedId);
+  const selected = entry ? findCatalogItem(entry.itemId) : undefined;
+  const occupied = selected ? equippedEntry(inventory, selected.slot) : undefined;
+  const replacing = occupied && occupied.id !== selectedId;
+  const targetRarity = entry?.roll?.rarity;
+  const materials = entry ? upgradeMaterials(inventory, entry) : [];
 
-  async function equip(itemId: string) {
+  function bonusText(bonus: RolledBonus) {
+    return t('gacha.bonus', { stat: t(`gacha.stats.${bonus.stat}`), percent: bonus.percent });
+  }
+
+  async function equip(itemId: string, copyId: string) {
     setBusy(true);
     setNotice(null);
     setError(null);
     try {
-      const result = await equipItem(itemId);
+      const result = await equipItem(itemId, copyId);
       const name = t(`items.${result.itemId}.name`);
       setNotice(
         result.replacedItemId
           ? t('equipment.replaced', { name, previous: t(`items.${result.replacedItemId}.name`) })
           : t('equipment.equippedFeedback', { name }),
       );
-      setSelectedId(result.itemId);
+      setSelectedId(copyId);
     } catch (caught) {
       setError(equipmentErrorMessage(caught, t));
     } finally {
@@ -76,15 +86,16 @@ export function EquipmentBoard() {
       <InlineFeedback message={error} tone="danger" />
       <Panel>
         {EQUIPMENT_SLOTS.map((slot) => {
-          const itemId = equippedItemId(inventory.equipment, slot);
-          const item = itemId ? findCatalogItem(itemId) : undefined;
+          const copy = equippedEntry(inventory, slot);
+          const item = copy ? findCatalogItem(copy.itemId) : undefined;
+          const rarity = copy?.roll?.rarity ?? item?.rarity;
           return (
             <View key={slot} style={styles.slot}>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
-                  if (item) {
-                    setSelectedId(item.id);
+                  if (copy) {
+                    setSelectedId(copy.id);
                   }
                 }}
                 style={({ pressed }) => [styles.slotCopy, pressed ? styles.pressed : null]}
@@ -94,12 +105,13 @@ export function EquipmentBoard() {
                 {item ? (
                   <AppText variant="caption" color={colors.goldBright}>
                     {formatStatBonuses(item.statBonuses, t)}
+                    {copy?.roll ? ` · ${bonusText(copy.roll)}` : null}
                   </AppText>
                 ) : null}
               </Pressable>
-              {item ? (
+              {item && rarity ? (
                 <View style={styles.slotMeta}>
-                  <Badge label={t(`rewards.rarities.${item.rarity}`)} color={RARITY_COLOR[item.rarity]} />
+                  <Badge label={t(`rewards.rarities.${rarity}`)} color={RARITY_COLOR[rarity]} />
                   <Button
                     label={t('equipment.unequip')}
                     tone="secondary"
@@ -123,13 +135,14 @@ export function EquipmentBoard() {
       ) : (
         inventory.entries.map((entry) => {
           const item = findCatalogItem(entry.itemId);
-          const equipped = item ? equippedItemId(inventory.equipment, item.slot) === item.id : false;
-          const selectedRow = entry.itemId === selectedId;
+          const equipped = item && equippedEntry(inventory, item.slot)?.id === entry.id;
+          const rarity = entry.roll?.rarity ?? item?.rarity;
+          const selectedRow = entry.id === selectedId;
           return (
             <Pressable
               key={entry.id}
               accessibilityRole="button"
-              onPress={() => setSelectedId(entry.itemId)}
+              onPress={() => setSelectedId(entry.id)}
               style={({ pressed }) => [selectedRow ? styles.selected : null, pressed ? styles.pressed : null]}
             >
               <Panel>
@@ -137,7 +150,7 @@ export function EquipmentBoard() {
                   <AppText variant="heading" style={styles.name}>
                     {item ? t(`items.${item.id}.name`) : t('character.unknownItem')}
                   </AppText>
-                  {item ? <Badge label={t(`rewards.rarities.${item.rarity}`)} color={RARITY_COLOR[item.rarity]} /> : null}
+                  {rarity ? <Badge label={t(`rewards.rarities.${rarity}`)} color={RARITY_COLOR[rarity]} /> : null}
                 </View>
                 {item ? (
                   <>
@@ -151,6 +164,7 @@ export function EquipmentBoard() {
                     </AppText>
                     <AppText variant="body" color={colors.goldBright}>
                       {formatStatBonuses(item.statBonuses, t)}
+                      {entry.roll ? ` · ${bonusText(entry.roll)}` : null}
                     </AppText>
                   </>
                 ) : null}
@@ -161,7 +175,7 @@ export function EquipmentBoard() {
       )}
 
       <Panel>
-        {selected && ownsItem(inventory, selected.id) ? (
+        {selected && entry ? (
           <View style={styles.detail}>
             <AppText variant="label">{t('equipment.detail')}</AppText>
             <AppText variant="heading">{t(`items.${selected.id}.name`)}</AppText>
@@ -169,10 +183,11 @@ export function EquipmentBoard() {
             <AppText variant="body" color={colors.goldBright}>
               {formatStatBonuses(selected.statBonuses, t)}
             </AppText>
-            {replacing && occupiedId ? (
-              <AppText variant="caption">{t('equipment.replaceHint', { name: t(`items.${occupiedId}.name`) })}</AppText>
+            {entry.roll ? <AppText variant="body">{bonusText(entry.roll)}</AppText> : null}
+            {replacing ? (
+              <AppText variant="caption">{t('equipment.replaceHint', { name: t(`items.${occupied.itemId}.name`) })}</AppText>
             ) : null}
-            {equippedItemId(inventory.equipment, selected.slot) === selected.id ? (
+            {occupied?.id === entry.id ? (
               <AppText variant="label" color={colors.sage}>
                 {t('equipment.equipped')}
               </AppText>
@@ -181,10 +196,26 @@ export function EquipmentBoard() {
                 label={replacing ? t('equipment.replace') : t('equipment.equip')}
                 disabled={busy}
                 onPress={() => {
-                  equip(selected.id).catch(() => undefined);
+                  equip(selected.id, entry.id).catch(() => undefined);
                 }}
               />
             )}
+            {targetRarity && materials.length > 0 ? (
+              <>
+                <AppText variant="caption">{t('gacha.upgradeRisk', { chance: UPGRADE_SUCCESS[targetRarity] })}</AppText>
+                {materials.map((material) => (
+                  <GachaActionButton key={entry.id + material.id}
+                    action={{ kind: 'upgrade', targetId: entry.id, materialId: material.id, targetRarity }}
+                    label={t('gacha.useCopy', {
+                      rarity: t(`rewards.rarities.${material.roll.rarity}`), bonus: bonusText(material.roll),
+                    })}
+                    onFeedback={(message, failed) => {
+                      setError(failed ? message : null);
+                      setNotice(failed ? null : message);
+                    }} />
+                ))}
+              </>
+            ) : null}
           </View>
         ) : (
           <AppText variant="caption">{t('equipment.selectHint')}</AppText>

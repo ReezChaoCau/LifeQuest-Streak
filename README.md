@@ -21,7 +21,7 @@
 - **Story campaign** — 5 chapters of turn combat (Attack / Skill / Run) with equipped active skills
 - **Skill tree** — One branching tree per class: passive / active / attribute nodes; adventure skills unlock by level; +2 skill points per level; max rank 5; up to 5 actives equipped
 - **Progression** — EXP, gold, levels, attribute points, passive quest bonuses
-- **Equipment shop & inventory** — buy, equip, unequip
+- **Equipment & gacha** — buy gear, draw from five rarities, equip individual copies, and upgrade duplicates
 - **Achievements & streaks** — milestones with one-time rewards
 - **Activity overview** — daily/weekly summary and calendar
 - **Localization** — English and Vietnamese
@@ -107,6 +107,7 @@ API keys alone are **not** enough. A fresh project needs schema, RLS, the item c
 2. Open **SQL Editor** and run the migration files **in order**:
    - [`supabase/migrations/20261130104207_lifequest_initial_schema.sql`](supabase/migrations/20261130104207_lifequest_initial_schema.sql) — tables, indexes, RLS, grants, item seed
    - [`supabase/migrations/20261130104936_auto_confirm_email_on_signup.sql`](supabase/migrations/20261130104936_auto_confirm_email_on_signup.sql) — confirm email on signup (no SMTP)
+   - [Items and gacha migration](supabase/migrations/20261203090000_items_and_gacha.sql) — rolled copies, equipment bonuses, upgrades, and quest payouts
 3. **Auth (choose one):**
    - Keep the auto-confirm trigger from step 2, **or**
    - Dashboard → **Authentication** → **Providers** → **Email** → turn **Confirm email** off (and you can skip the second migration).
@@ -122,7 +123,7 @@ What you get after the SQL:
 | --- | --- |
 | Tables | `players`, `characters`, quests / occurrences / completions, `items`, inventory / equipment, skills, achievements, campaign, `settings` |
 | RLS | Each signed-in user only reads/writes rows where `player_id` / `id` = `auth.uid()`; `items` is read-only for all authenticated users |
-| Seed | 12 shop items (ids match `src/domain/catalog/items.ts`) |
+| Seed | 12 shop items and 2 gacha exclusives (ids match `src/domain/catalog/items.ts`) |
 
 Optional CLI path (same SQL): install [Supabase CLI](https://supabase.com/docs/guides/cli), `supabase link --project-ref <ref>`, then `supabase db push`.
 
