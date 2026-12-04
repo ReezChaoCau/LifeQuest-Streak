@@ -27,3 +27,9 @@ export async function playGacha(requestId: string, action: GachaAction) {
   throwIfError(error, 'Could not play gacha.');
   return z.array(gachaResultSchema).min(1).max(10).parse(data);
 }
+
+export async function getUpgradeFailureStreak(): Promise<number> {
+  const { data, error } = await supabase.rpc('get_upgrade_failure_streak');
+  throwIfError(error, 'Could not load the upgrade chance.');
+  return z.number().int().nonnegative().parse(data);
+}

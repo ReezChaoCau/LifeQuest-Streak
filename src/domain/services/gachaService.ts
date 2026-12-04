@@ -1,4 +1,4 @@
-import { EXTRA_MATERIAL_SUCCESS, GACHA_BASE_ODDS, GACHA_MAX_LUCK_ODDS, GACHA_STAT_CAP, MAX_UPGRADE_MATERIALS, MAX_UPGRADE_SUCCESS, UPGRADE_PRIMARY_GAIN, UPGRADE_SUCCESS } from '@/domain/rules';
+import { EXTRA_MATERIAL_SUCCESS, GACHA_BASE_ODDS, GACHA_MAX_LUCK_ODDS, GACHA_STAT_CAP, MAX_UPGRADE_MATERIALS, MAX_UPGRADE_SUCCESS, UPGRADE_PITY_CAP, UPGRADE_PITY_START, UPGRADE_PITY_STEP, UPGRADE_PRIMARY_GAIN, UPGRADE_SUCCESS } from '@/domain/rules';
 import { equippedEntry } from '@/domain/services/equipmentService';
 import { EQUIPMENT_SLOTS, ITEM_RARITIES, type EquipmentSlot, type GachaStat, type InventoryEntry, type ItemRarity, type PlayerInventory, type RolledBonus } from '@/domain/types';
 
@@ -60,7 +60,8 @@ export function upgradePreview(roll: RolledBonus) {
   };
 }
 
-export function workshopSuccessChance(rarity: ItemRarity, materialCount: number): number {
+export function workshopSuccessChance(rarity: ItemRarity, materialCount: number, failures = 0): number {
   if (rarity === 'legendary' || materialCount < 1 || materialCount > MAX_UPGRADE_MATERIALS) return 0;
-  return Math.min(MAX_UPGRADE_SUCCESS, UPGRADE_SUCCESS[rarity] + EXTRA_MATERIAL_SUCCESS * (materialCount - 1));
+  return Math.min(MAX_UPGRADE_SUCCESS, UPGRADE_SUCCESS[rarity] + EXTRA_MATERIAL_SUCCESS * (materialCount - 1)
+    + Math.min(UPGRADE_PITY_CAP, Math.max(0, Math.floor(failures) - UPGRADE_PITY_START + 1) * UPGRADE_PITY_STEP));
 }
