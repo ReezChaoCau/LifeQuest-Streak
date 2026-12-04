@@ -16,7 +16,7 @@ import { GACHA_STAT_CAP } from '@/domain/rules';
 import { equippedEntry } from '@/domain/services/equipmentService';
 import { equippedGachaStats } from '@/domain/services/gachaService';
 import { EQUIPMENT_SLOTS, GACHA_STATS, ITEM_RARITIES, type EquipmentSlot, type InventoryEntry, type ItemRarity } from '@/domain/types';
-import { equipmentErrorMessage } from '@/features/equipment/itemText';
+import { formatGearEffects, equipmentErrorMessage } from '@/features/equipment/itemText';
 import { FilterChip } from '@/features/inventory/FilterChip';
 import { ItemDetail } from '@/features/inventory/ItemDetail';
 import { equipItem } from '@/game/commands/equipItem';
@@ -125,10 +125,6 @@ export function InventoryScreen() {
       onEquip={(itemId, entryId) => {
         equip(itemId, entryId).catch(() => undefined);
       }}
-      onFeedback={(message, failed) => {
-        if (failed) setNotice({ message, failed });
-      }}
-      onConsumed={() => setSelectedId(null)}
     />
   ) : null;
 
@@ -162,7 +158,7 @@ export function InventoryScreen() {
                   {rarity ? <RarityLabel rarity={rarity} /> : <AppText variant="caption">{t('inventory.emptyHint')}</AppText>}
                   {copy?.roll ? (
                     <AppText variant="caption" color={colors.goldBright}>
-                      {t('gacha.bonus', { stat: t(`gacha.stats.${copy.roll.stat}`), percent: copy.roll.percent })}
+                      {formatGearEffects(copy.roll, t)}
                     </AppText>
                   ) : null}
                 </Pressable>
@@ -278,6 +274,7 @@ export function InventoryScreen() {
   return (
     <Screen>
       {header}
+      <Button label={t('workshop.title')} tone="secondary" onPress={() => router.push('/upgrade')} />
       <InlineFeedback message={notice?.message ?? null} tone={notice?.failed ? 'danger' : 'success'} />
       {isMobile ? (
         <>

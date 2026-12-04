@@ -50,7 +50,7 @@ export function StreakScreen() {
 
   const hero = (
     <Panel style={[styles.hero, { borderColor: status.state === 'atRisk' ? tone.color : colors.lineStrong }]}>
-      <StreakFlame state={status.state} size={72} />
+      <StreakFlame state={status.state} dayRemaining={status.dayRemaining} size={72} />
       <AppText variant="display" style={styles.bigCount} color={status.days > 0 ? colors.ivory : colors.muted}>
         {status.days}
       </AppText>

@@ -1,22 +1,29 @@
+import { z } from 'zod';
+
 import { supabase, throwIfError } from '@/data/supabase/client';
 import { DomainError } from '@/domain/errors';
-import type { ItemRarity } from '@/domain/types';
+import type { GEAR_ROLL_COUNTS } from '@/domain/rules';
 import { gachaResultSchema } from '@/domain/schemas';
+import type { ItemRarity } from '@/domain/types';
 
 export type GachaAction =
-  | { kind: 'roll' }
-  | { kind: 'upgrade'; targetId: string; materialId: string; targetRarity: ItemRarity };
+  | { kind: 'roll'; count: (typeof GEAR_ROLL_COUNTS)[number] }
+  | { kind: 'upgrade'; targetId: string; materialIds: string[]; targetRarity: ItemRarity };
+
+export type GachaResult = z.infer<typeof gachaResultSchema>;
 
 export async function playGacha(requestId: string, action: GachaAction) {
-  const { data, error } = await supabase.rpc('play_gacha', {
-    p_request_id: requestId, p_action: action.kind,
-    p_target_id: action.kind === 'upgrade' ? action.targetId : null,
-    p_target_rarity: action.kind === 'upgrade' ? action.targetRarity : null,
-    p_material_id: action.kind === 'upgrade' ? action.materialId : null,
+  const upgrade = action.kind === 'upgrade' ? action : null;
+  const { data, error } = await supabase.rpc('play_gear_workshop', {
+    p_request_id: requestId,
+    p_roll_count: action.kind === 'roll' ? action.count : null,
+    p_target_id: upgrade?.targetId ?? null,
+    p_target_rarity: upgrade?.targetRarity ?? null,
+    p_material_ids: upgrade?.materialIds ?? [],
   });
   if (error && ['gold_short', 'invalid_material', 'upgrade_equipped', 'max_rarity', 'target_changed', 'request_invalid'].includes(error.message)) {
     throw new DomainError(error.message);
   }
   throwIfError(error, 'Could not play gacha.');
-  return gachaResultSchema.parse(data);
+  return z.array(gachaResultSchema).min(1).max(10).parse(data);
 }

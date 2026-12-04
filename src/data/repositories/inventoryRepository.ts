@@ -27,6 +27,8 @@ interface InventoryRow {
   rolled_rarity: string | null;
   bonus_stat: string | null;
   bonus_percent: number | null;
+  secondary_stat: string | null;
+  secondary_percent: number | null;
 }
 
 interface EquipmentRow {
@@ -64,7 +66,10 @@ function toEntry(row: InventoryRow): InventoryEntry {
     itemId: row.item_id,
     quantity: row.quantity,
     acquiredAt: row.acquired_at,
-    roll: row.rolled_rarity ? { rarity: row.rolled_rarity, stat: row.bonus_stat, percent: row.bonus_percent } : undefined,
+    roll: row.rolled_rarity ? {
+      rarity: row.rolled_rarity, stat: row.bonus_stat, percent: row.bonus_percent,
+      secondary: row.secondary_stat ? { stat: row.secondary_stat, percent: row.secondary_percent } : undefined,
+    } : undefined,
   });
 }
 
@@ -102,7 +107,7 @@ export async function getInventory(playerId: string): Promise<PlayerInventory> {
 
   const { data: entryRows, error: entryError } = await supabase
     .from('inventory_entries')
-    .select('id, player_id, item_id, quantity, acquired_at, rolled_rarity, bonus_stat, bonus_percent')
+    .select('id, player_id, item_id, quantity, acquired_at, rolled_rarity, bonus_stat, bonus_percent, secondary_stat, secondary_percent')
     .eq('player_id', playerId)
     .order('acquired_at', { ascending: false });
   throwIfError(entryError, 'Could not load inventory.');

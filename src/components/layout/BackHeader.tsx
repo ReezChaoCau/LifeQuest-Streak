@@ -11,7 +11,7 @@ interface BackHeaderProps {
   title: string;
   subtitle?: string;
   /** Where to go when the screen was opened directly and has no history. */
-  fallback: '/' | '/rewards' | '/character';
+  fallback: '/' | '/rewards' | '/character' | '/inventory';
 }
 
 /** Header for screens pushed on the stack: a back control and the usual title block. */

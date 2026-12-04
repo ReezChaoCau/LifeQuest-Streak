@@ -19,6 +19,7 @@ export interface StreakStatus {
   /** Time left before local midnight, when an unsecured streak breaks. */
   hoursLeft: number;
   minutesLeft: number;
+  dayRemaining: number;
   previousMilestone: number;
   nextMilestone: number | null;
   week: DayMark[];
@@ -53,6 +54,8 @@ export function useStreakStatus(): StreakStatus {
   const overview = activityOverview(quests, occurrences, completions, now);
   const days = view?.currentStreak ?? 0;
   const securedToday = view?.countedToday ?? false;
+  const dayStart = new Date(now);
+  dayStart.setHours(0, 0, 0, 0);
   const midnight = new Date(now);
   midnight.setHours(24, 0, 0, 0);
   const left = Math.max(0, Math.floor((midnight.getTime() - now.getTime()) / 60_000));
@@ -62,6 +65,7 @@ export function useStreakStatus(): StreakStatus {
     state: deriveStreakState(days, securedToday, Boolean(view?.bestStreak)),
     hoursLeft: Math.floor(left / 60),
     minutesLeft: left % 60,
+    dayRemaining: (midnight.getTime() - now.getTime()) / (midnight.getTime() - dayStart.getTime()),
     previousMilestone: milestones.findLast((mark) => mark <= days) ?? 0,
     nextMilestone: view?.nextMilestone?.days ?? (view ? null : milestones[0] ?? null),
     week: overview.week,

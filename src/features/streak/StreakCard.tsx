@@ -36,7 +36,7 @@ export function StreakCard() {
         style={({ pressed }) => [styles.summary, pressed ? styles.pressed : null]}
       >
         <View style={styles.row}>
-          <StreakFlame state={status.state} size={40} />
+          <StreakFlame state={status.state} dayRemaining={status.dayRemaining} size={40} />
           <View style={styles.copy}>
             <View style={styles.countRow}>
               <AppText variant="display" color={status.days > 0 ? colors.ivory : colors.muted}>

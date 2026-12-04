@@ -28,7 +28,7 @@ declare
   saved public.players;
 begin
   gift := public.open_streak_gift(gift_id);
-  assert gift->>'rarity' in ('uncommon','rare','epic','legendary');
+  assert gift->>'rarity' = 'common';
   assert (gift->>'bonusDraws')::int = 1;
   assert (select count(*) from public.inventory_entries)=2;
   assert public.open_streak_gift(gift_id)=gift;

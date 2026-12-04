@@ -23,7 +23,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { findCatalogItem } from '@/domain/catalog/items';
 import { ITEM_RARITIES, type ItemRarity } from '@/domain/types';
-import { formatStatBonuses } from '@/features/equipment/itemText';
+import { formatGearEffect, formatStatBonuses } from '@/features/equipment/itemText';
 import { useRevealStore, type Reveal } from '@/stores/revealStore';
 import { createThemedStyles, layout, spacing, useGameTheme } from '@/theme';
 
@@ -383,6 +383,11 @@ function RevealStage({ reveal, onClose }: { reveal: Reveal; onClose: () => void 
                   <AppText variant="heading" color={colors.goldBright} style={styles.center}>
                     {bonus}
                   </AppText>
+                  {reveal.secondary ? (
+                    <AppText variant="caption" color={colors.goldBright} style={styles.center}>
+                      {formatGearEffect(reveal.secondary, t)}
+                    </AppText>
+                  ) : null}
                   {item ? (
                     <AppText variant="caption" style={styles.center}>
                       {formatStatBonuses(item.statBonuses, t)}
