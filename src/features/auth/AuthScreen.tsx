@@ -92,7 +92,7 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void })
   return (
     <Screen>
       <View style={[styles.layout, !isMobile && styles.desktop]}>
-        <ImageBackground source={require('../../../assets/alpine-ridge.jpg')}
+        <ImageBackground source={require('../../../assets/lifequest-quest-world.png')}
           resizeMode="cover" style={[styles.hero, !isMobile && styles.heroDesktop]}>
           <View style={styles.heroOverlay} />
           <AppText variant="heading" color="#FFFFFF">LifeQuest</AppText>
