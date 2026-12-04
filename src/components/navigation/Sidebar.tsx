@@ -134,10 +134,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.sm,
-    borderRadius: 2,
+    borderRadius: 10,
   },
   itemCurrent: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceMuted,
   },
   itemPressed: {
     backgroundColor: colors.surfaceMuted,

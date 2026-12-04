@@ -1,7 +1,5 @@
-import { saveCharacter } from '@/data/repositories/characterRepository';
-import { savePlayer } from '@/data/repositories/playerRepository';
 import {
-  insertUnlockedAchievement,
+  claimMilestones,
   listUnlockedAchievements,
   saveAchievementStreak,
 } from '@/data/repositories/progressRepository';
@@ -78,11 +76,7 @@ export async function settleAchievements(input: {
     experienceAwarded: grant.experience,
   }));
   if (grants.length > 0) {
-    await savePlayer(rewarded.player);
-    await saveCharacter(rewarded.character);
-    for (const row of unlocks) {
-      await insertUnlockedAchievement(row);
-    }
+    rewarded.player = await claimMilestones(unlocks, rewarded.character, input.character.updatedAt);
   }
   if (input.scope === 'quest') {
     await saveAchievementStreak({

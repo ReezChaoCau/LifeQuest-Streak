@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ACHIEVEMENTS, findMilestone } from '../src/domain/catalog/achievements';
 import { CAMPAIGN_CHAPTERS, campaignStageCount, findCampaignStage } from '../src/domain/catalog/campaign';
 import { CHARACTER_CLASSES } from '../src/domain/catalog/classes';
-import { EQUIPMENT_CATALOG, findCatalogItem } from '../src/domain/catalog/items';
+import { EQUIPMENT_CATALOG, GACHA_CATALOG, findCatalogItem } from '../src/domain/catalog/items';
 import { SIDE_QUEST_TEMPLATES, SYSTEM_QUEST_TEMPLATES } from '../src/domain/catalog/systemQuests';
 import { SKILLS } from '../src/domain/catalog/skills';
 import { DomainError } from '../src/domain/errors';
@@ -72,7 +72,8 @@ import {
   skillsForClass,
   skillsForClassCategory,
 } from '../src/domain/services/skillService';
-import { equipItemRecord, purchaseItemRecord, unequipItemRecord } from '../src/domain/services/equipmentService';
+import { equippedGachaStats, gachaOdds, upgradeMaterials } from '../src/domain/services/gachaService';
+import { equippedEntry, equipItemRecord, purchaseItemRecord, unequipItemRecord } from '../src/domain/services/equipmentService';
 import { attributeBreakdown, classStatBonus, createBaseStats, equippedItems, getEffectiveStats } from '../src/domain/services/statsService';
 import { CHARACTER_CLASS_IDS, ITEM_RARITIES, QUEST_CATEGORIES, STAT_KEYS, type Character, type CharacterSkill, type Item, type Player, type PlayerInventory, type Quest, type QuestCompletion, type QuestOccurrence } from '../src/domain/types';
 
@@ -1662,6 +1663,36 @@ function checkRewardNotices(): void {
 
 checkRewardNotices();
 checkEquipment();
+checkGacha();
+
+function checkGacha(): void {
+  assert.deepEqual(new Set(GACHA_CATALOG.map((item) => item.rarity)), new Set(ITEM_RARITIES));
+  assert.deepEqual(gachaOdds(0), [45, 33, 15, 6, 1]);
+  assert.deepEqual(gachaOdds(15), [35, 28, 22, 11, 4]);
+  assert.deepEqual(gachaOdds(99), gachaOdds(15));
+  for (let luck = 0; luck <= 15; luck++) {
+    assert.ok(Math.abs(gachaOdds(luck).reduce((sum, value) => sum + value, 0) - 100) < 1e-9);
+  }
+  const bought = purchaseItemRecord({
+    inventory: emptyGear(), itemId: 'worn-blade', player: player({ gold: 100 }),
+    entryId: 'shop', purchasedAt: timestamp,
+  });
+  const first = { ...bought.entry, id: 'one', roll: { stat: 'doubleStreak', percent: 2, rarity: 'common' } as const };
+  const second = { ...first, id: 'two', roll: { stat: 'luckyRoll', percent: 3, rarity: 'common' } as const };
+  let inv = { ...bought.inventory, entries: [first, second, bought.entry] };
+  // A pre-migration equipped piece must not inherit a random duplicate's stat.
+  inv.equipment.weaponItemId = 'worn-blade';
+  assert.equal(equippedEntry(inv, 'weapon')?.id, 'shop');
+  assert.deepEqual(equippedGachaStats(inv), { coinBoost: 0, doubleStreak: 0, luckyRoll: 0 });
+  assert.deepEqual(upgradeMaterials(inv, first).map((entry) => entry.id), ['two']);
+  inv = equipItemRecord(inv, first.itemId, 'weapon', first.id).inventory;
+  assert.equal(equippedGachaStats(inv).doubleStreak, 2);
+  assert.deepEqual(upgradeMaterials(inv, second), []);
+  inv = equipItemRecord(inv, second.itemId, 'weapon', second.id).inventory;
+  assert.deepEqual(equippedGachaStats(inv), { coinBoost: 0, doubleStreak: 0, luckyRoll: 3 });
+  assert.deepEqual(upgradeMaterials(inv, second), []);
+  assert.equal(equippedGachaStats(unequipItemRecord(inv, 'weapon').inventory).luckyRoll, 0);
+}
 
 function checkEquipment(): void {
   assert.equal(EQUIPMENT_CATALOG.length, 12);

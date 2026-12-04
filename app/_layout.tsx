@@ -2,7 +2,7 @@ import 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import '@/i18n';
 
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -25,9 +25,9 @@ import { colors } from '@/theme/tokens';
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 const navigationTheme = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     background: colors.background,
     card: colors.backgroundRaised,
     primary: colors.gold,
@@ -97,7 +97,7 @@ export default function RootLayout() {
   if (errorMessage) {
     return (
       <View style={styles.boot}>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <BootMessage
           title={t('notifications.roadClosed')}
           message={errorMessage}
@@ -140,7 +140,7 @@ export default function RootLayout() {
     return (
       <GestureHandlerRootView style={styles.root}>
         <SafeAreaProvider>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <AuthScreen
             onAuthenticated={() => {
               setBooted(false);
@@ -160,7 +160,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <ThemeProvider value={navigationTheme}>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <AppShell>
             <Stack
               screenOptions={{

@@ -1,6 +1,6 @@
 import { getDatabase } from '@/data/db/client';
 import { getCharacterByPlayerId, listCharacterSkills } from '@/data/repositories/characterRepository';
-import { getInventory, saveEquipment } from '@/data/repositories/inventoryRepository';
+import { getInventory, saveEquipmentSlot } from '@/data/repositories/inventoryRepository';
 import { getPlayer } from '@/data/repositories/playerRepository';
 import { DomainError } from '@/domain/errors';
 import { achievementRewardNotice } from '@/domain/services/rewardNotice';
@@ -28,7 +28,8 @@ export async function unequipItem(slot: EquipmentSlot): Promise<UnequipResult> {
     const inventory = await getInventory(player.id);
     const skills = await listCharacterSkills(character.id);
     const result = unequipItemRecord(inventory, slot);
-    await saveEquipment(result.inventory.equipment);
+    await saveEquipmentSlot(slot, null);
+    result.inventory = await getInventory(player.id);
     const unlockedAt = nowIso();
     const settlement = await settleAchievements({
       player,

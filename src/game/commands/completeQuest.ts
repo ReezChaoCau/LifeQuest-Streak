@@ -2,19 +2,17 @@ import { getDatabase } from '@/data/db/client';
 import {
   getCharacterByPlayerId,
   listCharacterSkills,
-  saveCharacter,
 } from '@/data/repositories/characterRepository';
-import { getPlayer, savePlayer } from '@/data/repositories/playerRepository';
+import { getPlayer } from '@/data/repositories/playerRepository';
 import {
   countCompletedQuests,
   getQuestById,
   insertOccurrence,
   insertQuest,
-  insertQuestCompletion,
+  commitQuestReward,
   listQuestCompletions,
   listOccurrences,
   listQuests,
-  saveOccurrence,
   saveQuest,
 } from '@/data/repositories/questRepository';
 import { DomainError } from '@/domain/errors';
@@ -81,6 +79,8 @@ export async function completeQuest(questId: string): Promise<QuestRewardNotice>
           completedAt: null,
         };
         await insertOccurrence(occurrence);
+        // Another device can insert the same period first with a different UUID.
+        occurrence = (await listOccurrences()).find((row) => row.questId === quest.id && row.periodKey === key) ?? null;
       }
     }
 
@@ -101,13 +101,9 @@ export async function completeQuest(questId: string): Promise<QuestRewardNotice>
       occurrences,
     });
 
-    await savePlayer(result.player);
-    await saveCharacter(result.character);
-    await saveQuest(result.quest);
-    if (result.occurrence) {
-      await saveOccurrence(result.occurrence);
-    }
-    await insertQuestCompletion(result.completion);
+    const saved = await commitQuestReward(result.completion, result.character, character.updatedAt);
+    result.player = saved.player;
+    result.completion = saved.completion;
     const withCompletion = quests.map((item) => (item.id === result.quest.id ? result.quest : item));
     const plan = planSystemQuestChanges(withCompletion, now, completedAt, createId);
     for (const created of plan.created) {

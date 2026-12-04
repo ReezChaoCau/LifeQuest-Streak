@@ -153,7 +153,8 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   identityPanel: {
-    borderColor: colors.lineStrong,
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.line,
   },
   identity: {
     flexDirection: 'row',

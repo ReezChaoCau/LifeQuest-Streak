@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ImageBackground, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/ui/AppText';
@@ -9,12 +9,14 @@ import { Screen } from '@/components/ui/Screen';
 import { TextField } from '@/components/ui/TextField';
 import { supabase } from '@/data/supabase/client';
 import { LanguagePicker } from '@/features/settings/LanguagePicker';
+import { useLayoutMode } from '@/layout/useLayoutMode';
 import { colors, spacing } from '@/theme';
 
 type Mode = 'signIn' | 'signUp';
 
 export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
   const { t } = useTranslation();
+  const { isMobile } = useLayoutMode();
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -88,65 +90,83 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void })
   };
 
   return (
-    <Screen width="form">
-      <View style={styles.hero}>
-        <AppText variant="display">LifeQuest</AppText>
-        <AppText variant="body" color={colors.parchment}>
-          {t(mode === 'signIn' ? 'auth.signInBody' : 'auth.signUpBody')}
-        </AppText>
+    <Screen>
+      <View style={[styles.layout, !isMobile && styles.desktop]}>
+        <ImageBackground source={require('../../../assets/lifequest-quest-world.png')}
+          resizeMode="cover" style={[styles.hero, !isMobile && styles.heroDesktop]}>
+          <View style={styles.heroOverlay} />
+          <AppText variant="heading" color="#FFFFFF">LifeQuest</AppText>
+          <AppText
+            variant="display"
+            color="#FFFFFF"
+            style={[styles.statement, isMobile ? styles.statementMobile : null]}
+          >
+            {t('auth.heroTitle')}
+          </AppText>
+        </ImageBackground>
+        <Panel style={[styles.form, !isMobile && styles.formDesktop]}>
+          <AppText variant="title">{t(mode === 'signIn' ? 'auth.signIn' : 'auth.signUp')}</AppText>
+          <AppText variant="caption">{t(mode === 'signIn' ? 'auth.signInBody' : 'auth.signUpBody')}</AppText>
+          <LanguagePicker />
+          <TextField
+            autoCapitalize="none"
+            keyboardType="email-address"
+            label={t('auth.email')}
+            onChangeText={setEmail}
+            placeholder={t('auth.emailPlaceholder')}
+            value={email}
+          />
+          <TextField
+            autoCapitalize="none"
+            label={t('auth.password')}
+            onChangeText={setPassword}
+            placeholder={t('auth.passwordPlaceholder')}
+            secureTextEntry
+            value={password}
+          />
+          {error ? (
+            <AppText variant="caption" color={colors.danger}>
+              {error}
+            </AppText>
+          ) : null}
+          {info ? (
+            <AppText variant="caption" color={colors.sage}>
+              {info}
+            </AppText>
+          ) : null}
+          <Button
+            disabled={busy}
+            label={busy ? t('auth.working') : t(mode === 'signIn' ? 'auth.signIn' : 'auth.signUp')}
+            onPress={() => {
+              void submit();
+            }}
+          />
+          <Button
+            label={t(mode === 'signIn' ? 'auth.needAccount' : 'auth.haveAccount')}
+            tone="secondary"
+            onPress={() => {
+              setMode(mode === 'signIn' ? 'signUp' : 'signIn');
+              setError(null);
+              setInfo(null);
+            }}
+          />
+        </Panel>
       </View>
-
-      <Panel>
-        <LanguagePicker />
-        <TextField
-          autoCapitalize="none"
-          keyboardType="email-address"
-          label={t('auth.email')}
-          onChangeText={setEmail}
-          placeholder={t('auth.emailPlaceholder')}
-          value={email}
-        />
-        <TextField
-          autoCapitalize="none"
-          label={t('auth.password')}
-          onChangeText={setPassword}
-          placeholder={t('auth.passwordPlaceholder')}
-          secureTextEntry
-          value={password}
-        />
-        {error ? (
-          <AppText variant="caption" color={colors.danger}>
-            {error}
-          </AppText>
-        ) : null}
-        {info ? (
-          <AppText variant="caption" color={colors.sage}>
-            {info}
-          </AppText>
-        ) : null}
-        <Button
-          label={busy ? t('auth.working') : t(mode === 'signIn' ? 'auth.signIn' : 'auth.signUp')}
-          onPress={() => {
-            void submit();
-          }}
-        />
-        <Button
-          label={t(mode === 'signIn' ? 'auth.needAccount' : 'auth.haveAccount')}
-          tone="secondary"
-          onPress={() => {
-            setMode(mode === 'signIn' ? 'signUp' : 'signIn');
-            setError(null);
-            setInfo(null);
-          }}
-        />
-      </Panel>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  layout: { gap: spacing.xl },
+  desktop: { flexDirection: 'row', marginVertical: spacing.xxxl },
   hero: {
-    gap: spacing.sm,
-    marginBottom: spacing.lg,
+    minHeight: 178, padding: spacing.lg, justifyContent: 'space-between',
+    backgroundColor: colors.goldBright, borderRadius: 18, overflow: 'hidden',
   },
+  heroDesktop: { flex: 1.1, minHeight: 470, padding: spacing.xxl },
+  heroOverlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(9, 43, 100, 0.64)' },
+  statement: { maxWidth: 400, marginTop: spacing.xxl },
+  statementMobile: { fontSize: 28, lineHeight: 34, letterSpacing: -0.7, marginTop: spacing.lg },
+  form: { justifyContent: 'center', gap: spacing.lg },
+  formDesktop: { flex: 1, padding: spacing.xxl },
 });

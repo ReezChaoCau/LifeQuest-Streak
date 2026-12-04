@@ -1,6 +1,6 @@
 import { getDatabase } from '@/data/db/client';
 import { getCharacterByPlayerId, listCharacterSkills } from '@/data/repositories/characterRepository';
-import { getInventory, saveEquipment } from '@/data/repositories/inventoryRepository';
+import { getInventory, saveEquipmentSlot } from '@/data/repositories/inventoryRepository';
 import { getPlayer } from '@/data/repositories/playerRepository';
 import { DomainError } from '@/domain/errors';
 import { achievementRewardNotice } from '@/domain/services/rewardNotice';
@@ -14,7 +14,7 @@ import { useRewardNoticeStore } from '@/stores/rewardNoticeStore';
 import { useSkillNoticeStore, useSkillStore } from '@/stores/skillStore';
 
 /** Equip an owned item. The character's stored attributes are left as they are. */
-export async function equipItem(itemId: string): Promise<EquipResult> {
+export async function equipItem(itemId: string, entryId?: string): Promise<EquipResult> {
   const db = await getDatabase();
   const published: {
     result: EquipResult | null;
@@ -26,8 +26,9 @@ export async function equipItem(itemId: string): Promise<EquipResult> {
     const character = await getCharacterByPlayerId(player.id);
     const inventory = await getInventory(player.id);
     const skills = await listCharacterSkills(character.id);
-    const result = equipItemRecord(inventory, itemId);
-    await saveEquipment(result.inventory.equipment);
+    const result = equipItemRecord(inventory, itemId, undefined, entryId);
+    await saveEquipmentSlot(result.slot, result.entryId);
+    result.inventory = await getInventory(player.id);
     const unlockedAt = nowIso();
     const settlement = await settleAchievements({
       player,

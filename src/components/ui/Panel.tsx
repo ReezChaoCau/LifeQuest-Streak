@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
+import { useLayoutMode } from '@/layout/useLayoutMode';
 
 interface PanelProps {
   children: ReactNode;
@@ -9,12 +10,9 @@ interface PanelProps {
 }
 
 export function Panel({ children, style }: PanelProps) {
+  const { isMobile } = useLayoutMode();
   return (
-    <View style={[styles.panel, style]}>
-      <View style={[styles.corner, styles.topLeft]} />
-      <View style={[styles.corner, styles.topRight]} />
-      <View style={[styles.corner, styles.bottomLeft]} />
-      <View style={[styles.corner, styles.bottomRight]} />
+    <View style={[styles.panel, isMobile ? styles.mobilePanel : null, style]}>
       {children}
     </View>
   );
@@ -25,38 +23,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: radius.xs,
-    padding: spacing.lg,
+    borderRadius: radius.sm,
+    padding: spacing.xl,
     gap: spacing.md,
   },
-  corner: {
-    position: 'absolute',
-    width: 12,
-    height: 12,
-    borderColor: colors.gold,
-  },
-  topLeft: {
-    top: -1,
-    left: -1,
-    borderTopWidth: 1,
-    borderLeftWidth: 1,
-  },
-  topRight: {
-    top: -1,
-    right: -1,
-    borderTopWidth: 1,
-    borderRightWidth: 1,
-  },
-  bottomLeft: {
-    bottom: -1,
-    left: -1,
-    borderBottomWidth: 1,
-    borderLeftWidth: 1,
-  },
-  bottomRight: {
-    bottom: -1,
-    right: -1,
-    borderBottomWidth: 1,
-    borderRightWidth: 1,
+  mobilePanel: {
+    padding: spacing.lg,
   },
 });

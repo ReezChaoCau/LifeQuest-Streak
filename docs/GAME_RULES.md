@@ -129,7 +129,7 @@ An active, unarchived quest can be completed when its rules allow it. A daily or
 - Applies the experience, including any level gains
 - Opens any achievement milestones the new totals satisfy, then grants each new milestone's gold and experience once
 
-The completion record, the balance, the quest status, and any milestones opened by that completion are one transaction. A second attempt finds the quest or occurrence already complete, or hits the unique completion row, and rolls the transaction back. No partial reward remains. Each completion record counts toward quest achievements, including each daily or weekly occurrence. The count uses the quest type and category stored on the completion. Editing the quest later does not change that record or a milestone that already opened.
+The base payout, completion record, character progression and quest or occurrence status commit together. Each batch of new milestone unlocks and its rewards commits in a subsequent transaction. A second attempt finds the quest or occurrence already complete, or hits the unique completion row, and rolls the transaction back. No partial reward remains. Each completion record counts toward quest achievements, including each daily or weekly occurrence. The count uses the quest type and category stored on the completion. Editing the quest later does not change that record or a milestone that already opened.
 
 Achievement experience is applied after the quest reward and can level the character. It does not open further milestones in the same transaction. Dismissing the reward notice does not grant the quest reward or the milestone reward again.
 
@@ -145,7 +145,7 @@ Archiving hides an active quest from the log and keeps the row. A completed one-
 
 ## Equipment
 
-Three slots: weapon, armor, and accessory. A slot holds one item or nothing. An item equips only in its own slot. Equipping into a filled slot replaces the previous item, and that previous item stays owned. Unequipping clears the slot and leaves the item owned. An item the character does not own cannot be equipped. One item cannot fill two slots. The same catalog piece can be owned once. Empty slots add nothing.
+Three slots: weapon, armor, and accessory. A slot holds one item or nothing. An item equips only in its own slot. Equipping into a filled slot replaces the previous item, and that previous item stays owned. Unequipping clears the slot and leaves the item owned. An item the character does not own cannot be equipped. One item cannot fill two slots. Shop purchases are limited to pieces the player does not own. Rolled copies can repeat. Empty slots add nothing.
 
 The shop sells twelve fixed pieces. A purchase checks the catalog, rejects a second copy, and rejects a price the gold on hand cannot cover. It then subtracts that price from gold on hand and adds the item, in one transaction. Lifetime gold earned does not change. A failed purchase leaves the gold and the inventory as they were. Buying does not equip the item. Epic and legendary are rarities the model can show. This catalog does not sell them.
 
@@ -164,7 +164,7 @@ The shop sells twelve fixed pieces. A purchase checks the catalog, rejects a sec
 | Swift Band | Accessory | Uncommon | +1 AGI, +1 WIS | 110 |
 | Heartwood Locket | Accessory | Rare | +1 VIT, +2 WIS, +1 STR | 200 |
 
-A new save starts with empty inventory and empty slots. Opening the app does not grant a piece. Quest rewards are unchanged.
+A new save starts with empty inventory and empty slots. Opening the app does not grant a piece. Equipped Coin Boost applies when a quest is completed.
 
 ## Achievements
 
@@ -192,3 +192,22 @@ Each battle is turn-based. The player chooses Attack, Skill, or Run. Attack deal
 - Completing a quest that is not active
 - A quest with a blank title, an impossible due date, a parent that is not an open main quest, or a nested main quest
 - Completing a quest that is not active, repeating a completion, or completing a main quest while a required sub quest is open
+
+## Gacha and duplicate upgrades
+
+A draw costs **50 gold on hand** and grants one unequipped copy. All twelve shop pieces can drop, plus the Epic Ember Sabre (+3 STR, +2 AGI) and Legendary Astral Mantle (+3 WIS, +3 VIT). Draws first choose a rarity, then choose uniformly from that tier. Every copy has a separate inventory id, even when the player already owns the same model.
+
+| Rarity | Base draw chance | At 15% Lucky Roll | Upgrade success to next tier |
+| --- | ---: | ---: | ---: |
+| Common | 45% | 35% | 80% |
+| Uncommon | 33% | 28% | 60% |
+| Rare | 15% | 22% | 40% |
+| Epic | 6% | 11% | 20% |
+| Legendary | 1% | 4% | Max tier |
+
+A roll chooses Coin Boost, Lucky Roll or Double Streak with equal probability. Number tiers 1–5 in the order above. The random stat is a whole percent from 1 to tier × 2 for Coin Boost or tier × 3 for the other stats. The bonus belongs to that copy permanently and is active while it occupies its weapon, armor or accessory slot. Shop and campaign pieces retain their original combat attributes.
+
+- **Coin Boost** adds `floor(base quest gold × equipped percent / 100)` to both spendable and lifetime gold. The sum across slots is capped at 10%. Each actual one-time or recurring completion records its final award. Purchases, campaign payouts and achievement grants use their normal amounts.
+- **Lucky Roll** is capped at 15% across slots. At intermediate values the five odds interpolate linearly between the two table columns. At 15%, exactly 15 percentage points move from Common/Uncommon to Rare/Epic/Legendary.
+- **Double Streak** exposes an equipped chance capped at 15% for the streak engine. The streak command owns the once-per-day decision.
+- **Upgrade** takes a target and one distinct rolled copy of the same catalog item. Both must be unequipped. Success consumes the material, promotes the target one tier, and increases its existing bonus by 2 percentage points for Coin Boost or 3 for the other stats, up to the stat cap. Combat attributes come from the model. Failure consumes both selected copies. The material's rarity does not affect the chance.

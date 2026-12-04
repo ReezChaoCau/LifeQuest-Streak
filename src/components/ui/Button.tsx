@@ -91,6 +91,9 @@ const styles = StyleSheet.create({
   },
   label: {
     textAlign: 'center',
+    textTransform: 'none',
+    fontSize: 14,
+    lineHeight: 20,
     flexShrink: 1,
   },
 });

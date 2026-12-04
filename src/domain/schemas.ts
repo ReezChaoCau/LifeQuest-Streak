@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { GACHA_STAT_CAP } from '@/domain/rules';
+
 import type {
   Achievement,
   Character,
@@ -20,6 +22,7 @@ import {
   CHARACTER_CLASS_IDS,
   EQUIPMENT_SLOTS,
   ITEM_RARITIES,
+  GACHA_STATS,
   QUEST_CATEGORIES,
   QUEST_DIFFICULTIES,
   QUEST_RECURRENCES,
@@ -164,7 +167,14 @@ export const itemSchema = z.object({
   goldValue: z.number().int().nonnegative(),
 });
 
+export const rolledBonusSchema = z.object({
+  rarity: z.enum(ITEM_RARITIES),
+  stat: z.enum(GACHA_STATS),
+  percent: z.number().int().positive(),
+}).refine((roll) => roll.percent <= GACHA_STAT_CAP[roll.stat]);
+
 export const inventoryEntrySchema = z.object({
+  roll: rolledBonusSchema.optional(),
   id: z.string().min(1),
   playerId: z.string().min(1),
   itemId: z.string().min(1),
@@ -173,6 +183,7 @@ export const inventoryEntrySchema = z.object({
 });
 
 export const equipmentSchema = z.object({
+  entryIds: z.partialRecord(z.enum(EQUIPMENT_SLOTS), z.string().min(1).nullable()).optional(),
   playerId: z.string().min(1),
   weaponItemId: z.string().min(1).nullable(),
   armorItemId: z.string().min(1).nullable(),
@@ -303,3 +314,9 @@ export function parseAchievement(value: unknown): Achievement {
 export function parseUnlockedAchievement(value: unknown): UnlockedAchievement {
   return unlockedAchievementSchema.parse(value);
 }
+
+export const gachaResultSchema = z.object({
+  entryId: z.uuid(),
+  itemId: z.string().min(1),
+  outcome: z.enum(['rolled', 'upgraded', 'destroyed']),
+}).and(rolledBonusSchema);

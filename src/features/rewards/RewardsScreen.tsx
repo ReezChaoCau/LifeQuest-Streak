@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { DestinationHeader } from '@/components/layout/DestinationHeader';
 import { CoinMark, Panel, Screen } from '@/components/ui';
 import { AppText } from '@/components/ui/AppText';
+import { GachaPanel } from '@/features/rewards/GachaPanel';
 import { EquipmentShop } from '@/features/rewards/EquipmentShop';
 import { formatNumber } from '@/lib/format';
 import { useInventoryStore } from '@/stores/inventoryStore';
@@ -51,6 +52,7 @@ export function RewardsScreen() {
         subtitle={t('rewards.subtitle')}
       />
       {vault}
+      <GachaPanel inventory={inventory} gold={player.gold} />
       <EquipmentShop player={player} inventory={inventory} />
     </Screen>
   );
