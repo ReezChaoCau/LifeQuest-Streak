@@ -11,11 +11,14 @@ interface Props {
   action: GachaAction;
   label: string;
   disabled?: boolean;
+  tone?: 'primary' | 'secondary';
   onFeedback: (message: string, failed: boolean) => void;
+  /** Called with the committed outcome, for example to open the reveal. */
+  onResult?: (result: Awaited<ReturnType<typeof performGacha>>) => void;
 }
 
 /** Keep the same receipt id across network retries, including a lost response after commit. */
-export function GachaActionButton({ action, label, disabled, onFeedback }: Props) {
+export function GachaActionButton({ action, label, disabled, tone, onFeedback, onResult }: Props) {
   const { t } = useTranslation();
   const pending = useRef<string | null>(null);
   const working = useRef(false);
@@ -31,6 +34,7 @@ export function GachaActionButton({ action, label, disabled, onFeedback }: Props
       const result = await performGacha(pending.current, action);
       pending.current = null;
       setRetry(false);
+      onResult?.(result);
       onFeedback(t(`gacha.${result.outcome}`, {
         name: t(`items.${result.itemId}.name`), rarity: t(`rewards.rarities.${result.rarity}`),
         stat: t(`gacha.stats.${result.stat}`), percent: result.percent,
@@ -50,5 +54,5 @@ export function GachaActionButton({ action, label, disabled, onFeedback }: Props
     }
   }
 
-  return <Button label={retry ? t('gacha.retry') : label} disabled={busy || (!retry && disabled)} onPress={submit} />;
+  return <Button label={retry ? t('gacha.retry') : label} tone={tone} disabled={busy || (!retry && disabled)} onPress={submit} />;
 }

@@ -19,6 +19,7 @@ import { AppText } from '@/components/ui/AppText';
 import { experienceToAdvance } from '@/domain/services/levelService';
 import { ActivityOverview } from '@/features/home/ActivityOverview';
 import { QuestCard } from '@/features/quests/QuestCard';
+import { StreakCard } from '@/features/streak/StreakCard';
 import { assignSystemQuests } from '@/game/commands/assignSystemQuests';
 import { questEntries } from '@/domain/services/questService';
 import { formatNumber } from '@/lib/format';
@@ -137,6 +138,7 @@ export function HomeScreen() {
         title={t('home.title')}
         subtitle={t('home.subtitle')}
       />
+      <StreakCard />
       <ResponsiveColumns
         main={
           <>

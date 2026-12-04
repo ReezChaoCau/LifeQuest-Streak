@@ -1,45 +1,26 @@
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { AppText, InlineFeedback, Panel, SectionHeader } from '@/components/ui';
+import { OddsBar } from '@/components/items/OddsBar';
+import { AppText, Button, Panel, SectionHeader } from '@/components/ui';
 import { GACHA_ROLL_COST } from '@/domain/rules';
 import { equippedGachaStats, gachaOdds } from '@/domain/services/gachaService';
-import { ITEM_RARITIES, type PlayerInventory } from '@/domain/types';
-import { GachaActionButton } from '@/features/equipment/GachaActionButton';
+import type { PlayerInventory } from '@/domain/types';
 
-import { RARITY_COLOR } from '@/features/equipment/rarityColor';
-import { colors, spacing } from '@/theme';
-
+/** Entry point to the gacha screen from Rewards, with the current odds at a glance. */
 export function GachaPanel({ inventory, gold }: { inventory: PlayerInventory; gold: number }) {
   const { t } = useTranslation();
-  const [notice, setNotice] = useState<{ message: string; failed: boolean } | null>(null);
+  const router = useRouter();
   const odds = gachaOdds(equippedGachaStats(inventory).luckyRoll);
   return (
     <Panel>
-      <SectionHeader title={t('gacha.title')} />
-      <View style={styles.bar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {ITEM_RARITIES.map((rarity, i) => (
-          <View key={rarity} style={{ flex: odds[i], backgroundColor: RARITY_COLOR[rarity] }} />
-        ))}
-      </View>
-      <View style={styles.legend}>
-        {ITEM_RARITIES.map((rarity, i) => (
-          <View key={rarity} style={styles.odds}>
-            <AppText variant="caption" color={RARITY_COLOR[rarity]}>{t(`rewards.rarities.${rarity}`)}</AppText>
-            <AppText variant="heading">{Number(odds[i]!.toFixed(2))}%</AppText>
-          </View>
-        ))}
-      </View>
-      <GachaActionButton action={{ kind: 'roll' }} label={t('gacha.draw', { cost: GACHA_ROLL_COST })}
-        disabled={gold < GACHA_ROLL_COST} onFeedback={(message, failed) => setNotice({ message, failed })} />
-      <InlineFeedback message={notice?.message ?? null} tone={notice?.failed ? 'danger' : undefined} />
+      <SectionHeader title={t('gacha.title')} aside={t('gachaScreen.costShort', { cost: GACHA_ROLL_COST })} />
+      <AppText variant="body">{t('gachaScreen.entry')}</AppText>
+      <OddsBar odds={odds} legend={false} />
+      <Button
+        label={gold >= GACHA_ROLL_COST ? t('gachaScreen.open') : t('gachaScreen.openShort')}
+        onPress={() => router.push('/gacha')}
+      />
     </Panel>
   );
 }
-
-const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', height: 10, gap: 2, borderRadius: 5, overflow: 'hidden' },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  odds: { flexGrow: 1, minWidth: 88, padding: spacing.sm, backgroundColor: colors.backgroundRaised, borderRadius: 8 },
-});
