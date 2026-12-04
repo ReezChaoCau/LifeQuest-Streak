@@ -1,4 +1,3 @@
-import { getLocales } from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
@@ -10,14 +9,17 @@ import { en } from '@/locales/en';
 import { vi } from '@/locales/vi';
 import { useSettingsStore } from '@/stores/settingsStore';
 
-const deviceLanguage: AppLanguage = getLocales()[0]?.languageCode === 'vi' ? 'vi' : 'en';
+// Keep the first paint deterministic. The saved per-account setting is applied
+// after authentication in bootstrapGame, so a Vietnamese browser locale cannot
+// briefly render the sign-in screen in the wrong language.
+const initialLanguage: AppLanguage = 'en';
 
 void i18n.use(initReactI18next).init({
   resources: {
     en: { translation: en },
     vi: { translation: vi },
   },
-  lng: deviceLanguage,
+  lng: initialLanguage,
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
   returnNull: false,
