@@ -11,9 +11,10 @@ interface ScreenProps {
   children: ReactNode;
   scroll?: boolean;
   width?: 'page' | 'form';
+  footer?: ReactNode;
 }
 
-export function Screen({ children, scroll = true, width = 'page' }: ScreenProps) {
+export function Screen({ children, scroll = true, width = 'page', footer }: ScreenProps) {
   const { id } = useGameTheme();
   const styles = stylesByTheme[id];
   const { mode } = useLayoutMode();
@@ -46,6 +47,7 @@ export function Screen({ children, scroll = true, width = 'page' }: ScreenProps)
       ) : (
         content
       )}
+      {footer ? <SafeAreaView edges={['bottom']} style={styles.footer}>{footer}</SafeAreaView> : null}
     </SafeAreaView>
   );
 }
@@ -65,6 +67,11 @@ const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing.lg,
     gap: spacing.lg,
+  },
+  footer: {
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.lineStrong,
   },
   mobilePad: {
     paddingHorizontal: spacing.lg,

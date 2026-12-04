@@ -139,6 +139,27 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
     </Panel>
   ) : null;
 
+  const chanceSummary = (
+    <View style={styles.chance} accessibilityLiveRegion="polite">
+      <View style={styles.badgeLine}>
+        <AppText variant="label">{t('workshop.chanceLabel')}</AppText>
+        <AppText variant="stat" color={colors.goldBright}>{selected.length && failures !== null ? `${chance}%` : '—'}</AppText>
+      </View>
+      <ProgressBar value={selected.length && failures !== null ? chance : 0} max={100}
+        fill={rarityColors[preview?.rarity ?? 'common'].base} />
+    </View>
+  );
+  const chanceAside = (
+    <Panel>
+      {chanceSummary}
+      <AppText variant="caption">{target
+        ? failures !== null
+          ? t('workshop.failureProgress', { count: failures, bonus: Math.min(20, Math.max(0, failures - 2) * 5) })
+          : t('workshop.loadingChance')
+        : t('workshop.selectBase')}</AppText>
+    </Panel>
+  );
+
   const attempt = target && preview ? (
     <Panel>
       <SectionHeader title={t(reviewing ? 'workshop.reviewTitle' : 'workshop.materials')}
@@ -163,18 +184,11 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
                 }} />
             );
           })}
-          <View style={styles.chance} accessibilityLiveRegion="polite">
-            <View style={styles.badgeLine}>
-              <AppText variant="label">{t('workshop.chanceLabel')}</AppText>
-              <AppText variant="stat" color={colors.goldBright}>{selected.length && failures !== null ? `${chance}%` : '—'}</AppText>
-            </View>
-            <ProgressBar value={failures === null ? 0 : chance} max={100} fill={rarityColors[preview.rarity].base} />
-          </View>
-          {failures !== null ? (
+          {isMobile && failures !== null ? (
             <AppText variant="caption">{t('workshop.failureProgress', {
               count: failures, bonus: Math.min(20, Math.max(0, failures - 2) * 5),
             })}</AppText>
-          ) : <AppText variant="caption">{t('workshop.loadingChance')}</AppText>}
+          ) : isMobile ? <AppText variant="caption">{t('workshop.loadingChance')}</AppText> : null}
           {reviewing ? (
             <>
               <AppText variant="caption" color={colors.danger}>{t('workshop.risk', {
@@ -194,7 +208,7 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
   ) : null;
 
   return (
-    <Screen>
+    <Screen footer={isMobile ? <View style={styles.mobileChance}>{chanceSummary}</View> : undefined}>
       {header}
       <GearNavigation active="upgrade" />
       {retry ? <Button label={t('gacha.retry')} disabled={busy || failures === null} onPress={() => void upgrade()} /> : null}
@@ -203,7 +217,12 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
         setChanceError(false);
         getUpgradeFailureStreak().then(setFailures).catch(() => setChanceError(true));
       }} /> : null}
-      {target ? <ResponsiveColumns main={isMobile ? recipe : attempt} aside={isMobile ? attempt : recipe} stickyAside /> : picker}
+      {isMobile ? (
+        target ? <View style={styles.mobileStack}>{recipe}{attempt}</View> : picker
+      ) : (
+        <ResponsiveColumns main={target ? attempt : picker}
+          aside={<View style={styles.asideStack}>{chanceAside}{recipe}</View>} stickyAside />
+      )}
     </Screen>
   );
 }
@@ -219,4 +238,7 @@ const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.crea
   forecast: { padding: spacing.md, gap: spacing.sm, backgroundColor: colors.surfaceMuted, borderRadius: radius.xs },
   chance: { gap: spacing.sm },
   badgeLine: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.sm },
+  asideStack: { gap: spacing.lg },
+  mobileStack: { gap: spacing.lg },
+  mobileChance: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.xs },
 }));
