@@ -42,7 +42,16 @@
       ],
       "expo-status-bar",
       "expo-localization",
-      "expo-notifications"
+      "expo-notifications",
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow LifeQuest to save your streak recap to your photos.",
+          "savePhotosPermission": "Allow LifeQuest to save your streak recap to your photos.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

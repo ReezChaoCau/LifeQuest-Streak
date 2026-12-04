@@ -13,7 +13,9 @@ import { StreakFlame } from '@/features/streak/StreakFlame';
 import { useStreakStatus } from '@/features/streak/streakStatus';
 import { StreakRecoveryPanel } from '@/features/streak/StreakRecoveryPanel';
 import { claimStreakGift } from '@/game/commands/claimStreakGift';
+import { buildStreakRecap } from '@/game/streak/streakRecap';
 import { useRevealStore } from '@/stores/revealStore';
+import { useStreakRecapStore } from '@/stores/streakRecapStore';
 import { useStreakStore } from '@/stores/streakStore';
 import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
@@ -27,6 +29,8 @@ export function StreakScreen() {
   const status = useStreakStatus();
   const showReveal = useRevealStore((state) => state.show);
   const gifts = useStreakStore((state) => state.gifts);
+  const streakState = useStreakStore((state) => state.state);
+  const showRecap = useStreakRecapStore((state) => state.show);
   const claiming = useRef(false);
   const [busy, setBusy] = useState(false);
   const [claimError, setClaimError] = useState(false);
@@ -71,6 +75,16 @@ export function StreakScreen() {
         <Button
           label={status.state === 'broken' ? t('streak.restartCta') : t('streak.secureCta')}
           onPress={() => router.push('/quests?filter=today')}
+        />
+      ) : null}
+      {streakState && streakState.currentStreak > 0 ? (
+        <Button
+          label={t('recap.open')}
+          tone="secondary"
+          onPress={() => {
+            const recap = buildStreakRecap(streakState, streakState.currentStreak, false);
+            if (recap) showRecap(recap);
+          }}
         />
       ) : null}
     </Panel>

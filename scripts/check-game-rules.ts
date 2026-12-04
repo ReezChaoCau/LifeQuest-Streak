@@ -106,6 +106,7 @@ import {
   settleStreak,
   shiftDay,
   streakDoubleChance,
+  streakRecapMilestone,
   streakRecoveryOffer,
   streakView,
 } from '../src/domain/services/streakService';
@@ -3018,6 +3019,19 @@ function checkStreakRules(): void {
   assert.equal(countsTowardStreak({ source: 'custom', questType: 'daily' }), false);
   assert.equal(countsTowardStreak({ source: 'system', questType: 'weekly' }), false);
   assert.equal(countsTowardStreak({ source: 'system', questType: 'side' }), false);
+
+  // Recap: 30, 60, then every 100; an X2 jump over one still opens it.
+  assert.equal(streakRecapMilestone(29, 30), 30);
+  assert.equal(streakRecapMilestone(29, 31), 30);
+  assert.equal(streakRecapMilestone(30, 31), null);
+  assert.equal(streakRecapMilestone(59, 60), 60);
+  assert.equal(streakRecapMilestone(99, 101), 100);
+  assert.equal(streakRecapMilestone(199, 200), 200);
+  assert.equal(streakRecapMilestone(299, 300), 300);
+  assert.equal(streakRecapMilestone(6, 7), null);
+  assert.equal(streakRecapMilestone(49, 50), null);
+  assert.equal(streakRecapMilestone(149, 150), null);
+  assert.equal(streakRecapMilestone(0, 0), null);
 
   // Counter: +1 a day, once a day; X2 adds 2; the first day opens a run.
   const day1 = record(base, '2026-11-10');

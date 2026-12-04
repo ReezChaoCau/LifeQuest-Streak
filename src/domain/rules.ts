@@ -108,3 +108,11 @@ export const STREAK_DEFAULT_REMINDER_TIME = '20:00';
 
 /** Push reminders scheduled ahead, so a player who does not open the app is still reminded. */
 export const STREAK_REMINDER_DAYS_AHEAD = 3;
+
+/**
+ * Streak values that open the recap after the day counts: the listed days, and
+ * every multiple of `STREAK_RECAP_EVERY`. A day that jumps past one by X2 Streak
+ * still opens it.
+ */
+export const STREAK_RECAP_DAYS: readonly number[] = [30, 60];
+export const STREAK_RECAP_EVERY = 100;
