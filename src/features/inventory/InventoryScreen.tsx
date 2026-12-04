@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,7 +16,7 @@ import { GACHA_STAT_CAP } from '@/domain/rules';
 import { equippedEntry } from '@/domain/services/equipmentService';
 import { equippedGachaStats } from '@/domain/services/gachaService';
 import { EQUIPMENT_SLOTS, GACHA_STATS, ITEM_RARITIES, type EquipmentSlot, type InventoryEntry, type ItemRarity } from '@/domain/types';
-import { formatGearEffects, equipmentErrorMessage } from '@/features/equipment/itemText';
+import { equipmentErrorMessage, formatGearEffects } from '@/features/equipment/itemText';
 import { FilterChip } from '@/features/inventory/FilterChip';
 import { ItemDetail } from '@/features/inventory/ItemDetail';
 import { equipItem } from '@/game/commands/equipItem';
@@ -42,6 +42,8 @@ export function InventoryScreen() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [rarityFilter, setRarityFilter] = useState<ItemRarity | 'all'>('all');
   const [slotFilter, setSlotFilter] = useState<EquipmentSlot | 'all'>('all');
+  const [sort, setSort] = useState<'rarity' | 'newest'>('rarity');
+  const [mobileTab, setMobileTab] = useState<'bag' | 'equipped'>('bag');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ message: string; failed: boolean } | null>(null);
   const [gridWidth, setGridWidth] = useState(0);
@@ -59,9 +61,10 @@ export function InventoryScreen() {
       .filter((entry) => slotFilter === 'all' || findCatalogItem(entry.itemId)?.slot === slotFilter)
       .sort((a, b) => {
         const tier = ITEM_RARITIES.indexOf(rarityOf(b) ?? 'common') - ITEM_RARITIES.indexOf(rarityOf(a) ?? 'common');
-        return tier !== 0 ? tier : b.acquiredAt.localeCompare(a.acquiredAt);
+        const date = Date.parse(b.acquiredAt) - Date.parse(a.acquiredAt);
+        return (sort === 'rarity' ? tier || date : date || tier) || a.id.localeCompare(b.id);
       });
-  }, [inventory, worn, rarityFilter, slotFilter]);
+  }, [inventory, worn, rarityFilter, slotFilter, sort]);
 
   const header = <BackHeader eyebrow={t('character.title')} title={t('inventory.title')} subtitle={t('inventory.subtitle')} fallback="/character" />;
 
@@ -129,7 +132,7 @@ export function InventoryScreen() {
   ) : null;
 
   const equipped = (
-    <View style={styles.block}>
+    <Panel>
       <SectionHeader title={t('inventory.equipped')} aside={t('inventory.slotCount', { count: worn.size, total: EQUIPMENT_SLOTS.length })} />
       <View style={styles.slots}>
         {EQUIPMENT_SLOTS.map((slot) => {
@@ -139,20 +142,25 @@ export function InventoryScreen() {
           // The slot summary and Unequip are sibling buttons: a button inside a button is invalid
           // on web and lets one tap trigger both.
           return (
-            <View key={slot} style={styles.slotPress}>
-              <RarityFrame rarity={rarity} dashed={!copy} selected={copy?.id === selectedId} style={styles.slot}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={item ? `${t(`character.slots.${slot}`)}: ${t(`items.${item.id}.name`)}` : `${t(`character.slots.${slot}`)}: ${t('character.emptySlot')}`}
-                  onPress={() => {
-                    if (copy) setSelectedId(copy.id);
-                    else setSlotFilter(slot);
-                  }}
-                  style={styles.slotSummary}
-                >
+            <RarityFrame key={slot} rarity={rarity} dashed={!copy} selected={!!copy && copy.id === selectedId} style={styles.slot}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={item ? `${t(`character.slots.${slot}`)}: ${t(`items.${item.id}.name`)}` : `${t(`character.slots.${slot}`)}: ${t('character.emptySlot')}`}
+                onPress={() => {
+                  if (copy) setSelectedId(copy.id);
+                  else {
+                    setRarityFilter('all');
+                    setSlotFilter(slot);
+                    setSelectedId(null);
+                    setMobileTab('bag');
+                  }
+                }}
+                style={styles.slotSummary}
+              >
+                <ItemGlyph slot={slot} rarity={rarity} size={32} />
+                <View style={styles.slotCopy}>
                   <AppText variant="label">{t(`character.slots.${slot}`)}</AppText>
-                  <ItemGlyph slot={slot} rarity={rarity} size={52} />
-                  <AppText variant="heading" numberOfLines={2} color={item ? colors.ivory : colors.muted}>
+                  <AppText variant="body" color={item ? colors.ivory : colors.muted}>
                     {item ? t(`items.${item.id}.name`) : t('character.emptySlot')}
                   </AppText>
                   {rarity ? <RarityLabel rarity={rarity} /> : <AppText variant="caption">{t('inventory.emptyHint')}</AppText>}
@@ -161,23 +169,23 @@ export function InventoryScreen() {
                       {formatGearEffects(copy.roll, t)}
                     </AppText>
                   ) : null}
-                </Pressable>
-                {copy ? (
-                  <Button
-                    label={t('equipment.unequip')}
-                    tone="secondary"
-                    disabled={busy}
-                    onPress={() => {
-                      unequip(slot).catch(() => undefined);
-                    }}
-                  />
-                ) : null}
-              </RarityFrame>
-            </View>
+                </View>
+              </Pressable>
+              {copy ? (
+                <Button
+                  label={t('equipment.unequip')}
+                  tone="secondary"
+                  disabled={busy}
+                  onPress={() => {
+                    unequip(slot).catch(() => undefined);
+                  }}
+                />
+              ) : null}
+            </RarityFrame>
           );
         })}
       </View>
-    </View>
+    </Panel>
   );
 
   const bonuses = (
@@ -228,16 +236,29 @@ export function InventoryScreen() {
 
   const bagSection = (
     <View style={styles.block}>
-      <SectionHeader title={t('inventory.bag')} aside={String(unequippedCount)} />
-      {filters}
+      <SectionHeader title={t('inventory.bag')} aside={`${bag.length}/${unequippedCount}`} />
+      {unequippedCount > 0 ? (
+        <>
+          <View style={styles.chipRow}>
+            <FilterChip label={t('inventory.sortRarity')} active={sort === 'rarity'} onPress={() => setSort('rarity')} />
+            <FilterChip label={t('inventory.sortNewest')} active={sort === 'newest'} onPress={() => setSort('newest')} />
+          </View>
+          {filters}
+        </>
+      ) : null}
       {bag.length === 0 ? (
         <Panel>
           <EmptyState
             icon="cube-outline"
-            title={inventory.entries.length === 0 ? t('equipment.inventoryEmptyTitle') : t('inventory.filterEmptyTitle')}
-            message={inventory.entries.length === 0 ? t('equipment.inventoryEmptyMessage') : t('inventory.filterEmptyMessage')}
+            title={unequippedCount === 0 ? t('inventory.emptyBag') : t('inventory.filterEmptyTitle')}
+            message={unequippedCount === 0 ? t('inventory.emptyBagHint') : t('inventory.filterEmptyMessage')}
           />
-          <Button label={t('gachaScreen.open')} tone="secondary" onPress={() => router.push('/gacha')} />
+          {unequippedCount > 0 ? (
+            <Button label={t('inventory.clearFilters')} tone="secondary" onPress={() => {
+              setRarityFilter('all');
+              setSlotFilter('all');
+            }} />
+          ) : null}
         </Panel>
       ) : (
         <View style={styles.grid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
@@ -263,24 +284,25 @@ export function InventoryScreen() {
   const aside = (
     <View style={styles.block}>
       <SectionHeader title={t('equipment.detail')} />
-      {detail ?? (
-        <Panel>
-          <AppText variant="caption">{t('equipment.selectHint')}</AppText>
-        </Panel>
-      )}
+      {detail}
     </View>
   );
 
   return (
     <Screen>
       {header}
-      <Button label={t('workshop.title')} tone="secondary" onPress={() => router.push('/upgrade')} />
+      <View style={styles.toolbar}>
+        <Button label={t('gachaScreen.title')} tone="secondary" onPress={() => router.push('/gacha')} />
+        <Button label={t('workshop.title')} tone="secondary" onPress={() => router.push('/upgrade')} />
+      </View>
       <InlineFeedback message={notice?.message ?? null} tone={notice?.failed ? 'danger' : 'success'} />
       {isMobile ? (
         <>
-          {equipped}
-          {bonuses}
-          {bagSection}
+          <View style={styles.chipRow}>
+            <FilterChip label={t('inventory.bag')} active={mobileTab === 'bag'} onPress={() => setMobileTab('bag')} />
+            <FilterChip label={t('inventory.equipped')} active={mobileTab === 'equipped'} onPress={() => setMobileTab('equipped')} />
+          </View>
+          {mobileTab === 'bag' ? bagSection : <>{equipped}{bonuses}</>}
           <Modal visible={Boolean(selected)} transparent animationType="slide" onRequestClose={() => setSelectedId(null)}>
             <Pressable style={styles.sheetScrim} accessibilityRole="button" accessibilityLabel={t('reveal.done')} onPress={() => setSelectedId(null)} />
             <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.lg }]}>
@@ -295,14 +317,8 @@ export function InventoryScreen() {
         </>
       ) : (
         <ResponsiveColumns
-          main={
-            <>
-              {equipped}
-              {bonuses}
-              {bagSection}
-            </>
-          }
-          aside={aside}
+          main={bagSection}
+          aside={<>{detail ? aside : null}{equipped}{bonuses}</>}
           stickyAside
         />
       )}
@@ -314,23 +330,27 @@ const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   block: {
     gap: spacing.md,
   },
-  slots: {
+  toolbar: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
-  slotPress: {
-    flexBasis: 150,
-    flexGrow: 1,
+  slots: {
+    gap: spacing.sm,
   },
   slot: {
-    flexGrow: 1,
-    minHeight: 220,
+    gap: spacing.sm,
   },
   slotSummary: {
-    flexGrow: 1,
-    alignItems: 'flex-start',
-    gap: spacing.sm,
+    minHeight: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  slotCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: spacing.xs,
   },
   meter: {
     gap: spacing.xs,
