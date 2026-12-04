@@ -67,7 +67,7 @@ export function Sidebar() {
         accessibilityLabel={`${t('streak.daysCount', { count: status.days })}. ${streakLine}`}
         onPress={() => router.push('/streak')}
         style={[styles.item, styles.streak, streakCurrent ? styles.itemCurrent : null]}>
-        <StreakFlame state={status.state} size={24} dayRemaining={status.dayRemaining} />
+        <StreakFlame state={status.state} days={status.days} size={24} dayRemaining={status.dayRemaining} detail="mini" />
         <View style={styles.streakText}>
           <AppText variant="heading">{t('streak.daysCount', { count: status.days })}</AppText>
           <AppText variant="caption">{streakLine}</AppText>
