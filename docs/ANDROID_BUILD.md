@@ -19,12 +19,12 @@ Configured in `app.json`:
 | Field | Value |
 | --- | --- |
 | Display name | `LifeQuest` |
-| Android package | `com.lifequest.app` |
+| Android package | `com.reezchao.lifequest` |
 | `version` | `1.0.0` |
 | `android.versionCode` | `1` |
 | Orientation | `portrait` |
 
-Keep `com.lifequest.app` stable across builds. Changing the package creates a different app on the device; the cloud save still follows the signed-in account.
+Keep `com.reezchao.lifequest` stable across builds. Changing the package creates a different app on the device. The cloud save still follows the signed-in account.
 
 ## Cloud save on Android
 
@@ -115,7 +115,7 @@ eas build:run -p android --latest
 2. Open the file on the phone.
 3. If Android blocks the install, allow installation from that source (Files, Chrome, etc.) for this one install.
 4. Confirm the install, then launch **LifeQuest** from the app drawer.
-5. Create a character on first launch. Progress stays on that device under `com.lifequest.app`.
+5. Sign in and create a character on first launch. Progress is saved to your account.
 
 ## Local web workflow
 

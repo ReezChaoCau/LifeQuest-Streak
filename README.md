@@ -1,6 +1,14 @@
 # LifeQuest
 
-**LifeQuest** is a fantasy RPG for real-life effort. Turn daily activities into quests, earn EXP and gold, level up a character, unlock skills on a branching tree, buy equipment, clear a Story campaign, and track achievements — with a **cloud save per account** (Supabase Auth + Postgres).
+**LifeQuest** is a fantasy RPG for real-life effort. Turn daily activities into quests, keep your streak, and spend earned gold on gear as you level up a character and explore the story campaign. Progress is saved to your account with Supabase.
+
+[Open the web demo](https://lifequest.hieuds.com/)
+
+## Screenshots
+
+![LifeQuest sign-in screen on desktop](docs/screenshots/sign-in.png)
+
+Mobile web screenshots with sample game data:
 
 <table>
   <tr>
@@ -10,6 +18,13 @@
   <tr>
     <td align="center" width="50%"><img src="docs/screenshots/character.png" alt="LifeQuest Character" width="280" /><br/><sub>Character</sub></td>
     <td align="center" width="50%"><img src="docs/screenshots/progress.png" alt="LifeQuest Progress" width="280" /><br/><sub>Progress</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/gacha.png" alt="Gear draws and rarity odds" width="280" /><br/><sub>Gacha</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/inventory.png" alt="Equipped gear and inventory" width="280" /><br/><sub>Inventory</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/streak.png" alt="Daily streak and milestone gifts" width="280" /><br/><sub>Streak</sub></td>
   </tr>
 </table>
 
@@ -21,8 +36,9 @@
 - **Story campaign** — 5 chapters of turn combat (Attack / Skill / Run) with equipped active skills
 - **Skill tree** — One branching tree per class: passive / active / attribute nodes; adventure skills unlock by level; +2 skill points per level; max rank 5; up to 5 actives equipped
 - **Progression** — EXP, gold, levels, attribute points, passive quest bonuses
-- **Equipment & gacha** — buy gear, draw from five rarities, equip individual copies, and upgrade duplicates
-- **Achievements & streaks** — milestones with one-time rewards
+- **Equipment & gacha** — buy or draw gear in five rarities. Equip individual copies for Coin Boost, Lucky Roll, or Double Streak. Upgrade a copy with a duplicate at the risk of losing both.
+- **Daily streaks** — finish a system daily quest to keep the streak. Milestones at 7, 14, 30, 45, 60, and 90 award gear and bonus draws. Eligible broken streaks can be recovered through a fitness challenge, demo ad, or Recovery Shield.
+- **Achievements** — unlock milestones and collect their one-time rewards.
 - **Activity overview** — daily/weekly summary and calendar
 - **Localization** — English and Vietnamese
 - **Responsive UI** — mobile tab bar (&lt;768px), tablet/desktop sidebar + two-column layouts
@@ -49,6 +65,9 @@ app/                      Expo Router routes
   (tabs)/                 Home, Quests, Story, Character, Rewards, Progress
   campaign/battle.tsx     Campaign battle screen
   character/skills.tsx    Skill tree screen
+  gacha.tsx               Draw gear and view rarity odds
+  inventory.tsx           Equipment, owned copies, and upgrades
+  streak.tsx              Streak status, recovery, and milestone gifts
   quest/                  Quest detail / edit / board
   onboarding.tsx
   settings.tsx
@@ -74,8 +93,8 @@ src/
   layout/                 Breakpoints (mobile / tablet / desktop)
   theme/                  Tokens, fonts, typography
 docs/                     Product, rules, architecture, Android, screenshots
-supabase/migrations/      Postgres schema, RLS, item seed, auth helper
-scripts/                  check-game-rules.ts
+supabase/migrations/      Postgres schema, RLS, gacha, and streak integrations
+scripts/                  Game-rule and SQL integration checks
 ```
 
 Writes go: **Screen → game command → domain service → repository (Supabase) → Zustand**. Screens read stores only.
@@ -91,12 +110,12 @@ Writes go: **Screen → game command → domain service → repository (Supabase
 ## Getting started
 
 ```bash
-git clone https://github.com/hieu-sakai02/life-quest-base.git LifeQuest
-cd LifeQuest
+git clone https://github.com/ReezChaoCau/LifeQuest-Streak.git
+cd LifeQuest-Streak
 cp .env.example .env
 # For your own backend: set EXPO_PUBLIC_SUPABASE_URL + EXPO_PUBLIC_SUPABASE_ANON_KEY
 # (and finish Own Supabase project steps first)
-npm install
+npm ci
 ```
 
 ### Own Supabase project
@@ -108,6 +127,8 @@ API keys alone are **not** enough. A fresh project needs schema, RLS, the item c
    - [`supabase/migrations/20261130104207_lifequest_initial_schema.sql`](supabase/migrations/20261130104207_lifequest_initial_schema.sql) — tables, indexes, RLS, grants, item seed
    - [`supabase/migrations/20261130104936_auto_confirm_email_on_signup.sql`](supabase/migrations/20261130104936_auto_confirm_email_on_signup.sql) — confirm email on signup (no SMTP)
    - [Items and gacha migration](supabase/migrations/20261203090000_items_and_gacha.sql) — rolled copies, equipment bonuses, upgrades, and quest payouts
+   - [Streak core migration](supabase/migrations/20261204120000_streak_core.sql) — daily streaks, recovery, and milestone gifts
+   - [Streak and gacha integration](supabase/migrations/20261204130000_integrate_streak_gacha.sql) — gift claims, bonus draws, and atomic streak recovery
 3. **Auth (choose one):**
    - Keep the auto-confirm trigger from step 2, **or**
    - Dashboard → **Authentication** → **Providers** → **Email** → turn **Confirm email** off (and you can skip the second migration).
@@ -115,7 +136,7 @@ API keys alone are **not** enough. A fresh project needs schema, RLS, the item c
    - Project URL → `EXPO_PUBLIC_SUPABASE_URL`
    - `anon` / publishable key → `EXPO_PUBLIC_SUPABASE_ANON_KEY`
 5. Put them in `.env` (never commit the real `.env`; never put the `service_role` key in the app).
-6. `npm install` then start the app (web section below). Sign up with any email/password; onboarding should create the player save on your project.
+6. Run `npm ci` and start the app. Sign up and complete onboarding to create a player save.
 
 What you get after the SQL:
 
@@ -123,7 +144,7 @@ What you get after the SQL:
 | --- | --- |
 | Tables | `players`, `characters`, quests / occurrences / completions, `items`, inventory / equipment, skills, achievements, campaign, `settings` |
 | RLS | Each signed-in user only reads/writes rows where `player_id` / `id` = `auth.uid()`; `items` is read-only for all authenticated users |
-| Seed | 12 shop items and 2 gacha exclusives (ids match `src/domain/catalog/items.ts`) |
+| Seed | Equipment catalog (IDs match `src/domain/catalog/items.ts`) |
 
 Optional CLI path (same SQL): install [Supabase CLI](https://supabase.com/docs/guides/cli), `supabase link --project-ref <ref>`, then `supabase db push`.
 
@@ -160,13 +181,14 @@ First launch asks you to **sign in or create an account**. A new account goes th
 | `npm run android` | Start Android |
 | `npm run ios` | Start iOS |
 | `npm run typecheck` | TypeScript (`tsc --noEmit`) |
+| `npm run build:web` | Export the static web build to `dist/` |
 | `npx tsx scripts/check-game-rules.ts` | Domain / game-rule checks |
 | `npm run build:android:apk` | EAS cloud APK (`preview` profile) |
 | `npm run build:android:status` | List recent EAS Android builds |
 
 ## Android APK
 
-Package id: `com.lifequest.app`
+Package ID: `com.reezchao.lifequest`
 
 ```bash
 npx eas-cli login
@@ -196,6 +218,4 @@ Full steps: [docs/ANDROID_BUILD.md](docs/ANDROID_BUILD.md).
 
 ## License
 
-Private Demo v1 (`"private": true` in `package.json`). Adjust this section if you publish the repo.
-
-Login landscape: [mountain photograph on Unsplash](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b).
+See [LICENSE](LICENSE) for the included license notice.
