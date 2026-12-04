@@ -197,6 +197,10 @@ When the free recoveries or the fitness recoveries for the month are used up, on
 
 The milestone item is drawn from the listed rarity. Lucky Roll applies to the bonus draws. A gift is earned when the streak reaches the milestone, including a day that jumps past it by 2. Each gift is earned once per run. A broken streak that is not recovered starts a new run, so the gifts can be earned again. Opening a gift deposits the guaranteed item and the results of its bonus draws in Inventory, then marks the gift claimed in the same database transaction.
 
+### Milestone recap
+
+When a counting completion brings the streak to a recap milestone, a recap opens over the screen: the streak, the character's level, the achievements unlocked and quests completed, the milestone gift when that day has one, and a last page with a card the player can share as a picture or save. Recap milestones are 30 and 60 days, then every multiple of 100 (100, 200, 300, …). A day that jumps past one by 2 opens it. A recovery does not open it. The Streak screen can open the recap for the current streak at any time. Rules: `streakRecapMilestone` in `src/domain/services/streakService.ts`; numbers: `STREAK_RECAP_DAYS` and `STREAK_RECAP_EVERY` in `src/domain/rules.ts`.
+
 ### Warnings and reminders
 
 The streak status is `idle` (no streak), `safe` (today counted), `at_risk` (a streak is running and today has not counted), `urgent` (at risk and the reminder time has passed), or `recoverable`. The reminder time is a local `HH:MM`, 20:00 by default, and can be turned off. On Android and iOS, local reminders are scheduled for the next 3 days and rebuilt whenever the streak changes. Today's reminder is skipped once today counts. The sidebar shows the current streak. The at-risk flame becomes smaller as local midnight approaches.

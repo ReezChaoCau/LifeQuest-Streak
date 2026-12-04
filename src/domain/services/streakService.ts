@@ -7,6 +7,8 @@ import {
   STREAK_DOUBLE_GAIN,
   STREAK_DOUBLE_MAX_CHANCE,
   STREAK_FITNESS_RECOVERIES_PER_MONTH,
+  STREAK_RECAP_DAYS,
+  STREAK_RECAP_EVERY,
   STREAK_RECOVERY_TIERS,
   STREAK_RECOVERY_WINDOW_DAYS,
   STREAK_SHIELD_GOLD_COST,
@@ -164,6 +166,22 @@ export function recordStreakActivity(
     gained,
     doubled: options.doubled,
   };
+}
+
+/** True when reaching `streak` opens the recap. */
+export function isStreakRecapDay(streak: number): boolean {
+  return streak > 0 && (STREAK_RECAP_DAYS.includes(streak) || streak % STREAK_RECAP_EVERY === 0);
+}
+
+/**
+ * The recap milestone a gain from `previous` to `current` passed, or null.
+ * When an X2 day passes over one, that milestone is returned.
+ */
+export function streakRecapMilestone(previous: number, current: number): number | null {
+  for (let day = current; day > previous; day--) {
+    if (isStreakRecapDay(day)) return day;
+  }
+  return null;
 }
 
 /** Total X2 Streak chance from equipped items, capped by the rule. */

@@ -14,6 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { AppShell } from '@/components/layout/AppShell';
+import { StreakRecapHost } from '@/components/recap/StreakRecapHost';
 import { RevealHost } from '@/components/reveal/RevealHost';
 import { BootMessage } from '@/components/ui/BootMessage';
 import { AuthScreen } from '@/features/auth/AuthScreen';
@@ -188,6 +189,7 @@ export default function RootLayout() {
               <Stack.Screen name="upgrade" />
               <Stack.Screen name="streak" />
             </Stack>
+            <StreakRecapHost />
             <RevealHost />
           </AppShell>
         </ThemeProvider>

@@ -9,6 +9,7 @@ import {
   type StreakAdvance,
 } from '@/domain/services/streakService';
 import { currentStreakDoubleChance } from '@/game/streak/streakModifiers';
+import { showRecapForAdvance } from '@/game/streak/streakRecap';
 import { grantDueStreakGifts, syncStreakReminders } from '@/game/streak/streakWriter';
 import { createId } from '@/lib/id';
 import { useStreakStore } from '@/stores/streakStore';
@@ -38,6 +39,7 @@ export async function advanceStreak(now: Date, roll: () => number = Math.random)
 
     store.setState(advance.state);
     store.setLastGainDoubled(advance.doubled);
+    showRecapForAdvance(advance);
     const newGifts = await grantDueStreakGifts(advance.state, await listStreakGifts(player.id), updatedAt);
     if (newGifts.length > 0) store.addGifts(newGifts);
     await syncStreakReminders();
