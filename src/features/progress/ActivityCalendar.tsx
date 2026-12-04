@@ -118,6 +118,8 @@ export function ActivityCalendar() {
               const marked = active.has(cell);
               const isSelected = cell === selected;
               const dayNumber = Number(cell.slice(-2));
+              // Selection changes the border. Only activity changes the fill.
+              const dayColor = marked ? colors.ink : isSelected ? colors.goldBright : colors.parchmentDim;
               return (
                 <Pressable
                   key={cell}
@@ -128,14 +130,14 @@ export function ActivityCalendar() {
                     setSelected(cell);
                   }}
                   style={({ pressed }) => [
-                  styles.cell,
-                  styles.day,
-                  marked ? styles.dayActive : styles.dayIdle,
-                  isSelected ? styles.daySelected : null,
-                  pressed ? styles.pressed : null,
-                ]}
+                    styles.cell,
+                    styles.day,
+                    marked ? styles.dayActive : styles.dayIdle,
+                    isSelected ? styles.daySelected : null,
+                    pressed ? styles.pressed : null,
+                  ]}
                 >
-                  <AppText variant="caption" color={isSelected || marked ? colors.ink : colors.parchmentDim}>
+                  <AppText variant="caption" color={dayColor}>
                     {dayNumber}
                   </AppText>
                 </Pressable>
