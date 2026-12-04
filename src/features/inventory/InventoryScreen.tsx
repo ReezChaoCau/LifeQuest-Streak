@@ -140,29 +140,32 @@ export function InventoryScreen() {
           const copy = equippedEntry(inventory, slot);
           const item = copy ? findCatalogItem(copy.itemId) : undefined;
           const rarity = copy ? rarityOf(copy) : undefined;
+          // The slot summary and Unequip are sibling buttons: a button inside a button is invalid
+          // on web and lets one tap trigger both.
           return (
-            <Pressable
-              key={slot}
-              accessibilityRole="button"
-              accessibilityLabel={item ? `${t(`character.slots.${slot}`)}: ${t(`items.${item.id}.name`)}` : `${t(`character.slots.${slot}`)}: ${t('character.emptySlot')}`}
-              onPress={() => {
-                if (copy) setSelectedId(copy.id);
-                else setSlotFilter(slot);
-              }}
-              style={styles.slotPress}
-            >
+            <View key={slot} style={styles.slotPress}>
               <RarityFrame rarity={rarity} dashed={!copy} selected={copy?.id === selectedId} style={styles.slot}>
-                <AppText variant="label">{t(`character.slots.${slot}`)}</AppText>
-                <ItemGlyph slot={slot} rarity={rarity} size={52} />
-                <AppText variant="heading" numberOfLines={2} color={item ? colors.ivory : colors.muted}>
-                  {item ? t(`items.${item.id}.name`) : t('character.emptySlot')}
-                </AppText>
-                {rarity ? <RarityLabel rarity={rarity} /> : <AppText variant="caption">{t('inventory.emptyHint')}</AppText>}
-                {copy?.roll ? (
-                  <AppText variant="caption" color={colors.goldBright}>
-                    {t('gacha.bonus', { stat: t(`gacha.stats.${copy.roll.stat}`), percent: copy.roll.percent })}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={item ? `${t(`character.slots.${slot}`)}: ${t(`items.${item.id}.name`)}` : `${t(`character.slots.${slot}`)}: ${t('character.emptySlot')}`}
+                  onPress={() => {
+                    if (copy) setSelectedId(copy.id);
+                    else setSlotFilter(slot);
+                  }}
+                  style={styles.slotSummary}
+                >
+                  <AppText variant="label">{t(`character.slots.${slot}`)}</AppText>
+                  <ItemGlyph slot={slot} rarity={rarity} size={52} />
+                  <AppText variant="heading" numberOfLines={2} color={item ? colors.ivory : colors.muted}>
+                    {item ? t(`items.${item.id}.name`) : t('character.emptySlot')}
                   </AppText>
-                ) : null}
+                  {rarity ? <RarityLabel rarity={rarity} /> : <AppText variant="caption">{t('inventory.emptyHint')}</AppText>}
+                  {copy?.roll ? (
+                    <AppText variant="caption" color={colors.goldBright}>
+                      {t('gacha.bonus', { stat: t(`gacha.stats.${copy.roll.stat}`), percent: copy.roll.percent })}
+                    </AppText>
+                  ) : null}
+                </Pressable>
                 {copy ? (
                   <Button
                     label={t('equipment.unequip')}
@@ -174,7 +177,7 @@ export function InventoryScreen() {
                   />
                 ) : null}
               </RarityFrame>
-            </Pressable>
+            </View>
           );
         })}
       </View>
@@ -324,8 +327,13 @@ const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
     flexGrow: 1,
   },
   slot: {
+    flexGrow: 1,
     minHeight: 220,
+  },
+  slotSummary: {
+    flexGrow: 1,
     alignItems: 'flex-start',
+    gap: spacing.sm,
   },
   meter: {
     gap: spacing.xs,
