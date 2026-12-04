@@ -6,9 +6,9 @@
 
 ## Screenshots
 
-![LifeQuest sign-in screen on desktop](docs/screenshots/sign-in.png)
+![LifeQuest desktop sign-in in the Original theme](docs/screenshots/sign-in.png)
 
-Mobile web screenshots with sample game data:
+Mobile web screenshots in the Original theme with sample game data:
 
 <table>
   <tr>
@@ -24,7 +24,8 @@ Mobile web screenshots with sample game data:
     <td align="center" width="50%"><img src="docs/screenshots/inventory.png" alt="Equipped gear and inventory" width="280" /><br/><sub>Inventory</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/screenshots/streak.png" alt="Daily streak and milestone gifts" width="280" /><br/><sub>Streak</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/streak.png" alt="Daily streak and milestone gifts" width="280" /><br/><sub>Streak</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/appearance.png" alt="Three themes in Settings under Appearance" width="280" /><br/><sub>Settings → Appearance</sub></td>
   </tr>
 </table>
 
@@ -41,7 +42,7 @@ Mobile web screenshots with sample game data:
 - **Achievements** — unlock milestones and collect their one-time rewards.
 - **Activity overview** — daily/weekly summary and calendar
 - **Localization** — English and Vietnamese
-- **Appearance** — switch between Original (dark and gold), Light (blue and white), and Arcade (purple and coral) from Settings or sign-in. The choice is saved on the device.
+- **Appearance** — Original (dark and gold) is the default. After signing in, open **Settings → Appearance** to choose Original, Light (blue and white), or Arcade (purple and coral). The choice is saved on the device.
 - **Responsive UI** — mobile tab bar (&lt;768px), tablet/desktop sidebar + two-column layouts
 - **Platforms** — Web, Android (EAS APK), iOS (Expo)
 
@@ -163,6 +164,10 @@ Or:
 npm run web
 npm start
 ```
+
+### Update an existing web deployment
+
+Pull the latest changes from `main` and run `npm run build:web` with the deployment's existing Supabase settings. Publish the contents of `dist/` to the web server's document root.
 
 ### Run on Android / iOS (dev)
 
