@@ -23,9 +23,10 @@ import { assignSystemQuests } from '@/game/commands/assignSystemQuests';
 import { formatNumber } from '@/lib/format';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useQuestStore } from '@/stores/questStore';
-import { colors, spacing } from '@/theme';
+import { spacing, useGameTheme } from '@/theme';
 
 export function QuestBoardScreen() {
+  const { colors } = useGameTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const quests = useQuestStore((state) => state.quests);

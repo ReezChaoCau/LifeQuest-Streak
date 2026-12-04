@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { SoftFade } from '@/components/ui/SoftFade';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 interface InlineFeedbackProps {
   message: string | null;
@@ -11,6 +11,8 @@ interface InlineFeedbackProps {
 
 /** Compact success or error line used after purchases, equip, and allocation. */
 export function InlineFeedback({ message, tone = 'success' }: InlineFeedbackProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   if (!message) {
     return null;
   }
@@ -28,7 +30,7 @@ export function InlineFeedback({ message, tone = 'success' }: InlineFeedbackProp
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   row: {
     borderWidth: 1,
     paddingHorizontal: spacing.md,
@@ -42,4 +44,4 @@ const styles = StyleSheet.create({
     borderColor: colors.danger,
     backgroundColor: colors.surfaceMuted,
   },
-});
+}));

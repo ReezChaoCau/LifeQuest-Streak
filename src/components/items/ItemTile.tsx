@@ -8,7 +8,7 @@ import { AppText } from '@/components/ui/AppText';
 import { findCatalogItem } from '@/domain/catalog/items';
 import type { InventoryEntry } from '@/domain/types';
 import { formatStatBonuses } from '@/features/equipment/itemText';
-import { colors, motion, spacing } from '@/theme';
+import { motion, spacing, useGameTheme } from '@/theme';
 
 interface ItemTileProps {
   entry: InventoryEntry;
@@ -19,6 +19,7 @@ interface ItemTileProps {
 
 /** One owned copy: glyph, name, tier, base attributes and its own rolled bonus. */
 export function ItemTile({ entry, selected = false, equipped = false, onPress }: ItemTileProps) {
+  const { colors } = useGameTheme();
   const { t } = useTranslation();
   const item = findCatalogItem(entry.itemId);
   const rarity = entry.roll?.rarity ?? item?.rarity;

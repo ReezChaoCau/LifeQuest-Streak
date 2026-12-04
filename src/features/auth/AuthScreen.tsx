@@ -9,14 +9,19 @@ import { Screen } from '@/components/ui/Screen';
 import { TextField } from '@/components/ui/TextField';
 import { supabase } from '@/data/supabase/client';
 import { LanguagePicker } from '@/features/settings/LanguagePicker';
+import { ThemePicker } from '@/features/settings/ThemePicker';
 import { useLayoutMode } from '@/layout/useLayoutMode';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 type Mode = 'signIn' | 'signUp';
 
 export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const { isMobile } = useLayoutMode();
+  const classic = id === 'classic';
+  const twoColumns = !classic && !isMobile;
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -90,21 +95,28 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void })
   };
 
   return (
-    <Screen>
-      <View style={[styles.layout, !isMobile && styles.desktop]}>
-        <ImageBackground source={require('../../../assets/lifequest-quest-world.png')}
-          resizeMode="cover" style={[styles.hero, !isMobile && styles.heroDesktop]}>
-          <View style={styles.heroOverlay} />
-          <AppText variant="title" color={colors.ink} style={styles.wordmark}>LifeQuest</AppText>
-          <AppText
-            variant="display"
-            color={colors.ink}
-            style={[styles.statement, isMobile ? styles.statementMobile : null]}
-          >
-            {t('auth.heroTitle')}
-          </AppText>
-        </ImageBackground>
-        <Panel style={[styles.form, !isMobile && styles.formDesktop]}>
+    <Screen width={classic ? 'form' : 'page'}>
+      <View style={[styles.layout, twoColumns && styles.desktop]}>
+        {classic ? (
+          <View style={styles.classicHero}>
+            <AppText variant="display" color={colors.goldBright}>LifeQuest</AppText>
+            <AppText variant="body">{t('auth.heroTitle')}</AppText>
+          </View>
+        ) : (
+          <ImageBackground source={require('../../../assets/lifequest-quest-world.png')}
+            resizeMode="cover" style={[styles.hero, twoColumns && styles.heroDesktop]}>
+            <View style={styles.heroOverlay} />
+            <AppText variant={id === 'arcade' ? 'title' : 'heading'} color={colors.ink} style={styles.wordmark}>LifeQuest</AppText>
+            <AppText
+              variant="display"
+              color={colors.ink}
+              style={[styles.statement, isMobile ? styles.statementMobile : null]}
+            >
+              {t('auth.heroTitle')}
+            </AppText>
+          </ImageBackground>
+        )}
+        <Panel style={[styles.form, twoColumns && styles.formDesktop]}>
           <AppText variant="title">{t(mode === 'signIn' ? 'auth.signIn' : 'auth.signUp')}</AppText>
           <AppText variant="caption">{t(mode === 'signIn' ? 'auth.signInBody' : 'auth.signUpBody')}</AppText>
           <LanguagePicker />
@@ -150,25 +162,28 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void })
               setInfo(null);
             }}
           />
+          <ThemePicker />
         </Panel>
       </View>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ id, colors, radius }) => StyleSheet.create({
   layout: { gap: spacing.xl },
   desktop: { flexDirection: 'row', marginVertical: spacing.xxxl },
+  classicHero: { gap: spacing.sm, paddingVertical: spacing.lg },
   hero: {
     minHeight: 178, padding: spacing.lg, justifyContent: 'space-between',
-    backgroundColor: colors.goldBright, borderRadius: radius.sm, overflow: 'hidden',
-    borderWidth: 2, borderColor: colors.arcadeLilac, boxShadow: `4px 4px 0px ${colors.arcadeCoral}`,
+    backgroundColor: colors.goldBright, borderRadius: id === 'arcade' ? radius.sm : 18, overflow: 'hidden',
+    borderWidth: id === 'arcade' ? 2 : 0, borderColor: colors.accent,
+    boxShadow: id === 'arcade' ? `4px 4px 0px ${colors.highlight}` : undefined,
   },
   heroDesktop: { flex: 1.1, minHeight: 470, padding: spacing.xxl },
-  heroOverlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(47, 29, 107, 0.64)' },
-  wordmark: { fontSize: 32, lineHeight: 36 },
+  heroOverlay: { ...StyleSheet.absoluteFill, backgroundColor: id === 'arcade' ? 'rgba(47, 29, 107, 0.64)' : 'rgba(9, 43, 100, 0.64)' },
+  wordmark: id === 'arcade' ? { fontSize: 32, lineHeight: 36 } : {},
   statement: { maxWidth: 400, marginTop: spacing.xxl },
-  statementMobile: { fontSize: 34, lineHeight: 37, marginTop: spacing.lg },
+  statementMobile: { fontSize: id === 'arcade' ? 34 : 28, lineHeight: id === 'arcade' ? 37 : 34, marginTop: spacing.lg },
   form: { justifyContent: 'center', gap: spacing.lg },
   formDesktop: { flex: 1, padding: spacing.xxl },
-});
+}));

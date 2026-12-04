@@ -24,11 +24,13 @@ import { catalogLabels } from '@/features/quests/questText';
 import { assignSystemQuests } from '@/game/commands/assignSystemQuests';
 import { formatNumber } from '@/lib/format';
 import { useQuestStore } from '@/stores/questStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 const FILTERS: readonly QuestListFilter[] = ['all', 'today', 'main', 'side', 'weekly', 'completed'];
 
 export function QuestsScreen() {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const quests = useQuestStore((state) => state.quests);
@@ -142,6 +144,8 @@ export function QuestsScreen() {
 }
 
 function Dashboard({ activeCount, now }: { activeCount: number; now: Date }) {
+  const { id } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const quests = useQuestStore((state) => state.quests);
   const occurrences = useQuestStore((state) => state.occurrences);
@@ -207,7 +211,7 @@ function QuestSection({
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   filters: {
     gap: spacing.sm,
     paddingRight: spacing.lg,
@@ -236,4 +240,4 @@ const styles = StyleSheet.create({
   list: {
     gap: spacing.md,
   },
-});
+}));

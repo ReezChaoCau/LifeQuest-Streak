@@ -52,7 +52,7 @@ User-facing sentences live in `src/locales`. Ids, enums, and stored values stay 
 
 ## Interface
 
-Use purple arcade surfaces with coral accents, VT323 for page titles and large numbers, and Space Grotesk for body text. Use the tokens in `src/theme`. Keep status and rarity colors distinct.
+Use the active theme from `useGameTheme` and `createThemedStyles`. LifeQuest has Classic (dark and gold with Be Vietnam Pro), Light (blue and white with Space Grotesk), and Arcade (purple and coral with VT323 titles). Keep status and rarity colors distinct in every theme.
 
 Primitives live in `src/components/ui`. Compose them in features instead of restyling one screen at a time.
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Text, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 
-import { textVariants, type TextVariant } from '@/theme/typography';
+import { type TextVariant, useGameTheme } from '@/theme';
 
 interface AppTextProps extends TextProps {
   variant?: TextVariant;
@@ -17,6 +17,7 @@ export function AppText({
   children,
   ...rest
 }: AppTextProps) {
+  const { textVariants } = useGameTheme();
   return (
     <Text
       maxFontSizeMultiplier={1.4}

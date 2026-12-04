@@ -16,9 +16,11 @@ import {
 } from '@/domain/services/systemQuestService';
 import { formatNumber } from '@/lib/format';
 import { useQuestStore } from '@/stores/questStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 export function StoryBoard() {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const quests = useQuestStore((state) => state.quests);
   const board = storyBoard(quests);
@@ -124,6 +126,8 @@ function ObjectiveRow({
   objective: StoryObjectiveView;
   chapterLocked: boolean;
 }) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const title = t(`quests.catalog.${objective.templateId}.title`);
@@ -173,6 +177,8 @@ function ObjectiveRow({
 }
 
 function StoryLink({ questId, label }: { questId: string | null; label: string }) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const router = useRouter();
   if (!questId) {
     return null;
@@ -192,7 +198,7 @@ function StoryLink({ questId, label }: { questId: string | null; label: string }
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   section: {
     gap: spacing.md,
   },
@@ -233,4 +239,4 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
     paddingTop: spacing.sm,
   },
-});
+}));

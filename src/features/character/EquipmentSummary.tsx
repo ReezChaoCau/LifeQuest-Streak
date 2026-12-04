@@ -9,10 +9,11 @@ import { findCatalogItem } from '@/domain/catalog/items';
 import { equippedEntry } from '@/domain/services/equipmentService';
 import { EQUIPMENT_SLOTS } from '@/domain/types';
 import { useInventoryStore } from '@/stores/inventoryStore';
-import { colors, spacing } from '@/theme';
+import { spacing, useGameTheme } from '@/theme';
 
 /** Worn pieces at a glance. Equipping, filtering and upgrades live on the inventory screen. */
 export function EquipmentSummary() {
+  const { colors } = useGameTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const inventory = useInventoryStore((state) => state.inventory);

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors } from '@/theme';
+import { useGameTheme } from '@/theme';
 
 interface StatRowProps {
   label: string;
@@ -10,6 +10,7 @@ interface StatRowProps {
 }
 
 export function StatRow({ label, value, detail }: StatRowProps) {
+  const { colors } = useGameTheme();
   return (
     <View style={styles.row}>
       <AppText variant="body" color={colors.parchmentDim}>

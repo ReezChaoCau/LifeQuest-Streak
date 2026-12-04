@@ -30,7 +30,7 @@ import { useLayoutMode, type LayoutMode } from '@/layout/useLayoutMode';
 import { formatNumber } from '@/lib/format';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useSkillStore } from '@/stores/skillStore';
-import { colors, motion, spacing } from '@/theme';
+import { createThemedStyles, motion, spacing, useGameTheme } from '@/theme';
 
 function treeMetrics(mode: LayoutMode): { cell: number; node: number; pad: number; panelMax: number } {
   if (mode === 'mobile') {
@@ -133,6 +133,8 @@ function TreeEdge({
   cell: number;
   pad: number;
 }) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const x1 = pad + (from.gridX - minX) * cell + cell / 2;
   const y1 = pad + (from.gridY - minY) * cell + cell / 2;
   const x2 = pad + (to.gridX - minX) * cell + cell / 2;
@@ -179,6 +181,8 @@ function TreeNode({
   nodeSize: number;
   onSelect: () => void;
 }) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const reducedMotion = useReducedMotion();
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({
@@ -248,6 +252,8 @@ function TreeNode({
 }
 
 export function SkillTreeScreen() {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const { mode } = useLayoutMode();
@@ -454,7 +460,7 @@ export function SkillTreeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   pointsRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -538,4 +544,4 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginBottom: spacing.md,
   },
-});
+}));

@@ -12,7 +12,7 @@ import { DomainError } from '@/domain/errors';
 import { validateCharacterName } from '@/domain/services/characterService';
 import { AVATAR_IDS, type AvatarId, type Character } from '@/domain/types';
 import { reviseCharacterProfile } from '@/game/commands/reviseCharacterProfile';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 const AVATAR_ICONS = {
   crest: 'ribbon',
@@ -28,6 +28,8 @@ interface ProfileEditorProps {
 }
 
 export function ProfileEditor({ character }: ProfileEditorProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const [name, setName] = useState(character.name);
   const [avatarId, setAvatarId] = useState<AvatarId | null>(character.avatarId);
@@ -149,7 +151,7 @@ export function ProfileEditor({ character }: ProfileEditorProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   section: {
     gap: spacing.md,
   },
@@ -175,4 +177,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gold,
     borderColor: colors.gold,
   },
-});
+}));

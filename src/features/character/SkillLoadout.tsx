@@ -21,7 +21,7 @@ import type { Character, CharacterSkill, SkillCategory } from '@/domain/types';
 import { setEquippedActiveSkills } from '@/game/commands/setEquippedActiveSkills';
 import { formatNumber } from '@/lib/format';
 import { useSkillStore } from '@/stores/skillStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 interface SkillLoadoutProps {
   character: Character;
@@ -29,6 +29,8 @@ interface SkillLoadoutProps {
 }
 
 export function SkillLoadout({ character, unlocked }: SkillLoadoutProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const equippedActiveIds = useSkillStore((state) => state.equippedActiveIds);
@@ -209,7 +211,7 @@ export function SkillLoadout({ character, unlocked }: SkillLoadoutProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   section: {
     gap: spacing.md,
   },
@@ -243,4 +245,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
-});
+}));

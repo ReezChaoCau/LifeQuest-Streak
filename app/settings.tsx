@@ -8,12 +8,14 @@ import { Panel } from '@/components/ui/Panel';
 import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { LanguagePicker } from '@/features/settings/LanguagePicker';
+import { ThemePicker } from '@/features/settings/ThemePicker';
 import { useAuthStore } from '@/stores/authStore';
 import { useSessionStore } from '@/stores/sessionStore';
 import { useSettingsStore } from '@/stores/settingsStore';
-import { colors } from '@/theme';
+import { useGameTheme } from '@/theme';
 
 export default function SettingsRoute() {
+  const { colors } = useGameTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const language = useSettingsStore((state) => state.language);
@@ -26,6 +28,7 @@ export default function SettingsRoute() {
   return (
     <Screen width="form">
       <ScreenHeader eyebrow={t('navigation.settings')} title={t('settings.title')} subtitle={t('settings.subtitle')} />
+      <Panel><ThemePicker /></Panel>
       <Panel>
         <LanguagePicker
           onChanged={() => {

@@ -26,9 +26,11 @@ import { formatNumber } from '@/lib/format';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useProgressStore } from '@/stores/progressStore';
 import { useQuestStore } from '@/stores/questStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 export function HomeScreen() {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const player = usePlayerStore((state) => state.player);
   const character = usePlayerStore((state) => state.character);
@@ -153,7 +155,7 @@ export function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   identityPanel: {
     backgroundColor: colors.surfaceMuted,
     borderColor: colors.line,
@@ -191,4 +193,4 @@ const styles = StyleSheet.create({
   section: {
     gap: spacing.md,
   },
-});
+}));

@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LevelUpBanner } from '@/components/character/LevelUpBanner';
 import { SkillUnlockBanner } from '@/components/character/SkillUnlockBanner';
 import { useLayoutMode } from '@/layout/useLayoutMode';
-import { colors, layout, spacing } from '@/theme';
+import { createThemedStyles, layout, spacing, useGameTheme } from '@/theme';
 
 interface ScreenProps {
   children: ReactNode;
@@ -14,6 +14,8 @@ interface ScreenProps {
 }
 
 export function Screen({ children, scroll = true, width = 'page' }: ScreenProps) {
+  const { id } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { mode } = useLayoutMode();
   const maxWidth =
     width === 'form'
@@ -48,7 +50,7 @@ export function Screen({ children, scroll = true, width = 'page' }: ScreenProps)
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.background,
@@ -67,4 +69,4 @@ const styles = StyleSheet.create({
   mobilePad: {
     paddingHorizontal: spacing.lg,
   },
-});
+}));

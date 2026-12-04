@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Monogram } from '@/components/ui/Monogram';
 import type { AvatarId } from '@/domain/types';
-import { colors } from '@/theme';
+import { createThemedStyles, useGameTheme } from '@/theme';
 
 const AVATAR_ICONS = {
   crest: 'ribbon',
@@ -20,6 +20,8 @@ interface CharacterMarkProps {
 }
 
 export function CharacterMark({ name, avatarId }: CharacterMarkProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   if (!avatarId) {
     return <Monogram name={name} />;
   }
@@ -31,7 +33,7 @@ export function CharacterMark({ name, avatarId }: CharacterMarkProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   frame: {
     width: 56,
     height: 56,
@@ -41,4 +43,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

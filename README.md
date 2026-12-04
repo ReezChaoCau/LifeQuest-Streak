@@ -41,6 +41,7 @@ Mobile web screenshots with sample game data:
 - **Achievements** — unlock milestones and collect their one-time rewards.
 - **Activity overview** — daily/weekly summary and calendar
 - **Localization** — English and Vietnamese
+- **Appearance** — switch between Original (dark and gold), Light (blue and white), and Arcade (purple and coral) from Settings or sign-in. The choice is saved on the device.
 - **Responsive UI** — mobile tab bar (&lt;768px), tablet/desktop sidebar + two-column layouts
 - **Platforms** — Web, Android (EAS APK), iOS (Expo)
 

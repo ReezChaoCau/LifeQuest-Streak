@@ -12,20 +12,14 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { StreakState } from '@/features/streak/streakStatus';
-import { streakColors } from '@/theme';
-
-export const STREAK_TONE: Record<StreakState, { color: string; glow: string }> = {
-  secured: { color: streakColors.lit, glow: streakColors.litGlow },
-  atRisk: { color: streakColors.risk, glow: streakColors.riskGlow },
-  broken: { color: streakColors.out, glow: 'transparent' },
-  idle: { color: streakColors.out, glow: 'transparent' },
-};
+import { useGameTheme } from '@/theme';
 
 /** Lit when today is secured, guttering while at risk, an outline once it has gone out. */
 export function StreakFlame({ state, size = 56 }: { state: StreakState; size?: number }) {
+  const { streakTone } = useGameTheme();
   const reducedMotion = useReducedMotion();
   const flicker = useSharedValue(1);
-  const tone = STREAK_TONE[state];
+  const tone = streakTone[state];
 
   useEffect(() => {
     if (state !== 'atRisk' || reducedMotion) {

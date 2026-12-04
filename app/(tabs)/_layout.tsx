@@ -5,9 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { LifeQuestTabBar } from '@/components/navigation/LifeQuestTabBar';
 import { useLayoutMode } from '@/layout/useLayoutMode';
 import { useSessionStore } from '@/stores/sessionStore';
-import { colors } from '@/theme/tokens';
+import { useGameTheme } from '@/theme';
 
 export default function TabLayout() {
+  const { colors } = useGameTheme();
   const { t } = useTranslation();
   const { isMobile } = useLayoutMode();
   const needsOnboarding = useSessionStore((state) => state.needsOnboarding);

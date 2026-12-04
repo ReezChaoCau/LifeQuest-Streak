@@ -1,7 +1,7 @@
-import { colors } from '@/theme';
 import type { QuestType } from '@/domain/types';
+import type { GameColors } from '@/theme/tokens';
 
-export function questTypeColor(questType: QuestType): string {
+export function questTypeColor(questType: QuestType, colors: GameColors): string {
   switch (questType) {
     case 'main':
       return colors.goldBright;

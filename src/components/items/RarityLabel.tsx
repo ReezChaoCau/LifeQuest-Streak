@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/ui/AppText';
 import { ITEM_RARITIES, type ItemRarity } from '@/domain/types';
-import { RARITY_COLOR } from '@/features/equipment/rarityColor';
-import { spacing } from '@/theme';
+import { spacing, useGameTheme } from '@/theme';
 
 /** Rarity name with a tier mark. Filled pips count the tier so colour is never the only cue. */
 export function RarityLabel({ rarity, pips = false }: { rarity: ItemRarity; pips?: boolean }) {
+  const { rarityColors } = useGameTheme();
   const { t } = useTranslation();
-  const tone = RARITY_COLOR[rarity];
+  const tone = rarityColors[rarity].base;
   const tier = ITEM_RARITIES.indexOf(rarity) + 1;
   return (
     <View style={styles.row}>

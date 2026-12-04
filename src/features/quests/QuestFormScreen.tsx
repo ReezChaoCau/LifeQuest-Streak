@@ -24,13 +24,15 @@ import {
 import { createQuestCommand, updateQuestCommand } from '@/game/commands/saveQuest';
 import { formatNumber } from '@/lib/format';
 import { useQuestStore } from '@/stores/questStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 interface QuestFormScreenProps {
   questId: string | null;
 }
 
 export function QuestFormScreen({ questId }: QuestFormScreenProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const quests = useQuestStore((state) => state.quests);
@@ -226,6 +228,8 @@ function ChoiceGroup<T extends string>({
   selected: T;
   onSelect: (value: T) => void;
 }) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   return (
     <View style={styles.block}>
       <AppText variant="label">{label}</AppText>
@@ -260,7 +264,7 @@ function ChoiceGroup<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   block: {
     gap: spacing.sm,
   },
@@ -287,4 +291,4 @@ const styles = StyleSheet.create({
   actions: {
     gap: spacing.sm,
   },
-});
+}));

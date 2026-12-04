@@ -12,11 +12,13 @@ import { questTitle } from '@/features/quests/questText';
 import { useLayoutMode } from '@/layout/useLayoutMode';
 import { formatNumber } from '@/lib/format';
 import { useRewardNoticeStore } from '@/stores/rewardNoticeStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 const READABLE_DELAY_MS = 450;
 
 export function RewardNotice() {
+  const { id } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const pathname = usePathname();
   const router = useRouter();
@@ -147,6 +149,8 @@ function RewardLine({
   value: string;
   tone?: 'plain' | 'bonus' | 'total';
 }) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const valueColor = tone === 'total' ? colors.goldBright : tone === 'bonus' ? colors.gold : colors.parchment;
   return (
     <View style={styles.line}>
@@ -160,7 +164,7 @@ function RewardLine({
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   overlay: {
     position: 'absolute',
     top: 0,
@@ -176,7 +180,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: colors.arcadeScrim,
+    backgroundColor: colors.scrim,
   },
   frame: {
     paddingHorizontal: spacing.lg,
@@ -215,4 +219,4 @@ const styles = StyleSheet.create({
   actions: {
     gap: spacing.sm,
   },
-});
+}));

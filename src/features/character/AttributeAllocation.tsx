@@ -16,7 +16,7 @@ import { STAT_KEYS, type Character, type Item, type PlayerInventory, type StatKe
 import { allocateAttributes } from '@/game/commands/allocateAttributes';
 import { formatNumber } from '@/lib/format';
 import { useSkillStore } from '@/stores/skillStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 function emptySpend(): Record<StatKey, number> {
   return { strength: 0, vitality: 0, intelligence: 0, agility: 0, wisdom: 0 };
@@ -29,6 +29,8 @@ interface AttributeAllocationProps {
 }
 
 export function AttributeAllocation({ character, inventory, items }: AttributeAllocationProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const skills = useSkillStore((state) => state.skills);
   const [staged, setStaged] = useState(emptySpend);
@@ -185,7 +187,7 @@ export function AttributeAllocation({ character, inventory, items }: AttributeAl
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   section: {
     gap: spacing.md,
   },
@@ -229,4 +231,4 @@ const styles = StyleSheet.create({
   confirm: {
     gap: spacing.sm,
   },
-});
+}));

@@ -12,9 +12,10 @@ import { performCampaignAction } from '@/game/commands/performCampaignAction';
 import { useLayoutMode } from '@/layout/useLayoutMode';
 import { useCampaignStore } from '@/stores/campaignStore';
 import { useSkillStore } from '@/stores/skillStore';
-import { colors, spacing } from '@/theme';
+import { spacing, useGameTheme } from '@/theme';
 
 export function BattleScreen() {
+  const { colors } = useGameTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const { isMobile } = useLayoutMode();

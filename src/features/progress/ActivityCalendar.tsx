@@ -16,7 +16,7 @@ import { localDateKey } from '@/domain/services/recurrence';
 import { questTitle } from '@/features/quests/questText';
 import { formatNumber } from '@/lib/format';
 import { useQuestStore } from '@/stores/questStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 const MONTHS = [
   'january',
@@ -36,6 +36,8 @@ const MONTHS = [
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
 export function ActivityCalendar() {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const quests = useQuestStore((state) => state.quests);
   const completions = useQuestStore((state) => state.completions);
@@ -177,7 +179,7 @@ export function ActivityCalendar() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   section: {
     gap: spacing.md,
   },
@@ -230,4 +232,4 @@ const styles = StyleSheet.create({
   record: {
     gap: 2,
   },
-});
+}));

@@ -21,9 +21,8 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { findCatalogItem } from '@/domain/catalog/items';
 import { formatStatBonuses } from '@/features/equipment/itemText';
-import { RARITY_COLOR, RARITY_GLOW } from '@/features/equipment/rarityColor';
 import { useRevealStore, type Reveal } from '@/stores/revealStore';
-import { colors, layout, radius, spacing } from '@/theme';
+import { createThemedStyles, layout, spacing, useGameTheme } from '@/theme';
 
 const RAYS = 12;
 /** Stepped bands stand in for a gradient, which React Native has no primitive for. */
@@ -44,12 +43,14 @@ export function RevealHost() {
 }
 
 function RevealStage({ reveal, onClose }: { reveal: Reveal; onClose: () => void }) {
+  const { id, colors, rarityColors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const reducedMotion = useReducedMotion();
   const [opened, setOpened] = useState(reducedMotion);
   const destroyed = reveal.kind === 'destroyed';
-  const tone = destroyed ? colors.danger : RARITY_COLOR[reveal.rarity];
+  const tone = destroyed ? colors.danger : rarityColors[reveal.rarity].base;
   const item = findCatalogItem(reveal.itemId);
   const name = item ? t(`items.${item.id}.name`) : t('character.unknownItem');
   const high = reveal.rarity === 'epic' || reveal.rarity === 'legendary';
@@ -144,7 +145,7 @@ function RevealStage({ reveal, onClose }: { reveal: Reveal; onClose: () => void 
                 key={band.top}
                 style={[
                   styles.cardWash,
-                  { top: band.top, height: band.height, opacity: band.opacity, backgroundColor: destroyed ? 'rgba(168, 75, 66, 0.14)' : RARITY_GLOW[reveal.rarity] },
+                  { top: band.top, height: band.height, opacity: band.opacity, backgroundColor: destroyed ? 'rgba(168, 75, 66, 0.14)' : rarityColors[reveal.rarity].glow },
                 ]}
               />
             ))}
@@ -204,10 +205,10 @@ function RevealStage({ reveal, onClose }: { reveal: Reveal; onClose: () => void 
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.create({
   scrim: {
     flex: 1,
-    backgroundColor: colors.arcadeScrim,
+    backgroundColor: colors.scrim,
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.xl,
@@ -304,4 +305,4 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     minHeight: layout.touchTarget,
   },
-});
+}));

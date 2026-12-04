@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { useLayoutMode } from '@/layout/useLayoutMode';
-import { colors, spacing } from '@/theme';
+import { spacing, useGameTheme } from '@/theme';
 
 interface DestinationHeaderProps {
   eyebrow: string;
@@ -14,6 +14,7 @@ interface DestinationHeaderProps {
 }
 
 export function DestinationHeader({ eyebrow, title, subtitle }: DestinationHeaderProps) {
+  const { colors } = useGameTheme();
   const { t } = useTranslation();
   const { isMobile } = useLayoutMode();
   const router = useRouter();

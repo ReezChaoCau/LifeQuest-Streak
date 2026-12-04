@@ -1143,6 +1143,10 @@ export const vi: Locale = {
       },
     },
   },
+  appearance: {
+    title: 'Giao diện',
+    themes: { classic: 'Bản gốc · Đen vàng', light: 'Bản sáng · Xanh trắng', arcade: 'Arcade · Tím hồng' },
+  },
   settings: {
     title: 'Cài đặt',
     subtitle: 'Cách hồ sơ được đọc.',

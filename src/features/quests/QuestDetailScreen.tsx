@@ -31,9 +31,11 @@ import { deleteQuest } from '@/game/commands/deleteQuest';
 import { questTypeColor } from '@/features/quests/questTypeColor';
 import { formatNumber } from '@/lib/format';
 import { useQuestStore } from '@/stores/questStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 export function QuestDetailScreen() {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string }>();
@@ -117,7 +119,7 @@ export function QuestDetailScreen() {
         <AppText variant="title" style={styles.title}>
           {title}
         </AppText>
-        <Badge color={questTypeColor(quest.questType)} label={t(`quests.types.${quest.questType}`)} />
+        <Badge color={questTypeColor(quest.questType, colors)} label={t(`quests.types.${quest.questType}`)} />
       </View>
       {description.length > 0 ? <AppText variant="body">{description}</AppText> : null}
       <View style={styles.metaRow}>
@@ -319,7 +321,7 @@ export function QuestDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -351,4 +353,4 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
     paddingTop: spacing.sm,
   },
-});
+}));

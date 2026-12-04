@@ -17,20 +17,21 @@ import { equippedEntry } from '@/domain/services/equipmentService';
 import { equippedGachaStats } from '@/domain/services/gachaService';
 import { EQUIPMENT_SLOTS, GACHA_STATS, ITEM_RARITIES, type EquipmentSlot, type InventoryEntry, type ItemRarity } from '@/domain/types';
 import { equipmentErrorMessage } from '@/features/equipment/itemText';
-import { RARITY_COLOR } from '@/features/equipment/rarityColor';
 import { FilterChip } from '@/features/inventory/FilterChip';
 import { ItemDetail } from '@/features/inventory/ItemDetail';
 import { equipItem } from '@/game/commands/equipItem';
 import { unequipItem } from '@/game/commands/unequipItem';
 import { useLayoutMode } from '@/layout/useLayoutMode';
 import { useInventoryStore } from '@/stores/inventoryStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 function rarityOf(entry: InventoryEntry): ItemRarity | undefined {
   return entry.roll?.rarity ?? findCatalogItem(entry.itemId)?.rarity;
 }
 
 export function InventoryScreen() {
+  const { id, colors, rarityColors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const { isMobile } = useLayoutMode();
@@ -196,7 +197,7 @@ export function InventoryScreen() {
           <FilterChip
             key={rarity}
             label={t(`rewards.rarities.${rarity}`)}
-            tone={RARITY_COLOR[rarity]}
+            tone={rarityColors[rarity].base}
             active={rarityFilter === rarity}
             onPress={() => setRarityFilter(rarityFilter === rarity ? 'all' : rarity)}
           />
@@ -287,7 +288,7 @@ export function InventoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   block: {
     gap: spacing.md,
   },
@@ -328,7 +329,7 @@ const styles = StyleSheet.create({
   },
   sheetScrim: {
     flex: 1,
-    backgroundColor: colors.arcadeScrim,
+    backgroundColor: colors.scrim,
   },
   sheet: {
     maxHeight: '82%',
@@ -347,4 +348,4 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.md,
   },
-});
+}));

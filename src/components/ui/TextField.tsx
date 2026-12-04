@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, fonts, radius, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 interface TextFieldProps {
   label: string;
@@ -33,6 +33,8 @@ export function TextField({
   autoCapitalize,
   keyboardType,
 }: TextFieldProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.wrap}>
@@ -70,7 +72,7 @@ export function TextField({
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors, radius, fonts }) => StyleSheet.create({
   wrap: {
     gap: spacing.sm,
   },
@@ -96,4 +98,4 @@ const styles = StyleSheet.create({
     minHeight: 96,
     textAlignVertical: 'top',
   },
-});
+}));
