@@ -1384,6 +1384,15 @@ export const en = {
       max: 'The highest flame. It burns forever.',
       body: 'Your flame changes look as the streak grows. Ranks are for show and grant no rewards.',
       dayShort: '{{count}}d',
+      viewAll: 'View all ranks',
+      allTitle: 'All flame ranks',
+      close: 'Close',
+      reachedCount: '{{count}} of {{total}} ranks reached.',
+      status: {
+        current: 'Current · day {{count}}',
+        reached: 'Reached · day {{count}}',
+        locked: 'Locked · day {{count}}',
+      },
       tiers: {
         spark: 'Spark', kindle: 'Kindle', flame: 'Flame', blaze: 'Blaze', scarlet: 'Scarlet', rose: 'Rose',
         amethyst: 'Amethyst', sapphire: 'Sapphire', glacier: 'Glacier', solar: 'Solar', phoenix: 'Phoenix', eternal: 'Eternal',
