@@ -72,7 +72,7 @@ import {
   skillsForClass,
   skillsForClassCategory,
 } from '../src/domain/services/skillService';
-import { equippedGachaStats, gachaOdds, upgradeMaterials } from '../src/domain/services/gachaService';
+import { equippedGachaStats, gachaOdds, upgradeMaterials, upgradePreview } from '../src/domain/services/gachaService';
 import { equippedEntry, equipItemRecord, purchaseItemRecord, unequipItemRecord } from '../src/domain/services/equipmentService';
 import { attributeBreakdown, classStatBonus, createBaseStats, equippedItems, getEffectiveStats } from '../src/domain/services/statsService';
 import { CHARACTER_CLASS_IDS, ITEM_RARITIES, QUEST_CATEGORIES, STAT_KEYS, type Character, type CharacterSkill, type Item, type Player, type PlayerInventory, type Quest, type QuestCompletion, type QuestOccurrence } from '../src/domain/types';
@@ -1726,6 +1726,14 @@ function checkGacha(): void {
   inv = equipItemRecord(inv, second.itemId, 'weapon', second.id).inventory;
   assert.deepEqual(equippedGachaStats(inv), { coinBoost: 0, doubleStreak: 0, luckyRoll: 3 });
   assert.deepEqual(upgradeMaterials(inv, second), []);
+  const projected = equippedGachaStats(inv, { slot: 'weapon', entry: first });
+  assert.deepEqual(projected, equippedGachaStats(equipItemRecord(inv, first.itemId, 'weapon', first.id).inventory));
+  assert.equal(equippedGachaStats(inv).luckyRoll, 3);
+  assert.deepEqual(upgradePreview({ stat: 'coinBoost', percent: 9, rarity: 'rare' }),
+    { rarity: 'epic', percent: 10, gainsSecondary: true });
+  assert.deepEqual(upgradePreview({ stat: 'luckyRoll', percent: 14, rarity: 'epic', secondary: first.roll }),
+    { rarity: 'legendary', percent: 15, gainsSecondary: false });
+  assert.equal(upgradePreview({ ...first.roll, rarity: 'legendary' }), undefined);
   assert.equal(equippedGachaStats(unequipItemRecord(inv, 'weapon').inventory).luckyRoll, 0);
 }
 

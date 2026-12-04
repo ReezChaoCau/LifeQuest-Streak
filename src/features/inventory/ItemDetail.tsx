@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -8,7 +7,8 @@ import { RarityLabel } from '@/components/items/RarityLabel';
 import { AppText, Button } from '@/components/ui';
 import { findCatalogItem } from '@/domain/catalog/items';
 import { equippedEntry } from '@/domain/services/equipmentService';
-import { ITEM_RARITIES, type InventoryEntry, type PlayerInventory } from '@/domain/types';
+import { equippedGachaStats, upgradeMaterials } from '@/domain/services/gachaService';
+import { GACHA_STATS, ITEM_RARITIES, type InventoryEntry, type PlayerInventory } from '@/domain/types';
 import { formatGearEffects, formatStatBonuses } from '@/features/equipment/itemText';
 import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
@@ -16,15 +16,15 @@ interface ItemDetailProps {
   inventory: PlayerInventory;
   entry: InventoryEntry;
   busy: boolean;
+  onUpgrade: () => void;
   onEquip: (itemId: string, entryId: string) => void;
 }
 
 /** Everything about one copy, with actions to equip it or open the workshop. */
-export function ItemDetail({ inventory, entry, busy, onEquip }: ItemDetailProps) {
+export function ItemDetail({ inventory, entry, busy, onEquip, onUpgrade }: ItemDetailProps) {
   const { id, colors } = useGameTheme();
   const styles = stylesByTheme[id];
   const { t } = useTranslation();
-  const router = useRouter();
   const item = findCatalogItem(entry.itemId);
   if (!item) return null;
 
@@ -34,6 +34,12 @@ export function ItemDetail({ inventory, entry, busy, onEquip }: ItemDetailProps)
   const replacing = occupied && !wearing;
   const nextRarity = ITEM_RARITIES[ITEM_RARITIES.indexOf(rarity) + 1];
   const name = t(`items.${item.id}.name`);
+
+  const comparison = !wearing && (entry.roll || occupied?.roll);
+  const before = equippedGachaStats(inventory);
+  const after = comparison ? equippedGachaStats(inventory, { slot: item.slot, entry }) : before;
+  const changed = GACHA_STATS.filter((stat) => before[stat] !== after[stat]);
+  const copies = entry.roll && nextRarity && !wearing ? upgradeMaterials(inventory, entry).length : 0;
 
   return (
     <RarityFrame rarity={rarity} selected style={styles.frame}>
@@ -64,6 +70,19 @@ export function ItemDetail({ inventory, entry, busy, onEquip }: ItemDetailProps)
           {replacing ? (
             <AppText variant="caption">{t('equipment.replaceHint', { name: t(`items.${occupied.itemId}.name`) })}</AppText>
           ) : null}
+          {comparison ? (
+            <View style={styles.compare}>
+              <AppText variant="label">{t('inventory.compare')}</AppText>
+              {changed.length === 0 ? <AppText variant="caption">{t('inventory.sameBonus')}</AppText> : changed.map((stat) => (
+                <View key={stat} style={styles.delta}>
+                  <AppText variant="caption">{t(`gacha.stats.${stat}`)}</AppText>
+                  <AppText variant="body" color={after[stat] > before[stat] ? colors.sage : colors.danger}>
+                    {before[stat]}% → {after[stat]}%
+                  </AppText>
+                </View>
+              ))}
+            </View>
+          ) : null}
           <Button
             label={replacing ? t('equipment.replace') : t('equipment.equip')}
             disabled={busy}
@@ -73,15 +92,18 @@ export function ItemDetail({ inventory, entry, busy, onEquip }: ItemDetailProps)
       )}
 
       {entry.roll && nextRarity && !wearing ? (
-        <Button label={t('workshop.title')} tone="secondary"
-          onPress={() => router.push({ pathname: '/upgrade', params: { target: entry.id } })} />
+        copies > 0 ? (
+          <Button label={t('workshop.upgradeCopies', { count: copies })} tone="secondary" disabled={busy} onPress={onUpgrade} />
+        ) : <AppText variant="caption">{t('inventory.noMaterial', { name })}</AppText>
       ) : null}
       {wearing && entry.roll && nextRarity ? <AppText variant="caption">{t('inventory.unequipToUpgrade')}</AppText> : null}
     </RarityFrame>
   );
 }
 
-const stylesByTheme = createThemedStyles(() => StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.create({
+  compare: { padding: spacing.md, gap: spacing.sm, borderRadius: radius.xs, backgroundColor: colors.surfaceMuted },
+  delta: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.sm },
   frame: {
     padding: spacing.lg,
     gap: spacing.md,

@@ -1,11 +1,12 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { OddsBar } from '@/components/items/OddsBar';
-import { ItemGlyph } from '@/components/items/ItemGlyph';
 import { RarityLabel } from '@/components/items/RarityLabel';
+import { GearNavigation } from '@/features/equipment/GearNavigation';
 import { BackHeader } from '@/components/layout/BackHeader';
 import { ResponsiveColumns } from '@/components/layout/ResponsiveColumns';
 import { AppText, Button, CoinMark, EmptyState, InlineFeedback, Panel, Screen, SectionHeader } from '@/components/ui';
@@ -14,8 +15,9 @@ import { GACHA_BASE_ODDS, GACHA_ROLL_COST, GACHA_STAT_CAP, GEAR_ROLL_COUNTS } fr
 import { equippedGachaStats, gachaOdds } from '@/domain/services/gachaService';
 import { ITEM_RARITIES } from '@/domain/types';
 import type { GachaAction, GachaResult } from '@/data/repositories/gachaRepository';
-import { formatGearEffects } from '@/features/equipment/itemText';
+import { GearCopyRow } from '@/features/equipment/GearCopyRow';
 import { useGearAction } from '@/features/equipment/useGearAction';
+import { useLayoutMode } from '@/layout/useLayoutMode';
 import { formatNumber } from '@/lib/format';
 import { useInventoryStore } from '@/stores/inventoryStore';
 import { usePlayerStore } from '@/stores/playerStore';
@@ -25,15 +27,18 @@ import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 const HISTORY_LIMIT = 20;
 
 export function GachaScreen() {
-  const { id, colors, rarityColors } = useGameTheme();
+  const { id, colors } = useGameTheme();
   const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
+  const { isMobile } = useLayoutMode();
   const player = usePlayerStore((state) => state.player);
   const inventory = useInventoryStore((state) => state.inventory);
   const showReveal = useRevealStore((state) => state.show);
   const { submit, busy, retry, error } = useGearAction();
   const [history, setHistory] = useState<GachaResult[]>([]);
+  const [showOdds, setShowOdds] = useState(false);
+  const [showPool, setShowPool] = useState(false);
   const [lastDrawCount, setLastDrawCount] = useState(0);
 
   async function draw(action?: GachaAction) {
@@ -63,40 +68,50 @@ export function GachaScreen() {
   const odds = gachaOdds(luck);
   const short = Math.max(0, GACHA_ROLL_COST - player.gold);
 
+  const ownedEntries = new Set(inventory.entries.map((entry) => entry.id));
+  const ownedModels = new Set(inventory.entries.map((entry) => entry.itemId));
+  const collected = GACHA_CATALOG.filter((item) => ownedModels.has(item.id)).length;
   const altar = (
     <Panel style={styles.altar}>
-      <View style={styles.altarMark}>
-        <View style={styles.altarDiamond} />
-        <View style={styles.altarDiamondInner} />
-        <AppText variant="display" color={colors.goldBright}>
-          {GACHA_ROLL_COST}
-        </AppText>
+      <View style={styles.banner}>
+        <View style={styles.altarMark} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <View style={styles.altarDiamond} />
+          <View style={styles.altarDiamondInner} />
+          <MaterialCommunityIcons name="treasure-chest" size={42} color={colors.goldBright} />
+        </View>
+        <View style={styles.wallet} accessible accessibilityLabel={t('rewards.goldLabel', { amount: player.gold })}>
+          <AppText variant="label">{t('gachaScreen.balance')}</AppText>
+          <View style={styles.goldRow}>
+            <CoinMark /><AppText variant="stat">{formatNumber(player.gold)}</AppText>
+          </View>
+        </View>
       </View>
-      <AppText variant="caption" style={styles.center}>
-        {t('gachaScreen.costLine', { cost: GACHA_ROLL_COST })}
-      </AppText>
-      <View style={styles.goldRow} accessible accessibilityLabel={t('rewards.goldLabel', { amount: player.gold })}>
-        <CoinMark />
-        <AppText variant="stat">{formatNumber(player.gold)}</AppText>
-        <AppText variant="caption">{t('gachaScreen.onHand')}</AppText>
-      </View>
-      <View style={styles.drawButton}>
-        {retry ? (
-          <Button disabled={busy} label={t('gacha.retry')} onPress={() => void draw()} />
-        ) : GEAR_ROLL_COUNTS.map((count) => (
-          <Button key={count} tone={count === 1 ? 'primary' : 'secondary'}
-            label={t('workshop.roll', { count, cost: count * GACHA_ROLL_COST })}
-            disabled={busy || player.gold < count * GACHA_ROLL_COST}
-            onPress={() => void draw({ kind: 'roll', count })} />
-        ))}
-      </View>
-      {lastDrawCount > 1 ? (
-        <AppText variant="caption" style={styles.center}>{t('workshop.batch', { count: lastDrawCount })}</AppText>
-      ) : null}
+      {retry ? (
+        <Button disabled={busy} label={t('gacha.retry')} onPress={() => void draw()} />
+      ) : (
+        <View style={styles.drawButtons}>
+          {GEAR_ROLL_COUNTS.map((count) => {
+            const cost = count * GACHA_ROLL_COST;
+            const disabled = busy || player.gold < cost;
+            const primary = count === 1 && !disabled;
+            const text = disabled ? colors.muted : primary ? colors.ink : colors.goldBright;
+            return (
+              <Pressable key={count} accessibilityRole="button" accessibilityState={{ disabled }}
+                accessibilityLabel={t('workshop.roll', { count, cost })} disabled={disabled}
+                onPress={() => void draw({ kind: 'roll', count })}
+                style={({ pressed }) => [styles.drawChoice, primary && styles.primary, disabled && styles.disabled, pressed && styles.pressed]}>
+                <AppText variant="heading" color={text}>×{count}</AppText>
+                <AppText variant="caption" color={text}>{t('gachaScreen.cost', { cost })}</AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
       {short > 0 ? (
-        <AppText variant="caption" style={styles.center}>
-          {t('gachaScreen.short', { amount: short })}
-        </AppText>
+        <>
+          <AppText variant="caption">{t('gachaScreen.short', { amount: short })}</AppText>
+          <Button label={t('navigation.quests')} tone="secondary" onPress={() => router.push('/quests?filter=today')} />
+        </>
       ) : null}
       <InlineFeedback message={error} tone="danger" />
     </Panel>
@@ -104,13 +119,19 @@ export function GachaScreen() {
 
   const chances = (
     <Panel>
-      <SectionHeader title={t('gachaScreen.odds')} />
-      <OddsBar odds={odds} base={luck > 0 ? GACHA_BASE_ODDS : undefined} />
-      <AppText variant="caption">
+      {isMobile ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('gachaScreen.odds')} aria-expanded={showOdds} accessibilityState={{ expanded: showOdds }}
+          onPress={() => setShowOdds(!showOdds)} style={styles.oddsToggle}>
+          <AppText variant="label">{t('gachaScreen.odds')}</AppText>
+          <MaterialCommunityIcons name={showOdds ? 'chevron-up' : 'chevron-down'} size={20} color={colors.gold} />
+        </Pressable>
+      ) : <SectionHeader title={t('gachaScreen.odds')} />}
+      <OddsBar legend={!isMobile || showOdds} odds={odds} base={luck > 0 ? GACHA_BASE_ODDS : undefined} />
+      {!isMobile || showOdds ? <AppText variant="caption">
         {luck > 0
           ? t('gachaScreen.luckOn', { percent: luck, cap: GACHA_STAT_CAP.luckyRoll })
           : t('gachaScreen.luckOff', { cap: GACHA_STAT_CAP.luckyRoll })}
-      </AppText>
+      </AppText> : null}
     </Panel>
   );
 
@@ -120,62 +141,51 @@ export function GachaScreen() {
       {history.length === 0 ? (
         <EmptyState icon="sparkles-outline" title={t('gachaScreen.recentEmptyTitle')} message={t('gachaScreen.recentEmptyMessage')} />
       ) : (
-        history.map((drawn) => {
-          const item = GACHA_CATALOG.find((piece) => piece.id === drawn.itemId);
-          return (
-            <View key={drawn.entryId} style={styles.historyRow}>
-              {item ? <ItemGlyph slot={item.slot} rarity={drawn.rarity} size={36} /> : null}
-              <View style={styles.historyText}>
-                <AppText variant="body" numberOfLines={1}>
-                  {t(`items.${drawn.itemId}.name`)}
-                </AppText>
-                <AppText variant="caption">
-                  {formatGearEffects(drawn, t)}
-                </AppText>
-              </View>
-              <RarityLabel rarity={drawn.rarity} />
+        <>
+          {lastDrawCount > 1 ? <AppText variant="caption">{t('workshop.batch', { count: lastDrawCount })}</AppText> : null}
+          {history.map((drawn, index) => (
+            <View key={drawn.entryId} style={styles.group}>
+              {index === lastDrawCount ? <SectionHeader title={t('gachaScreen.earlier')} /> : null}
+              <GearCopyRow itemId={drawn.itemId} roll={drawn}
+                onPress={ownedEntries.has(drawn.entryId) ? () => router.push({ pathname: '/inventory', params: { entry: drawn.entryId } }) : undefined}
+                note={ownedEntries.has(drawn.entryId) ? undefined : t('inventory.copyGone')} />
             </View>
-          );
-        })
+          ))}
+        </>
       )}
-      {history.length > 0 ? (
-        <Button label={t('reveal.viewInventory')} tone="secondary" onPress={() => router.push('/inventory')} />
-      ) : null}
     </Panel>
   );
 
   const pool = (
     <Panel>
-      <SectionHeader title={t('gachaScreen.pool')} aside={t('gachaScreen.poolCount', { count: GACHA_CATALOG.length })} />
-      {[...ITEM_RARITIES].reverse().map((rarity) => {
-        const pieces = GACHA_CATALOG.filter((piece) => piece.rarity === rarity);
-        if (pieces.length === 0) return null;
-        return (
-          <View key={rarity} style={styles.poolGroup}>
-            <RarityLabel rarity={rarity} pips />
-            <AppText variant="caption" color={rarity === 'legendary' || rarity === 'epic' ? rarityColors[rarity].base : undefined}>
-              {pieces.map((piece) => t(`items.${piece.id}.name`)).join(', ')}
-            </AppText>
-          </View>
-        );
-      })}
-      <AppText variant="caption">{t('gachaScreen.poolNote')}</AppText>
+      <SectionHeader title={t('gachaScreen.pool')} aside={t('gachaScreen.collected', { count: collected, total: GACHA_CATALOG.length })} />
+      {showPool ? [...ITEM_RARITIES].reverse().map((rarity) => (
+        <View key={rarity} style={styles.group}>
+          <RarityLabel rarity={rarity} pips />
+          <AppText variant="caption">
+            {GACHA_CATALOG.filter((piece) => piece.rarity === rarity).map((piece) => t(`items.${piece.id}.name`)).join(' · ')}
+          </AppText>
+        </View>
+      )) : null}
+      <Button label={t(showPool ? 'gachaScreen.hidePool' : 'gachaScreen.showPool')} tone="secondary" onPress={() => setShowPool(!showPool)} />
     </Panel>
   );
 
   return (
     <Screen>
       {header}
+      <GearNavigation active="gacha" />
       <ResponsiveColumns
         main={
           <>
             {altar}
-            {chances}
+            {isMobile ? chances : null}
+            {recent}
           </>
         }
         aside={
           <>
-            {recent}
+            {isMobile ? null : chances}
             {pool}
           </>
         }
@@ -184,61 +194,31 @@ export function GachaScreen() {
   );
 }
 
-const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
-  altar: {
-    alignItems: 'center',
-    paddingVertical: spacing.xxl,
-    borderColor: colors.lineStrong,
+const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.create({
+  altar: { borderColor: colors.lineStrong },
+  banner: {
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center',
+    gap: spacing.xl, padding: spacing.lg, backgroundColor: colors.surfaceMuted, borderRadius: radius.xs,
   },
-  altarMark: {
-    width: 132,
-    height: 132,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
+  altarMark: { width: 84, height: 84, alignItems: 'center', justifyContent: 'center' },
   altarDiamond: {
-    position: 'absolute',
-    width: 92,
-    height: 92,
-    borderWidth: 1,
-    borderColor: colors.gold,
-    backgroundColor: colors.surfaceMuted,
-    transform: [{ rotate: '45deg' }],
+    position: 'absolute', width: 58, height: 58, borderWidth: 1,
+    borderColor: colors.goldDeep, backgroundColor: colors.surface, transform: [{ rotate: '45deg' }],
   },
   altarDiamondInner: {
-    position: 'absolute',
-    width: 70,
-    height: 70,
-    borderWidth: 1,
-    borderColor: colors.goldDeep,
-    transform: [{ rotate: '45deg' }],
+    position: 'absolute', width: 48, height: 48, borderWidth: 1,
+    borderColor: colors.lineStrong, transform: [{ rotate: '45deg' }],
   },
-  center: {
-    textAlign: 'center',
+  wallet: { gap: spacing.xs },
+  goldRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  drawButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  drawChoice: {
+    flexGrow: 1, flexBasis: 66, minHeight: 64, alignItems: 'center', justifyContent: 'center',
+    gap: 2, borderWidth: 1, borderColor: colors.goldDeep, borderRadius: radius.xs,
   },
-  goldRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  drawButton: {
-    gap: spacing.sm,
-    alignSelf: 'stretch',
-    maxWidth: 360,
-    width: '100%',
-    marginHorizontal: 'auto',
-  },
-  historyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  historyText: {
-    flex: 1,
-    minWidth: 0,
-  },
-  poolGroup: {
-    gap: spacing.xs,
-  },
+  primary: { backgroundColor: colors.gold, borderColor: colors.gold },
+  disabled: { backgroundColor: colors.track, borderColor: colors.line },
+  pressed: { opacity: 0.8 },
+  oddsToggle: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  group: { gap: spacing.sm },
 }));

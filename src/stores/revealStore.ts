@@ -7,6 +7,7 @@ export type RevealKind = 'rolled' | 'upgraded' | 'destroyed' | 'gift';
 export interface Reveal extends RolledBonus {
   kind: RevealKind;
   itemId: string;
+  entryId?: string;
   /** Streak milestone gifts can come with free draws. */
   bonusDraws?: number;
   /** Streak day that unlocked a gift. */

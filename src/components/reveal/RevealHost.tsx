@@ -409,11 +409,11 @@ function RevealStage({ reveal, onClose }: { reveal: Reveal; onClose: () => void 
                 <Button label={t('reveal.done')} onPress={onClose} />
                 {!destroyed && !reveal.preview ? (
                   <Button
-                    label={t('reveal.viewInventory')}
+                    label={t(reveal.entryId ? 'reveal.inspect' : 'reveal.viewInventory')}
                     tone="secondary"
                     onPress={() => {
                       onClose();
-                      router.push('/inventory');
+                      router.push(reveal.entryId ? { pathname: '/inventory', params: { entry: reveal.entryId } } : '/inventory');
                     }}
                   />
                 ) : null}
