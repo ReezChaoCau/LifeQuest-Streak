@@ -24,7 +24,8 @@ Mobile web screenshots in the Original theme with sample game data:
     <td align="center" width="50%"><img src="docs/screenshots/inventory.png" alt="Equipped gear and inventory" width="280" /><br/><sub>Inventory</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/screenshots/gacha-legendary.png" alt="Legendary Astral Mantle reveal after opening a draw" width="280" /><br/><sub>Legendary draw reveal</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/upgrade.png" alt="Upgrade preview and selected matching materials" width="280" /><br/><sub>Upgrade</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/gacha-legendary.png" alt="Legendary Astral Mantle reveal after opening a draw" width="280" /><br/><sub>Legendary draw reveal</sub></td>
   </tr>
   <tr>
     <td align="center" width="50%"><img src="docs/screenshots/streak.png" alt="Daily streak and milestone gifts" width="280" /><br/><sub>Streak</sub></td>
@@ -42,7 +43,7 @@ Mobile web screenshots in the Original theme with sample game data:
 - **Story campaign** — 5 chapters of turn combat (Attack / Skill / Run) with equipped active skills
 - **Skill tree** — One branching tree per class: passive / active / attribute nodes; adventure skills unlock by level; +2 skill points per level; max rank 5; up to 5 actives equipped
 - **Progression** — EXP, gold, levels, attribute points, passive quest bonuses
-- **Equipment & gacha** — buy or draw gear in five rarities. Equip individual copies for Coin Boost, Lucky Roll, or Double Streak. Draw 1, 5, or 10 copies at a time. In Upgrade, use up to four matching copies for a better chance of promotion. New Epic and Legendary rolls can carry two effects.
+- **Equipment & gacha** — buy or draw gear in five rarities. Equip individual copies for Coin Boost, Lucky Roll, or Double Streak. Draw 1, 5, or 10 copies and inspect each result in Inventory. Preview equipment bonuses before a swap. In Upgrade, review up to four matching copies and the chance of promotion before committing. New Epic and Legendary rolls can carry two effects.
 - **Draw reveal** — break the seal to reveal the item. Higher rarities add brighter effects, and Legendary items get a light sweep.
 - **Daily streaks** — finish a system daily quest to keep the streak. Milestones at 7, 14, 30, 45, 60, and 90 award gear and bonus draws. Eligible broken streaks can be recovered through a fitness challenge, demo ad, or Recovery Shield.
 - **Achievements** — unlock milestones and collect their one-time rewards.

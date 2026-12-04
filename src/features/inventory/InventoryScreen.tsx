@@ -8,9 +8,11 @@ import { ItemGlyph } from '@/components/items/ItemGlyph';
 import { ItemTile } from '@/components/items/ItemTile';
 import { RarityFrame } from '@/components/items/RarityFrame';
 import { RarityLabel } from '@/components/items/RarityLabel';
+import { GearNavigation } from '@/features/equipment/GearNavigation';
 import { BackHeader } from '@/components/layout/BackHeader';
 import { ResponsiveColumns } from '@/components/layout/ResponsiveColumns';
 import { AppText, Button, EmptyState, InlineFeedback, Panel, ProgressBar, Screen, SectionHeader } from '@/components/ui';
+import { TextField } from '@/components/ui/TextField';
 import { findCatalogItem } from '@/domain/catalog/items';
 import { GACHA_STAT_CAP } from '@/domain/rules';
 import { equippedEntry } from '@/domain/services/equipmentService';
@@ -31,7 +33,11 @@ function rarityOf(entry: InventoryEntry): ItemRarity | undefined {
   return entry.roll?.rarity ?? findCatalogItem(entry.itemId)?.rarity;
 }
 
-export function InventoryScreen() {
+function searchName(value: string) {
+  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
+}
+
+export function InventoryScreen({ initialEntry }: { initialEntry?: string }) {
   const { id, colors, rarityColors } = useGameTheme();
   const styles = stylesByTheme[id];
   const { t } = useTranslation();
@@ -39,9 +45,11 @@ export function InventoryScreen() {
   const { isMobile } = useLayoutMode();
   const insets = useSafeAreaInsets();
   const inventory = useInventoryStore((state) => state.inventory);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialEntry ?? null);
   const [rarityFilter, setRarityFilter] = useState<ItemRarity | 'all'>('all');
   const [slotFilter, setSlotFilter] = useState<EquipmentSlot | 'all'>('all');
+  const [query, setQuery] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
   const [sort, setSort] = useState<'rarity' | 'newest'>('rarity');
   const [mobileTab, setMobileTab] = useState<'bag' | 'equipped'>('bag');
   const [busy, setBusy] = useState(false);
@@ -55,7 +63,9 @@ export function InventoryScreen() {
   );
   const bag = useMemo(() => {
     if (!inventory) return [];
+    const needle = searchName(query);
     return inventory.entries
+      .filter((entry) => !needle || searchName(t(`items.${entry.itemId}.name`)).includes(needle))
       .filter((entry) => !worn.has(entry.id))
       .filter((entry) => rarityFilter === 'all' || rarityOf(entry) === rarityFilter)
       .filter((entry) => slotFilter === 'all' || findCatalogItem(entry.itemId)?.slot === slotFilter)
@@ -64,7 +74,7 @@ export function InventoryScreen() {
         const date = Date.parse(b.acquiredAt) - Date.parse(a.acquiredAt);
         return (sort === 'rarity' ? tier || date : date || tier) || a.id.localeCompare(b.id);
       });
-  }, [inventory, worn, rarityFilter, slotFilter, sort]);
+  }, [inventory, worn, rarityFilter, slotFilter, sort, query, t]);
 
   const header = <BackHeader eyebrow={t('character.title')} title={t('inventory.title')} subtitle={t('inventory.subtitle')} fallback="/character" />;
 
@@ -125,6 +135,10 @@ export function InventoryScreen() {
       inventory={inventory}
       entry={selected}
       busy={busy}
+      onUpgrade={() => {
+        setSelectedId(null);
+        router.push({ pathname: '/upgrade', params: { target: selected.id } });
+      }}
       onEquip={(itemId, entryId) => {
         equip(itemId, entryId).catch(() => undefined);
       }}
@@ -149,6 +163,8 @@ export function InventoryScreen() {
                 onPress={() => {
                   if (copy) setSelectedId(copy.id);
                   else {
+                    setQuery('');
+                    setShowFilters(true);
                     setRarityFilter('all');
                     setSlotFilter(slot);
                     setSelectedId(null);
@@ -239,11 +255,14 @@ export function InventoryScreen() {
       <SectionHeader title={t('inventory.bag')} aside={`${bag.length}/${unequippedCount}`} />
       {unequippedCount > 0 ? (
         <>
+          <TextField label={t('inventory.search')} value={query} onChangeText={setQuery} autoCapitalize="none" />
           <View style={styles.chipRow}>
             <FilterChip label={t('inventory.sortRarity')} active={sort === 'rarity'} onPress={() => setSort('rarity')} />
             <FilterChip label={t('inventory.sortNewest')} active={sort === 'newest'} onPress={() => setSort('newest')} />
+            <FilterChip label={t('inventory.filters', { count: Number(rarityFilter !== 'all') + Number(slotFilter !== 'all') })}
+              active={showFilters} onPress={() => setShowFilters(!showFilters)} />
           </View>
-          {filters}
+          {showFilters ? filters : null}
         </>
       ) : null}
       {bag.length === 0 ? (
@@ -255,6 +274,7 @@ export function InventoryScreen() {
           />
           {unequippedCount > 0 ? (
             <Button label={t('inventory.clearFilters')} tone="secondary" onPress={() => {
+              setQuery('');
               setRarityFilter('all');
               setSlotFilter('all');
             }} />
@@ -291,10 +311,8 @@ export function InventoryScreen() {
   return (
     <Screen>
       {header}
-      <View style={styles.toolbar}>
-        <Button label={t('gachaScreen.title')} tone="secondary" onPress={() => router.push('/gacha')} />
-        <Button label={t('workshop.title')} tone="secondary" onPress={() => router.push('/upgrade')} />
-      </View>
+      <GearNavigation active="inventory" />
+      {selectedId && !selected ? <AppText variant="caption">{t('inventory.copyGone')}</AppText> : null}
       <InlineFeedback message={notice?.message ?? null} tone={notice?.failed ? 'danger' : 'success'} />
       {isMobile ? (
         <>
@@ -329,11 +347,6 @@ export function InventoryScreen() {
 const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   block: {
     gap: spacing.md,
-  },
-  toolbar: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
   },
   slots: {
     gap: spacing.sm,
