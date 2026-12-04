@@ -86,23 +86,23 @@ export const palettes: Record<ThemeId, GameColors> = {
 export const rarityColorsByTheme = {
   classic: {
     common: { base: '#B6A48A', glow: 'rgba(182, 164, 138, 0.14)' },
-    uncommon: { base: '#9BB592', glow: 'rgba(155, 181, 146, 0.16)' },
+    uncommon: { base: '#6CC24A', glow: 'rgba(108, 194, 74, 0.18)' },
     rare: { base: '#8AB9F0', glow: 'rgba(138, 185, 240, 0.16)' },
-    epic: { base: '#CD9FE8', glow: 'rgba(205, 159, 232, 0.18)' },
+    epic: { base: '#B266FF', glow: 'rgba(178, 102, 255, 0.22)' },
     legendary: { base: '#F4C570', glow: 'rgba(244, 197, 112, 0.20)' },
   },
   light: {
     common: { base: palettes.light.muted, glow: 'rgba(88, 107, 130, 0.12)' },
-    uncommon: { base: palettes.light.sage, glow: 'rgba(18, 102, 71, 0.12)' },
+    uncommon: { base: '#2E7D1F', glow: 'rgba(46, 125, 31, 0.14)' },
     rare: { base: palettes.light.gold, glow: 'rgba(32, 84, 203, 0.12)' },
-    epic: { base: '#743BAD', glow: 'rgba(116, 59, 173, 0.12)' },
+    epic: { base: '#8A2BE2', glow: 'rgba(138, 43, 226, 0.14)' },
     legendary: { base: '#986000', glow: 'rgba(152, 96, 0, 0.14)' },
   },
   arcade: {
     common: { base: arcade.muted, glow: 'rgba(96, 81, 116, 0.12)' },
-    uncommon: { base: arcade.sage, glow: 'rgba(18, 102, 71, 0.12)' },
+    uncommon: { base: '#2E7D1F', glow: 'rgba(46, 125, 31, 0.14)' },
     rare: { base: '#344CBB', glow: 'rgba(52, 76, 187, 0.12)' },
-    epic: { base: '#8A359B', glow: 'rgba(138, 53, 155, 0.12)' },
+    epic: { base: '#8A2BE2', glow: 'rgba(138, 43, 226, 0.14)' },
     legendary: { base: '#986000', glow: 'rgba(152, 96, 0, 0.14)' },
   },
 } as const;
