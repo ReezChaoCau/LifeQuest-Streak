@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { useAuthStore } from '@/stores/authStore';
 import { fontsByTheme } from '@/theme/fonts';
 import { palettes, radii, rarityColorsByTheme, streakTone, type ThemeId } from '@/theme/tokens';
 import { createTextVariants } from '@/theme/typography';
@@ -52,7 +53,9 @@ export const useThemePreference = create<ThemePreference>()(
 );
 
 export function useGameTheme() {
-  return useThemePreference((state) => gameThemes[state.themeId]);
+  const signedIn = useAuthStore((state) => Boolean(state.session));
+  const preferredTheme = useThemePreference((state) => state.themeId);
+  return gameThemes[signedIn ? preferredTheme : DEFAULT_THEME];
 }
 
 export function createThemedStyles<T>(factory: (theme: ReturnType<typeof makeTheme>) => T): Record<ThemeId, T> {

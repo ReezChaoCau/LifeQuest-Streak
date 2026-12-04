@@ -42,7 +42,7 @@ Mobile web screenshots in the Original theme with sample game data:
 - **Achievements** — unlock milestones and collect their one-time rewards.
 - **Activity overview** — daily/weekly summary and calendar
 - **Localization** — English and Vietnamese
-- **Appearance** — Original (dark and gold) is the default. After signing in, open **Settings → Appearance** to choose Original, Light (blue and white), or Arcade (purple and coral). The choice is saved on the device.
+- **Appearance** — Sign-in and sign-up always use Original (dark and gold). Original is also the default in the game. After signing in, open **Settings → Appearance** to choose Original, Light (blue and white), or Arcade (purple and coral). The game theme is saved on the device.
 - **Responsive UI** — mobile tab bar (&lt;768px), tablet/desktop sidebar + two-column layouts
 - **Platforms** — Web, Android (EAS APK), iOS (Expo)
 
