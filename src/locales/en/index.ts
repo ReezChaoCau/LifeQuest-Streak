@@ -9,6 +9,7 @@ export const en = {
     settings: 'Settings',
   },
   auth: {
+    heroTitle: 'Turn everyday quests into your next level.',
     signIn: 'Sign in',
     signUp: 'Create account',
     signInBody: 'Sign in to keep your quest on this account.',

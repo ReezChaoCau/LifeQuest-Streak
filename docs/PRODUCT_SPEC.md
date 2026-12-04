@@ -1,6 +1,6 @@
 # LifeQuest product scope
 
-LifeQuest is a single-player companion for personal effort. A person turns real activities into quests. Completing a quest grants experience and gold, and the character advances through levels, attributes, class, skills, and equipment. The tone is a dark-fantasy record book, not a productivity dashboard.
+LifeQuest is a single-player companion for personal effort. A person turns real activities into quests. Completing a quest grants experience and gold, and the character advances through levels, attributes, class, skills, and equipment. The interface uses white surfaces, blue accents and Montserrat typography.
 
 This version has no accounts, no server, and no shared world. The save stays on the device.
 

@@ -1,30 +1,24 @@
-import {
-  BeVietnamPro_400Regular,
-  BeVietnamPro_400Regular_Italic,
-  BeVietnamPro_500Medium,
-  BeVietnamPro_600SemiBold,
-  BeVietnamPro_700Bold,
-} from '@expo-google-fonts/be-vietnam-pro';
+import { Montserrat_400Regular } from '@expo-google-fonts/montserrat/400Regular';
+import { Montserrat_400Regular_Italic } from '@expo-google-fonts/montserrat/400Regular_Italic';
+import { Montserrat_500Medium } from '@expo-google-fonts/montserrat/500Medium';
+import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat/600SemiBold';
+import { Montserrat_700Bold } from '@expo-google-fonts/montserrat/700Bold';
 
-/**
- * Be Vietnam Pro covers Vietnamese diacritics cleanly for both en and vi.
- * Cinzel / Cormorant Garamond lacked many Vietnamese glyphs and fell back poorly.
- */
 export const fontAssets = {
-  BeVietnamPro_400Regular,
-  BeVietnamPro_400Regular_Italic,
-  BeVietnamPro_500Medium,
-  BeVietnamPro_600SemiBold,
-  BeVietnamPro_700Bold,
+  Montserrat_400Regular,
+  Montserrat_400Regular_Italic,
+  Montserrat_500Medium,
+  Montserrat_600SemiBold,
+  Montserrat_700Bold,
 } as const;
 
 export const fonts = {
-  display: 'BeVietnamPro_700Bold',
-  title: 'BeVietnamPro_700Bold',
-  heading: 'BeVietnamPro_600SemiBold',
-  label: 'BeVietnamPro_600SemiBold',
-  body: 'BeVietnamPro_400Regular',
-  bodyStrong: 'BeVietnamPro_500Medium',
-  bodyItalic: 'BeVietnamPro_400Regular_Italic',
-  caption: 'BeVietnamPro_400Regular',
+  display: 'Montserrat_700Bold',
+  title: 'Montserrat_700Bold',
+  heading: 'Montserrat_600SemiBold',
+  label: 'Montserrat_600SemiBold',
+  body: 'Montserrat_400Regular',
+  bodyStrong: 'Montserrat_500Medium',
+  bodyItalic: 'Montserrat_400Regular_Italic',
+  caption: 'Montserrat_400Regular',
 } as const;

@@ -1,6 +1,6 @@
 # LifeQuest
 
-**LifeQuest** is a dark fantasy RPG for real-life effort. Turn daily activities into quests, earn EXP and gold, level up a character, unlock skills on a branching tree, buy equipment, clear a Story campaign, and track achievements — with a **cloud save per account** (Supabase Auth + Postgres).
+**LifeQuest** is a fantasy RPG for real-life effort. Turn daily activities into quests, earn EXP and gold, level up a character, unlock skills on a branching tree, buy equipment, clear a Story campaign, and track achievements — with a **cloud save per account** (Supabase Auth + Postgres).
 
 <table>
   <tr>
@@ -197,3 +197,5 @@ Full steps: [docs/ANDROID_BUILD.md](docs/ANDROID_BUILD.md).
 ## License
 
 Private Demo v1 (`"private": true` in `package.json`). Adjust this section if you publish the repo.
+
+Login landscape: [mountain photograph on Unsplash](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b).

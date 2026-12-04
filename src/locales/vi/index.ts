@@ -11,6 +11,7 @@ export const vi: Locale = {
     settings: 'Cài đặt',
   },
   auth: {
+    heroTitle: 'Từ nhiệm vụ hằng ngày đến hành trình lên cấp.',
     signIn: 'Đăng nhập',
     signUp: 'Tạo tài khoản',
     signInBody: 'Đăng nhập để giữ nhiệm vụ trên tài khoản này.',

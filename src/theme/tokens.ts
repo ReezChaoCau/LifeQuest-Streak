@@ -1,22 +1,22 @@
 export const colors = {
-  background: '#0B0A08',
-  backgroundRaised: '#12110E',
-  surface: '#191712',
-  surfaceMuted: '#14130F',
-  line: '#3A3328',
-  lineStrong: '#5A4A32',
-  gold: '#C4A46A',
-  goldBright: '#E8D5A3',
-  goldDeep: '#8C6E3A',
-  ink: '#14110C',
-  ivory: '#F3EBDD',
-  parchment: '#E6D5B8',
-  parchmentDim: '#B6A48A',
-  muted: '#8E8373',
-  faint: '#5E564C',
-  danger: '#A84B42',
-  sage: '#7F9A76',
-  track: '#2A261F',
+  background: '#FFFFFF',
+  backgroundRaised: '#F7FAFF',
+  surface: '#FFFFFF',
+  surfaceMuted: '#EDF4FF',
+  line: '#D7E1EE',
+  lineStrong: '#A4B8D1',
+  gold: '#2054CB',
+  goldBright: '#153C97',
+  goldDeep: '#355DAB',
+  ink: '#FFFFFF',
+  ivory: '#11294B',
+  parchment: '#283E5B',
+  parchmentDim: '#4C617D',
+  muted: '#586B82',
+  faint: '#63758B',
+  danger: '#AA3140',
+  sage: '#126647',
+  track: '#E2EBF6',
 } as const;
 
 export const spacing = {
@@ -30,8 +30,8 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  xs: 2,
-  sm: 4,
+  xs: 8,
+  sm: 12,
 } as const;
 
 export const layout = {
