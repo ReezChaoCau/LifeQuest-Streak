@@ -149,6 +149,21 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
         fill={rarityColors[preview?.rarity ?? 'common'].base} />
     </View>
   );
+  const actions = target && materials.length ? (
+    reviewing ? (
+      <View style={styles.actions}>
+        <AppText variant="caption" color={colors.danger}>{t('workshop.risk', {
+          count: selected.length, chance: 100 - chance, name: t(`items.${target.itemId}.name`),
+        })}</AppText>
+        {!retry ? <Button label={t('workshop.confirm')} disabled={busy || failures === null} onPress={() => void upgrade()} /> : null}
+        <Button label={t('workshop.editSelection')} tone="secondary" disabled={busy || retry} onPress={() => setReview(undefined)} />
+      </View>
+    ) : (
+      <Button label={t('workshop.review')} disabled={busy || retry || failures === null || !selected.length} onPress={() => setReview({
+        targetId: target.id, rarity: target.roll.rarity, materials: selected.map((entry) => entry.id),
+      })} />
+    )
+  ) : null;
   const chanceAside = (
     <Panel>
       {chanceSummary}
@@ -157,6 +172,7 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
           ? t('workshop.failureProgress', { count: failures, bonus: Math.min(20, Math.max(0, failures - 2) * 5) })
           : t('workshop.loadingChance')
         : t('workshop.selectBase')}</AppText>
+      {actions}
     </Panel>
   );
 
@@ -189,26 +205,18 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
               count: failures, bonus: Math.min(20, Math.max(0, failures - 2) * 5),
             })}</AppText>
           ) : isMobile ? <AppText variant="caption">{t('workshop.loadingChance')}</AppText> : null}
-          {reviewing ? (
-            <>
-              <AppText variant="caption" color={colors.danger}>{t('workshop.risk', {
-                count: selected.length, chance: 100 - chance, name: t(`items.${target.itemId}.name`),
-              })}</AppText>
-              {!retry ? <Button label={t('workshop.confirm')} disabled={busy || failures === null} onPress={() => void upgrade()} /> : null}
-              <Button label={t('workshop.editSelection')} tone="secondary" disabled={busy || retry} onPress={() => setReview(undefined)} />
-            </>
-          ) : (
-            <Button label={t('workshop.review')} disabled={busy || retry || failures === null || !selected.length} onPress={() => setReview({
-              targetId: target.id, rarity: target.roll.rarity, materials: selected.map((entry) => entry.id),
-            })} />
-          )}
         </>
       )}
     </Panel>
   ) : null;
 
   return (
-    <Screen footer={isMobile ? <View style={styles.mobileChance}>{chanceSummary}</View> : undefined}>
+    <Screen footer={isMobile ? (
+      <View style={styles.mobileChance}>
+        {chanceSummary}
+        {selected.length || reviewing ? actions : null}
+      </View>
+    ) : undefined}>
       {header}
       <GearNavigation active="upgrade" />
       {retry ? <Button label={t('gacha.retry')} disabled={busy || failures === null} onPress={() => void upgrade()} /> : null}
@@ -240,5 +248,6 @@ const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.crea
   badgeLine: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.sm },
   asideStack: { gap: spacing.lg },
   mobileStack: { gap: spacing.lg },
-  mobileChance: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.xs },
+  mobileChance: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.sm },
+  actions: { gap: spacing.sm },
 }));
