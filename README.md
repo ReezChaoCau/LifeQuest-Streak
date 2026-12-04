@@ -20,18 +20,20 @@ Mobile web screenshots in the Original theme with sample game data:
     <td align="center" width="50%"><img src="docs/screenshots/progress.png" alt="LifeQuest Progress" width="280" /><br/><sub>Progress</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/gacha.png" alt="Gear draws and rarity odds" width="280" /><br/><sub>Gacha</sub></td>
-    <td align="center" width="50%"><img src="docs/screenshots/inventory.png" alt="Equipped gear and inventory" width="280" /><br/><sub>Inventory</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/gacha-current.png" alt="Gear Draw with one, five, and ten draw choices" width="280" /><br/><sub>Gear Draw: ×1 / ×5 / ×10 and odds</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/inventory-current.png" alt="Inventory with rarity sorting, filters, and individual gear effects" width="280" /><br/><sub>Inventory: gear bag and individual effects</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/upgrade.png" alt="Upgrade preview and selected matching materials" width="280" /><br/><sub>Upgrade</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/upgrade-current.png" alt="Dedicated upgrade screen showing matching duplicate gear" width="280" /><br/><sub>Upgrade: choose matching copies</sub></td>
     <td align="center" width="50%"><img src="docs/screenshots/gacha-legendary.png" alt="Legendary Astral Mantle reveal after opening a draw" width="280" /><br/><sub>Legendary draw reveal</sub></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/streak.png" alt="Daily streak and milestone gifts" width="280" /><br/><sub>Streak</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/streak-ranks.png" alt="100-day streak with Sapphire Flame rank and daily status" width="280" /><br/><sub>Streak: ranked flame and daily status</sub></td>
     <td align="center" width="50%"><img src="docs/screenshots/appearance.png" alt="Three themes in Settings under Appearance" width="280" /><br/><sub>Settings → Appearance</sub></td>
   </tr>
 </table>
+
+The screenshots use sample game data. See the [streak milestones](docs/screenshots/streak.png), [draw reveal](docs/screenshots/gacha-legendary.png), and [upgrade preview](docs/screenshots/upgrade.png) for additional states.
 
 ![Desktop inventory with an even item grid and a sticky details panel](docs/screenshots/inventory-desktop.png)
 
@@ -43,13 +45,15 @@ Mobile web screenshots in the Original theme with sample game data:
 - **Story campaign** — 5 chapters of turn combat (Attack / Skill / Run) with equipped active skills
 - **Skill tree** — One branching tree per class: passive / active / attribute nodes; adventure skills unlock by level; +2 skill points per level; max rank 5; up to 5 actives equipped
 - **Progression** — EXP, gold, levels, attribute points, passive quest bonuses
-- **Equipment & gacha** — buy or draw gear in five rarities. Equip individual copies for Coin Boost, Lucky Roll, or Double Streak. Draw 1, 5, or 10 copies and inspect every result in the reveal. Preview equipment bonuses before a swap. In Upgrade, review up to four matching copies and the chance of promotion before committing. Every rarity can roll a second effect, with chances rising from 5% for Common to 80% for Legendary.
+- **Equipment & gacha** — buy or draw gear in five rarities. Equip individual copies for Coin Boost, Lucky Roll, or Double Streak. Draw 1, 5, or 10 copies and inspect every result in the reveal. Sort and filter the gear bag, and preview equipment bonuses before a swap. In Upgrade, select a base and up to four matching copies; added materials and repeated failed attempts improve the chance of promotion, subject to a cap. Every rarity can roll a second effect, with chances rising from 5% for Common to 80% for Legendary.
 - **Draw reveal** — break the seal to reveal the item. Higher rarities add brighter effects, and Legendary items get a light sweep.
-- **Daily streaks** — finish a system daily quest to keep the streak. Milestones at 1, 3, 7, 14, 30, 60, 90, and 100, then every 10 days, award gear and bonus draws. Eligible broken streaks can be recovered through a fitness challenge, demo ad, or Recovery Shield.
+- **Daily streaks** — finish a system daily quest to keep the streak. Milestones at 1, 3, 7, 14, 30, 60, 90, and 100, then every 10 days, award gear and bonus draws. Eligible broken streaks can be recovered through a fitness challenge, demo ad, or Recovery Shield. The flame has 12 visual ranks from Spark to Eternal, including crowned tiers at 365, 500, and 730 days. Its appearance changes with streak length, and an at-risk flame shrinks during the day.
 - **Achievements** — unlock milestones and collect their one-time rewards.
 - **Activity overview** — daily/weekly summary and calendar
 - **Localization** — English and Vietnamese
 - **Appearance** — Sign-in and sign-up always use Original (dark and gold). Original is also the default in the game. After signing in, open **Settings → Appearance** to choose Original, Light (blue and white), or Arcade (purple and coral). The game theme is saved on the device.
+- **Streak recap** — at 30 and 60 days, then every 100 days, a shareable progress card can be saved or shared as a PNG.
+- **Reminders** — opt-in web streak reminders at a chosen time while the browser tab stays open.
 - **Responsive UI** — mobile tab bar (&lt;768px), tablet/desktop sidebar + two-column layouts
 - **Platforms** — Web, Android (EAS APK), iOS (Expo)
 
@@ -140,6 +144,9 @@ API keys alone are **not** enough. A fresh project needs schema, RLS, the item c
    - [Streak core migration](supabase/migrations/20261204120000_streak_core.sql) — daily streaks, recovery, and milestone gifts
    - [Streak and gacha integration](supabase/migrations/20261204130000_integrate_streak_gacha.sql) — gift claims, bonus draws, and atomic streak recovery
    - [Gear Workshop](supabase/migrations/20261204210000_gear_workshop.sql) — batch draws, multiple upgrade materials, second gear effects, and revised streak gifts
+   - [Upgrade failure protection](supabase/migrations/20261204223000_upgrade_failure_protection.sql) — improved upgrade odds after repeated failures
+   - [Second-effect chances](supabase/migrations/20261204224500_secondary_effect_chances.sql) — rarity-based chance for a second effect on every rolled rarity
+   - [Recurring streak gifts](supabase/migrations/20261205001000_streak_gifts_every_ten_days.sql) — days 1, 3, 7, 14, 30, 60, 90, 100 and every 10 days thereafter
 3. **Auth (choose one):**
    - Keep the auto-confirm trigger from step 2, **or**
    - Dashboard → **Authentication** → **Providers** → **Email** → turn **Confirm email** off (and you can skip the second migration).
