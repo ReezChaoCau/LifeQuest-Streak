@@ -6,7 +6,7 @@ import { fontsByTheme } from '@/theme/fonts';
 import { palettes, radii, rarityColorsByTheme, streakTone, type ThemeId } from '@/theme/tokens';
 import { createTextVariants } from '@/theme/typography';
 
-const DEFAULT_THEME: ThemeId = 'arcade';
+const DEFAULT_THEME: ThemeId = 'classic';
 
 function makeTheme(id: ThemeId) {
   return {

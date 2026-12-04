@@ -9,7 +9,6 @@ import { Screen } from '@/components/ui/Screen';
 import { TextField } from '@/components/ui/TextField';
 import { supabase } from '@/data/supabase/client';
 import { LanguagePicker } from '@/features/settings/LanguagePicker';
-import { ThemePicker } from '@/features/settings/ThemePicker';
 import { useLayoutMode } from '@/layout/useLayoutMode';
 import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
@@ -162,7 +161,6 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void })
               setInfo(null);
             }}
           />
-          <ThemePicker />
         </Panel>
       </View>
     </Screen>
