@@ -1283,6 +1283,7 @@ export const en = {
     openShort: 'See the odds',
   },
   reveal: {
+    rollAgain: 'Draw again · {{cost}} gold',
     inspect: 'Inspect this copy',
     batchTitle: 'All {{count}} items received',
     inspectBatch: 'Inspect {{name}} in Inventory',

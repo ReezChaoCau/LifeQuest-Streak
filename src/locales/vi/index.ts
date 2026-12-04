@@ -1285,6 +1285,7 @@ export const vi: Locale = {
     openShort: 'Xem tỉ lệ quay',
   },
   reveal: {
+    rollAgain: 'Quay tiếp · {{cost}} vàng',
     inspect: 'Xem món này trong kho',
     batchTitle: 'Đã nhận đủ {{count}} món',
     inspectBatch: 'Xem {{name}} trong kho đồ',

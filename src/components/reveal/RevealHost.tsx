@@ -22,8 +22,12 @@ import { RarityLabel } from '@/components/items/RarityLabel';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { findCatalogItem } from '@/domain/catalog/items';
+import { GACHA_ROLL_COST } from '@/domain/rules';
 import { ITEM_RARITIES, type ItemRarity } from '@/domain/types';
 import { formatGearEffect, formatStatBonuses } from '@/features/equipment/itemText';
+import { performGacha } from '@/game/commands/gacha';
+import { createId } from '@/lib/id';
+import { usePlayerStore } from '@/stores/playerStore';
 import { useRevealStore, type Reveal } from '@/stores/revealStore';
 import { createThemedStyles, layout, spacing, useGameTheme } from '@/theme';
 
@@ -79,7 +83,7 @@ export function RevealHost() {
   const close = useRevealStore((state) => state.close);
   return (
     <Modal visible={reveal !== null} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
-      {reveal ? <RevealStage key={`${reveal.kind}:${reveal.itemId}:${reveal.percent}:${reveal.rarity}`} reveal={reveal} onClose={close} /> : null}
+      {reveal ? <RevealStage key={reveal.entryId ?? `${reveal.kind}:${reveal.itemId}:${reveal.percent}:${reveal.rarity}`} reveal={reveal} onClose={close} /> : null}
     </Modal>
   );
 }
@@ -89,6 +93,11 @@ function RevealStage({ reveal, onClose }: { reveal: Reveal; onClose: () => void 
   const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
+  const showReveal = useRevealStore((state) => state.show);
+  const gold = usePlayerStore((state) => state.player?.gold ?? 0);
+  const [rolling, setRolling] = useState(false);
+  const [rollError, setRollError] = useState(false);
+  const pendingRoll = useRef<string | null>(null);
   const reducedMotion = useReducedMotion();
   const destroyed = reveal.kind === 'destroyed';
   const fx = destroyed ? QUIET_FX : TIER_FX[reveal.rarity];
@@ -104,6 +113,25 @@ function RevealStage({ reveal, onClose }: { reveal: Reveal; onClose: () => void 
   const frame = useRef<number | null>(null);
   const burstStarted = useRef(false);
   const chargeTone = destroyed || phase === 'sealed' ? colors.gold : rarityColors[ITEM_RARITIES[step] ?? reveal.rarity].base;
+  const canRollAgain = reveal.kind === 'rolled' && !reveal.preview && !reveal.batch?.length;
+
+  const rollAgain = async () => {
+    if (rolling || (!pendingRoll.current && gold < GACHA_ROLL_COST)) return;
+    pendingRoll.current ??= createId();
+    setRolling(true);
+    setRollError(false);
+    try {
+      const [result] = await performGacha(pendingRoll.current, { kind: 'roll', count: 1 });
+      if (!result) throw new Error('The draw returned no item.');
+      pendingRoll.current = null;
+      showReveal({ ...result, kind: 'rolled' });
+    } catch {
+      // Keep the request ID: retry retrieves the same receipt if the draw already committed.
+      setRollError(true);
+    } finally {
+      setRolling(false);
+    }
+  };
 
   const breathe = useSharedValue(1);
   const rattle = useSharedValue(0);
@@ -449,6 +477,18 @@ function RevealStage({ reveal, onClose }: { reveal: Reveal; onClose: () => void 
                 </View>
               ) : null}
               <View style={styles.actions}>
+                {canRollAgain ? (
+                  <>
+                    <Button
+                      label={rollError ? t('gacha.retry') : t('reveal.rollAgain', { cost: GACHA_ROLL_COST })}
+                      onPress={() => void rollAgain()}
+                      disabled={rolling || (!pendingRoll.current && gold < GACHA_ROLL_COST)}
+                      tone="secondary"
+                    />
+                    {rollError ? <AppText variant="caption" style={styles.center}>{t('gacha.retryHint')}</AppText> : null}
+                    {!rollError && gold < GACHA_ROLL_COST ? <AppText variant="caption" style={styles.center}>{t('gachaScreen.short', { amount: GACHA_ROLL_COST - gold })}</AppText> : null}
+                  </>
+                ) : null}
                 <Button label={t('reveal.done')} onPress={onClose} />
                 {!destroyed && !reveal.preview ? (
                   <Button

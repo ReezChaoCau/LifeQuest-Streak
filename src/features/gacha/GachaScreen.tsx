@@ -51,7 +51,11 @@ export function GachaScreen() {
     showReveal({
       ...strongest,
       kind: 'rolled',
-      batch: results.length > 1 ? results.map((result) => ({ ...result, kind: 'rolled' as const })) : undefined,
+      batch: results.length > 1
+        ? [...results]
+          .sort((a, b) => ITEM_RARITIES.indexOf(b.rarity) - ITEM_RARITIES.indexOf(a.rarity))
+          .map((result) => ({ ...result, kind: 'rolled' as const }))
+        : undefined,
     });
   }
 
