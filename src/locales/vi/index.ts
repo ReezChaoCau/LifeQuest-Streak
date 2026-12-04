@@ -1386,6 +1386,15 @@ export const vi: Locale = {
       max: 'Ngọn lửa cao nhất. Cháy mãi không tắt.',
       body: 'Ngọn lửa đổi diện mạo khi chuỗi dài thêm. Cấp lửa chỉ để trang trí, không kèm phần thưởng.',
       dayShort: '{{count}}n',
+      viewAll: 'Xem tất cả cấp lửa',
+      allTitle: 'Tất cả cấp lửa',
+      close: 'Đóng',
+      reachedCount: 'Đã đạt {{count}}/{{total}} cấp.',
+      status: {
+        current: 'Hiện tại · ngày {{count}}',
+        reached: 'Đã đạt · ngày {{count}}',
+        locked: 'Chưa mở · ngày {{count}}',
+      },
       tiers: {
         spark: 'Tia Lửa', kindle: 'Nhóm Lửa', flame: 'Ngọn Lửa', blaze: 'Rực Cháy', scarlet: 'Đỏ Thẫm', rose: 'Hồng Ngọc',
         amethyst: 'Thạch Anh Tím', sapphire: 'Lam Ngọc', glacier: 'Băng Hà', solar: 'Mặt Trời', phoenix: 'Phượng Hoàng', eternal: 'Vĩnh Hằng',

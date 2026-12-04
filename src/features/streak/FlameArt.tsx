@@ -48,15 +48,26 @@ interface FlameArtProps {
   outline?: string;
   /** Extra shrink, for a flame burning down toward midnight. */
   shrink?: number;
+  /**
+   * A rank not reached yet: its full shape (side flames, rings, rays, wings,
+   * crown) in outline only, with no colour and no motion. `fill` should match
+   * the background so shapes in front hide the lines behind them.
+   */
+  silhouette?: Silhouette;
+}
+
+export interface Silhouette {
+  stroke: string;
+  fill: string;
 }
 
 /** The streak flame for one rank, drawn as vector art with gentle motion. */
-export function FlameArt({ tier, height, detail = 'full', outline, shrink = 1 }: FlameArtProps) {
+export function FlameArt({ tier, height, detail = 'full', outline, shrink = 1, silhouette }: FlameArtProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const reducedMotion = useReducedMotion();
   const width = height * ASPECT;
   const full = detail === 'full' && !outline;
-  const still = reducedMotion || Boolean(outline);
+  const still = reducedMotion || Boolean(outline) || Boolean(silhouette);
 
   const flicker = useSharedValue(0);
   const spin = useSharedValue(0);
@@ -115,6 +126,37 @@ export function FlameArt({ tier, height, detail = 'full', outline, shrink = 1 }:
   );
   const origin = (x: number, y: number) => `${(x / BOX_W) * 100}% ${((y + 2) / BOX_H) * 100}%`;
   const scaleAtBase = `translate(60 ${BASE_Y}) scale(${tier.scale}) translate(-60 -${BASE_Y})`;
+
+  if (silhouette) {
+    const shape = { fill: silhouette.fill, stroke: silhouette.stroke, strokeWidth: 1.6, strokeLinejoin: 'round' as const };
+    return (
+      <View style={{ width, height }}>
+        {layer(
+          <>
+            {detail === 'full' && tier.rays > 0 ? <Rays count={tier.rays} color={silhouette.stroke} opacity={0.8} /> : null}
+            {detail === 'full' && tier.halo > 0 ? <Circle cx={60} cy={CENTER_Y} r={42} fill="none" stroke={silhouette.stroke} strokeWidth={1.2} opacity={0.8} /> : null}
+            {detail === 'full' && tier.halo > 1 ? <Circle cx={60} cy={CENTER_Y} r={38} fill="none" stroke={silhouette.stroke} strokeWidth={0.8} strokeDasharray="2 4" opacity={0.7} /> : null}
+            {detail === 'full' && tier.wings ? (
+              <>
+                <Path d={WING} {...shape} />
+                <Path d={WING} {...shape} transform="translate(120 0) scale(-1 1)" />
+              </>
+            ) : null}
+            <G transform={scaleAtBase}>
+              {tongues(tier.tongues).map(([angle, size]) => (
+                <Path key={angle} d={OUTER} {...shape} transform={`translate(60 ${BASE_Y}) rotate(${angle}) scale(${size}) translate(-60 -${BASE_Y})`} />
+              ))}
+              <Path d={OUTER} {...shape} />
+              <Path d={INNER} {...shape} />
+              <Path d={CORE} {...shape} />
+            </G>
+            {detail === 'full' && tier.stars ? STARS.slice(0, 4).map(([x, y]) => <Sparkle key={`${x}-${y}`} x={x} y={y} r={4} paint={silhouette} />) : null}
+            {detail === 'full' && tier.crown ? <Crown kind={tier.crown} g={g} paint={silhouette} /> : null}
+          </>,
+        )}
+      </View>
+    );
+  }
 
   if (outline) {
     return (
@@ -210,9 +252,9 @@ function tongues(pairs: FlameTier['tongues']): [number, number][] {
   return pairs === 1 ? inner : [[-52, 0.36], [52, 0.36], ...inner];
 }
 
-function Rays({ count, color }: { count: number; color: string }) {
+function Rays({ count, color, opacity = 0.55 }: { count: number; color: string; opacity?: number }) {
   return (
-    <G stroke={color} strokeWidth={2} strokeLinecap="round" opacity={0.55}>
+    <G stroke={color} strokeWidth={2} strokeLinecap="round" opacity={opacity}>
       {Array.from({ length: count }, (_, i) => {
         const angle = (i * 2 * Math.PI) / count;
         const outer = i % 2 ? 54 : 60;
@@ -230,29 +272,44 @@ function Rays({ count, color }: { count: number; color: string }) {
   );
 }
 
-function Sparkle({ x, y, r, fill = '#FFFFFF' }: { x: number; y: number; r: number; fill?: string }) {
+function Sparkle({ x, y, r, paint }: { x: number; y: number; r: number; paint?: Silhouette }) {
   const k = r * 0.28;
-  return <Path d={`M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`} fill={fill} />;
+  const look = paint ? { fill: paint.fill, stroke: paint.stroke, strokeWidth: 1.2, strokeLinejoin: 'round' as const } : { fill: '#FFFFFF' };
+  return <Path d={`M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`} {...look} />;
 }
 
-function Crown({ kind, g }: { kind: NonNullable<FlameTier['crown']>; g: (name: string) => string }) {
+function Crown({ kind, g, paint }: { kind: NonNullable<FlameTier['crown']>; g: (name: string) => string; paint?: Silhouette }) {
+  /** A filled shape: its own colours when lit, the outline look when locked. */
+  const solid = (fill: string, stroke?: string, strokeWidth?: number) =>
+    paint
+      ? { fill: paint.fill, stroke: paint.stroke, strokeWidth: 1.2, strokeLinejoin: 'round' as const }
+      : { fill, stroke, strokeWidth, strokeLinejoin: 'round' as const };
+  /** A line or ring. */
+  const line = (stroke: string, strokeWidth: number) => ({ fill: 'none', stroke: paint ? paint.stroke : stroke, strokeWidth: paint ? 1.2 : strokeWidth });
+  /** Small gems and glints are left out of the locked look. */
+  const lit = !paint;
+
   if (kind === 'solar') {
     return (
       <G>
-        <Path d="M46 24L47.5 10L53.5 16.5L60 8L66.5 16.5L72.5 10L74 24Z" fill={`url(#${g('gold')})`} stroke="#FFF1B8" strokeWidth={0.7} strokeLinejoin="round" />
-        <Path d="M47 21H73Q74 21 74 22V24Q74 25 73 25H47Q46 25 46 24V22Q46 21 47 21Z" fill="#C98A00" />
-        <Circle cx={52} cy={23} r={1.1} fill="#E0283C" />
-        <Circle cx={60} cy={23} r={1.3} fill="#2F8BFF" />
-        <Circle cx={68} cy={23} r={1.1} fill="#E0283C" />
-        <Circle cx={47.5} cy={10} r={1.4} fill="#FFE78A" />
-        <Circle cx={72.5} cy={10} r={1.4} fill="#FFE78A" />
-        <G stroke="#FFE78A" strokeWidth={1} strokeLinecap="round">
+        <Path d="M46 24L47.5 10L53.5 16.5L60 8L66.5 16.5L72.5 10L74 24Z" {...solid(`url(#${g('gold')})`, '#FFF1B8', 0.7)} />
+        <Path d="M47 21H73Q74 21 74 22V24Q74 25 73 25H47Q46 25 46 24V22Q46 21 47 21Z" {...solid('#C98A00')} />
+        {lit ? (
+          <>
+            <Circle cx={52} cy={23} r={1.1} fill="#E0283C" />
+            <Circle cx={60} cy={23} r={1.3} fill="#2F8BFF" />
+            <Circle cx={68} cy={23} r={1.1} fill="#E0283C" />
+            <Circle cx={47.5} cy={10} r={1.4} fill="#FFE78A" />
+            <Circle cx={72.5} cy={10} r={1.4} fill="#FFE78A" />
+          </>
+        ) : null}
+        <G {...line('#FFE78A', 1)} strokeLinecap="round">
           {Array.from({ length: 8 }, (_, i) => {
             const angle = (i * Math.PI) / 4;
             return <Line key={i} x1={60 + 4.2 * Math.cos(angle)} y1={5 + 4.2 * Math.sin(angle)} x2={60 + 6.4 * Math.cos(angle)} y2={5 + 6.4 * Math.sin(angle)} />;
           })}
         </G>
-        <Circle cx={60} cy={5} r={3.2} fill="#FFF6C8" stroke="#FFC531" strokeWidth={0.8} />
+        <Circle cx={60} cy={5} r={3.2} {...solid('#FFF6C8', '#FFC531', 0.8)} />
       </G>
     );
   }
@@ -264,16 +321,18 @@ function Crown({ kind, g }: { kind: NonNullable<FlameTier['crown']>; g: (name: s
           <Path
             key={angle}
             d={FEATHER}
-            fill={`url(#${g('plume')})`}
-            stroke="#FFD86A"
-            strokeWidth={0.5}
+            {...solid(`url(#${g('plume')})`, '#FFD86A', 0.5)}
             transform={`translate(60 23) rotate(${angle}) scale(${size}) translate(-60 -23)`}
           />
         ))}
-        <Path d="M48 21Q60 27 72 21L71 26Q60 30 49 26Z" fill={`url(#${g('gold')})`} stroke="#FFF1B8" strokeWidth={0.5} />
-        <Path d="M60 21.5L62.6 24.6L60 27.6L57.4 24.6Z" fill="#E0283C" stroke="#FFC2C2" strokeWidth={0.5} />
-        <Circle cx={53} cy={25} r={0.9} fill="#FFD86A" />
-        <Circle cx={67} cy={25} r={0.9} fill="#FFD86A" />
+        <Path d="M48 21Q60 27 72 21L71 26Q60 30 49 26Z" {...solid(`url(#${g('gold')})`, '#FFF1B8', 0.5)} />
+        <Path d="M60 21.5L62.6 24.6L60 27.6L57.4 24.6Z" {...solid('#E0283C', '#FFC2C2', 0.5)} />
+        {lit ? (
+          <>
+            <Circle cx={53} cy={25} r={0.9} fill="#FFD86A" />
+            <Circle cx={67} cy={25} r={0.9} fill="#FFD86A" />
+          </>
+        ) : null}
       </G>
     );
   }
@@ -281,20 +340,24 @@ function Crown({ kind, g }: { kind: NonNullable<FlameTier['crown']>; g: (name: s
   const spires: [number, number][] = [[47, 13], [53, 8], [67, 8], [73, 13]];
   return (
     <G>
-      <Path d="M42 22A18 4.6 0 0 1 78 22" fill="none" stroke={prism} strokeWidth={2.2} opacity={0.75} />
+      <Path d="M42 22A18 4.6 0 0 1 78 22" {...line(prism, 2.2)} opacity={lit ? 0.75 : 1} />
       {spires.map(([x, y]) => (
         <G key={x}>
-          <Line x1={x} y1={20.5} x2={x} y2={y + 3} stroke={prism} strokeWidth={1} />
-          <Sparkle x={x} y={y} r={2.6} />
+          <Line x1={x} y1={20.5} x2={x} y2={y + 3} {...line(prism, 1)} />
+          <Sparkle x={x} y={y} r={2.6} paint={paint} />
         </G>
       ))}
-      <Line x1={60} y1={18} x2={60} y2={12} stroke={prism} strokeWidth={1} />
-      <Path d="M60 0L65 6.5L60 14L55 6.5Z" fill="#FFFFFF" stroke={prism} strokeWidth={1.2} />
-      <Path d="M55 6.5L65 6.5M60 0L58 6.5L60 14L62 6.5Z" fill="none" stroke="#B9C8FF" strokeWidth={0.5} />
-      <Path d="M42 22A18 4.6 0 0 0 78 22" fill="none" stroke={prism} strokeWidth={2.6} />
-      <Sparkle x={39} y={18} r={1.6} />
-      <Sparkle x={81} y={18} r={1.6} />
-      <Sparkle x={60} y={30} r={1.3} />
+      <Line x1={60} y1={18} x2={60} y2={12} {...line(prism, 1)} />
+      <Path d="M60 0L65 6.5L60 14L55 6.5Z" {...solid('#FFFFFF', prism, 1.2)} />
+      {lit ? <Path d="M55 6.5L65 6.5M60 0L58 6.5L60 14L62 6.5Z" fill="none" stroke="#B9C8FF" strokeWidth={0.5} /> : null}
+      <Path d="M42 22A18 4.6 0 0 0 78 22" {...line(prism, 2.6)} />
+      {lit ? (
+        <>
+          <Sparkle x={39} y={18} r={1.6} />
+          <Sparkle x={81} y={18} r={1.6} />
+          <Sparkle x={60} y={30} r={1.3} />
+        </>
+      ) : null}
     </G>
   );
 }
