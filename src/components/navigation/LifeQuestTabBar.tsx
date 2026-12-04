@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   markerActive: {
-    backgroundColor: colors.gold,
+    backgroundColor: colors.arcadeCoral,
   },
   tabPressed: {
     opacity: 0.72,

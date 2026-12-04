@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, layout, spacing } from '@/theme';
+import { colors, layout, radius, spacing } from '@/theme';
 
 const ICONS = {
   home: { idle: 'home-outline', current: 'home' },
@@ -41,8 +41,7 @@ export function Sidebar() {
   return (
     <SafeAreaView edges={['top', 'left', 'bottom']} style={styles.safe}>
       <View style={styles.brand}>
-        <AppText variant="label">{t('home.eyebrow')}</AppText>
-        <AppText variant="heading" color={colors.goldBright} style={styles.brandTitle}>
+        <AppText variant="title" color={colors.ink} style={styles.brandTitle}>
           LifeQuest
         </AppText>
       </View>
@@ -113,16 +112,19 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg,
   },
   brand: {
-    paddingHorizontal: spacing.sm,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-    marginBottom: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    marginTop: spacing.lg,
+    marginBottom: spacing.lg,
+    backgroundColor: colors.goldBright,
+    borderColor: colors.goldBright,
+    borderWidth: 2,
+    borderRadius: radius.xs,
+    boxShadow: `3px 3px 0px ${colors.arcadeCoral}`,
   },
   brandTitle: {
-    letterSpacing: 0.8,
+    fontSize: 36,
+    lineHeight: 38,
   },
   nav: {
     flex: 1,
@@ -134,10 +136,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.sm,
-    borderRadius: 10,
+    borderRadius: radius.xs,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   itemCurrent: {
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.surface,
+    borderColor: colors.lineStrong,
   },
   itemPressed: {
     backgroundColor: colors.surfaceMuted,

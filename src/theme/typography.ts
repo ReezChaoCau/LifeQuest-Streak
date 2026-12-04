@@ -6,17 +6,17 @@ import { colors } from '@/theme/tokens';
 export const textVariants = {
   display: {
     fontFamily: fonts.display,
-    fontSize: 38,
-    lineHeight: 48,
+    fontSize: 48,
+    lineHeight: 50,
     color: colors.ivory,
-    letterSpacing: -1.2,
+    letterSpacing: 0.5,
   },
   title: {
     fontFamily: fonts.title,
-    fontSize: 30,
-    lineHeight: 39,
+    fontSize: 42,
+    lineHeight: 44,
     color: colors.ivory,
-    letterSpacing: -0.8,
+    letterSpacing: 0.5,
   },
   heading: {
     fontFamily: fonts.heading,
@@ -27,8 +27,8 @@ export const textVariants = {
   },
   stat: {
     fontFamily: fonts.display,
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 28,
+    lineHeight: 30,
     color: colors.ivory,
   },
   label: {

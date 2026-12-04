@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.xs,
-    borderWidth: 1,
+    borderWidth: 2,
   },
   content: {
     width: '100%',
@@ -72,7 +72,8 @@ const styles = StyleSheet.create({
   },
   primary: {
     backgroundColor: colors.gold,
-    borderColor: colors.gold,
+    borderColor: colors.goldBright,
+    boxShadow: `2px 3px 0px ${colors.goldBright}`,
   },
   secondary: {
     backgroundColor: 'transparent',
@@ -80,7 +81,7 @@ const styles = StyleSheet.create({
   },
   pressedPrimary: {
     backgroundColor: colors.goldBright,
-    borderColor: colors.goldBright,
+    boxShadow: 'none',
   },
   pressedSecondary: {
     backgroundColor: colors.surface,
@@ -88,6 +89,7 @@ const styles = StyleSheet.create({
   disabled: {
     backgroundColor: colors.track,
     borderColor: colors.line,
+    boxShadow: 'none',
   },
   label: {
     textAlign: 'center',
