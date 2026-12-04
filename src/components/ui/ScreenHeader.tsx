@@ -19,7 +19,10 @@ export function ScreenHeader({ eyebrow, title, subtitle }: ScreenHeaderProps) {
         {title}
       </AppText>
       {subtitle ? <AppText variant="subtitle">{subtitle}</AppText> : null}
-      <View style={styles.rule} />
+      <View style={styles.rule} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={styles.ruleCoral} />
+        <View style={styles.ruleLilac} />
+      </View>
     </View>
   );
 }
@@ -32,13 +35,21 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   mobileTitle: {
-    fontSize: 26,
-    lineHeight: 33,
-    letterSpacing: -0.6,
+    fontSize: 36,
+    lineHeight: 40,
   },
   rule: {
     marginTop: spacing.sm,
-    height: 1,
-    backgroundColor: colors.line,
+    height: 4,
+    backgroundColor: colors.track,
+    flexDirection: 'row',
+  },
+  ruleCoral: {
+    width: 20,
+    backgroundColor: colors.arcadeCoral,
+  },
+  ruleLilac: {
+    width: 40,
+    backgroundColor: colors.arcadeLilac,
   },
 });

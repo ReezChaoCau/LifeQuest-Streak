@@ -24,6 +24,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radius.sm,
+    boxShadow: `3px 3px 0px ${colors.arcadeShadow}`,
     padding: spacing.xl,
     gap: spacing.md,
   },

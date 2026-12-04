@@ -207,7 +207,7 @@ function RevealStage({ reveal, onClose }: { reveal: Reveal; onClose: () => void 
 const styles = StyleSheet.create({
   scrim: {
     flex: 1,
-    backgroundColor: 'rgba(6, 5, 4, 0.92)',
+    backgroundColor: colors.arcadeScrim,
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.xl,

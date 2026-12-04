@@ -10,7 +10,7 @@ import { TextField } from '@/components/ui/TextField';
 import { supabase } from '@/data/supabase/client';
 import { LanguagePicker } from '@/features/settings/LanguagePicker';
 import { useLayoutMode } from '@/layout/useLayoutMode';
-import { colors, spacing } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
 
 type Mode = 'signIn' | 'signUp';
 
@@ -95,10 +95,10 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void })
         <ImageBackground source={require('../../../assets/lifequest-quest-world.png')}
           resizeMode="cover" style={[styles.hero, !isMobile && styles.heroDesktop]}>
           <View style={styles.heroOverlay} />
-          <AppText variant="heading" color="#FFFFFF">LifeQuest</AppText>
+          <AppText variant="title" color={colors.ink} style={styles.wordmark}>LifeQuest</AppText>
           <AppText
             variant="display"
-            color="#FFFFFF"
+            color={colors.ink}
             style={[styles.statement, isMobile ? styles.statementMobile : null]}
           >
             {t('auth.heroTitle')}
@@ -161,12 +161,14 @@ const styles = StyleSheet.create({
   desktop: { flexDirection: 'row', marginVertical: spacing.xxxl },
   hero: {
     minHeight: 178, padding: spacing.lg, justifyContent: 'space-between',
-    backgroundColor: colors.goldBright, borderRadius: 18, overflow: 'hidden',
+    backgroundColor: colors.goldBright, borderRadius: radius.sm, overflow: 'hidden',
+    borderWidth: 2, borderColor: colors.arcadeLilac, boxShadow: `4px 4px 0px ${colors.arcadeCoral}`,
   },
   heroDesktop: { flex: 1.1, minHeight: 470, padding: spacing.xxl },
-  heroOverlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(9, 43, 100, 0.64)' },
+  heroOverlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(47, 29, 107, 0.64)' },
+  wordmark: { fontSize: 32, lineHeight: 36 },
   statement: { maxWidth: 400, marginTop: spacing.xxl },
-  statementMobile: { fontSize: 28, lineHeight: 34, letterSpacing: -0.7, marginTop: spacing.lg },
+  statementMobile: { fontSize: 34, lineHeight: 37, marginTop: spacing.lg },
   form: { justifyContent: 'center', gap: spacing.lg },
   formDesktop: { flex: 1, padding: spacing.xxl },
 });

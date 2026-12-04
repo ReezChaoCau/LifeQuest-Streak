@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   },
   sheetScrim: {
     flex: 1,
-    backgroundColor: 'rgba(6, 5, 4, 0.7)',
+    backgroundColor: colors.arcadeScrim,
   },
   sheet: {
     maxHeight: '82%',

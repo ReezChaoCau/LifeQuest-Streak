@@ -199,6 +199,7 @@ const styles = StyleSheet.create({
   statePill: {
     borderWidth: 1,
     borderRadius: radius.xs,
+    backgroundColor: colors.arcadePink,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },

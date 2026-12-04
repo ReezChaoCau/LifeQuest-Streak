@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(8, 7, 5, 0.72)',
+    backgroundColor: colors.arcadeScrim,
   },
   frame: {
     paddingHorizontal: spacing.lg,
