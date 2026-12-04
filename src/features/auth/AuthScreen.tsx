@@ -96,7 +96,13 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void })
           resizeMode="cover" style={[styles.hero, !isMobile && styles.heroDesktop]}>
           <View style={styles.heroOverlay} />
           <AppText variant="heading" color="#FFFFFF">LifeQuest</AppText>
-          <AppText variant="display" color="#FFFFFF" style={styles.statement}>{t('auth.heroTitle')}</AppText>
+          <AppText
+            variant="display"
+            color="#FFFFFF"
+            style={[styles.statement, isMobile ? styles.statementMobile : null]}
+          >
+            {t('auth.heroTitle')}
+          </AppText>
         </ImageBackground>
         <Panel style={[styles.form, !isMobile && styles.formDesktop]}>
           <AppText variant="title">{t(mode === 'signIn' ? 'auth.signIn' : 'auth.signUp')}</AppText>
@@ -154,12 +160,13 @@ const styles = StyleSheet.create({
   layout: { gap: spacing.xl },
   desktop: { flexDirection: 'row', marginVertical: spacing.xxxl },
   hero: {
-    minHeight: 205, padding: spacing.xl, justifyContent: 'space-between',
+    minHeight: 178, padding: spacing.lg, justifyContent: 'space-between',
     backgroundColor: colors.goldBright, borderRadius: 18, overflow: 'hidden',
   },
   heroDesktop: { flex: 1.1, minHeight: 470, padding: spacing.xxl },
   heroOverlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(9, 43, 100, 0.64)' },
   statement: { maxWidth: 400, marginTop: spacing.xxl },
+  statementMobile: { fontSize: 28, lineHeight: 34, letterSpacing: -0.7, marginTop: spacing.lg },
   form: { justifyContent: 'center', gap: spacing.lg },
   formDesktop: { flex: 1, padding: spacing.xxl },
 });

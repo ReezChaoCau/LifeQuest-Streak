@@ -3,7 +3,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, layout, spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 function iconName(routeName: string, focused: boolean): keyof typeof Ionicons.glyphMap {
   switch (routeName) {
@@ -85,11 +85,11 @@ const styles = StyleSheet.create({
   },
   tab: {
     flex: 1,
-    minHeight: layout.tabBarMinHeight,
-    paddingHorizontal: spacing.xs,
+    minHeight: 52,
+    paddingHorizontal: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xs,
+    gap: 2,
   },
   marker: {
     width: 16,
@@ -103,8 +103,8 @@ const styles = StyleSheet.create({
     opacity: 0.72,
   },
   label: {
-    fontSize: 10,
-    lineHeight: 13,
+    fontSize: 9,
+    lineHeight: 12,
     letterSpacing: 0,
     textAlign: 'center',
   },

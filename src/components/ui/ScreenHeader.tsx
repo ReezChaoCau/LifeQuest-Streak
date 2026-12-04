@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { colors, spacing } from '@/theme';
+import { useLayoutMode } from '@/layout/useLayoutMode';
 
 interface ScreenHeaderProps {
   eyebrow: string;
@@ -10,10 +11,11 @@ interface ScreenHeaderProps {
 }
 
 export function ScreenHeader({ eyebrow, title, subtitle }: ScreenHeaderProps) {
+  const { isMobile } = useLayoutMode();
   return (
     <View style={styles.wrap}>
       <AppText variant="label">{eyebrow}</AppText>
-      <AppText variant="title" style={styles.title}>
+      <AppText variant="title" style={[styles.title, isMobile ? styles.mobileTitle : null]}>
         {title}
       </AppText>
       {subtitle ? <AppText variant="subtitle">{subtitle}</AppText> : null}
@@ -28,6 +30,11 @@ const styles = StyleSheet.create({
   },
   title: {
     flexShrink: 1,
+  },
+  mobileTitle: {
+    fontSize: 26,
+    lineHeight: 33,
+    letterSpacing: -0.6,
   },
   rule: {
     marginTop: spacing.sm,
