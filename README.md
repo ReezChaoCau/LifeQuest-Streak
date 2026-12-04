@@ -24,10 +24,15 @@ Mobile web screenshots in the Original theme with sample game data:
     <td align="center" width="50%"><img src="docs/screenshots/inventory.png" alt="Equipped gear and inventory" width="280" /><br/><sub>Inventory</sub></td>
   </tr>
   <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/gacha-legendary.png" alt="Legendary Astral Mantle reveal after opening a draw" width="280" /><br/><sub>Legendary draw reveal</sub></td>
+  </tr>
+  <tr>
     <td align="center" width="50%"><img src="docs/screenshots/streak.png" alt="Daily streak and milestone gifts" width="280" /><br/><sub>Streak</sub></td>
     <td align="center" width="50%"><img src="docs/screenshots/appearance.png" alt="Three themes in Settings under Appearance" width="280" /><br/><sub>Settings → Appearance</sub></td>
   </tr>
 </table>
+
+![Desktop inventory with an even item grid and a sticky details panel](docs/screenshots/inventory-desktop.png)
 
 ## Features
 
@@ -38,6 +43,7 @@ Mobile web screenshots in the Original theme with sample game data:
 - **Skill tree** — One branching tree per class: passive / active / attribute nodes; adventure skills unlock by level; +2 skill points per level; max rank 5; up to 5 actives equipped
 - **Progression** — EXP, gold, levels, attribute points, passive quest bonuses
 - **Equipment & gacha** — buy or draw gear in five rarities. Equip individual copies for Coin Boost, Lucky Roll, or Double Streak. Upgrade a copy with a duplicate at the risk of losing both.
+- **Draw reveal** — break the seal to reveal the item. Higher rarities add brighter effects, and Legendary items get a light sweep.
 - **Daily streaks** — finish a system daily quest to keep the streak. Milestones at 7, 14, 30, 45, 60, and 90 award gear and bonus draws. Eligible broken streaks can be recovered through a fitness challenge, demo ad, or Recovery Shield.
 - **Achievements** — unlock milestones and collect their one-time rewards.
 - **Activity overview** — daily/weekly summary and calendar
