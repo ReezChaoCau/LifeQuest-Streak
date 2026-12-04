@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -10,6 +10,7 @@ import { GearNavigation } from '@/features/equipment/GearNavigation';
 import { BackHeader } from '@/components/layout/BackHeader';
 import { ResponsiveColumns } from '@/components/layout/ResponsiveColumns';
 import { AppText, Button, EmptyState, InlineFeedback, Panel, ProgressBar, Screen, SectionHeader } from '@/components/ui';
+import { getUpgradeFailureStreak } from '@/data/repositories/gachaRepository';
 import { findCatalogItem } from '@/domain/catalog/items';
 import { MAX_UPGRADE_MATERIALS } from '@/domain/rules';
 import { upgradePreview, workshopGroups, workshopSuccessChance } from '@/domain/services/gachaService';
@@ -34,6 +35,15 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
   const [targetId, setTargetId] = useState(initialTarget);
   const [chosen, setChosen] = useState<string[]>([]);
   const [review, setReview] = useState<Review>();
+  const [failures, setFailures] = useState<number | null>(null);
+  const [chanceError, setChanceError] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    getUpgradeFailureStreak().then((count) => {
+      if (mounted) { setFailures(count); setChanceError(false); }
+    }).catch(() => { if (mounted) setChanceError(true); });
+    return () => { mounted = false; };
+  }, []);
   const { busy, retry, error, submit } = useGearAction();
   const groups = useMemo(() => inventory ? workshopGroups(inventory) : undefined, [inventory]);
   const groupsOfCopies = groups ? [...groups.values()] : [];
@@ -45,7 +55,7 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
   const materials = target ? (groups?.get(target.itemId) ?? []).filter((entry) => entry.id !== target.id)
     .sort((a, b) => ITEM_RARITIES.indexOf(a.roll.rarity) - ITEM_RARITIES.indexOf(b.roll.rarity)) : [];
   const selected = materials.filter((entry) => chosen.includes(entry.id));
-  const chance = target ? workshopSuccessChance(target.roll.rarity, selected.length) : 0;
+  const chance = target ? workshopSuccessChance(target.roll.rarity, selected.length, failures ?? 0) : 0;
   const preview = target && upgradePreview(target.roll);
   const reviewing = !!(target && review && review.targetId === target.id && review.rarity === target.roll.rarity
     && selected.length === review.materials.length && selected.every((copy) => review.materials.includes(copy.id)));
@@ -64,6 +74,11 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
     const result = results?.[0];
     if (!result) return;
     chooseBase();
+    setFailures(null);
+    getUpgradeFailureStreak().then((count) => {
+      setFailures(count);
+      setChanceError(false);
+    }).catch(() => setChanceError(true));
     reveal({ ...result, kind: result.outcome === 'destroyed' ? 'destroyed' : 'upgraded' });
   }
 
@@ -149,20 +164,25 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
           <View style={styles.chance} accessibilityLiveRegion="polite">
             <View style={styles.badgeLine}>
               <AppText variant="label">{t('workshop.chanceLabel')}</AppText>
-              <AppText variant="stat" color={colors.goldBright}>{selected.length ? `${chance}%` : '—'}</AppText>
+              <AppText variant="stat" color={colors.goldBright}>{selected.length && failures !== null ? `${chance}%` : '—'}</AppText>
             </View>
-            <ProgressBar value={chance} max={100} fill={rarityColors[preview.rarity].base} />
+            <ProgressBar value={failures === null ? 0 : chance} max={100} fill={rarityColors[preview.rarity].base} />
           </View>
+          {failures !== null ? (
+            <AppText variant="caption">{t('workshop.failureProgress', {
+              count: failures, bonus: Math.min(20, Math.max(0, failures - 2) * 5),
+            })}</AppText>
+          ) : <AppText variant="caption">{t('workshop.loadingChance')}</AppText>}
           {reviewing ? (
             <>
               <AppText variant="caption" color={colors.danger}>{t('workshop.risk', {
                 count: selected.length, chance: 100 - chance, name: t(`items.${target.itemId}.name`),
               })}</AppText>
-              {!retry ? <Button label={t('workshop.confirm')} disabled={busy} onPress={() => void upgrade()} /> : null}
+              {!retry ? <Button label={t('workshop.confirm')} disabled={busy || failures === null} onPress={() => void upgrade()} /> : null}
               <Button label={t('workshop.editSelection')} tone="secondary" disabled={busy || retry} onPress={() => setReview(undefined)} />
             </>
           ) : (
-            <Button label={t('workshop.review')} disabled={busy || retry || !selected.length} onPress={() => setReview({
+            <Button label={t('workshop.review')} disabled={busy || retry || failures === null || !selected.length} onPress={() => setReview({
               targetId: target.id, rarity: target.roll.rarity, materials: selected.map((entry) => entry.id),
             })} />
           )}
@@ -175,8 +195,12 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
     <Screen>
       {header}
       <GearNavigation active="upgrade" />
-      {retry ? <Button label={t('gacha.retry')} disabled={busy} onPress={() => void upgrade()} /> : null}
+      {retry ? <Button label={t('gacha.retry')} disabled={busy || failures === null} onPress={() => void upgrade()} /> : null}
       <InlineFeedback message={error} tone="danger" />
+      {chanceError ? <Button label={t('workshop.retryChance')} tone="secondary" onPress={() => {
+        setChanceError(false);
+        getUpgradeFailureStreak().then(setFailures).catch(() => setChanceError(true));
+      }} /> : null}
       {target ? <ResponsiveColumns main={isMobile ? recipe : attempt} aside={isMobile ? attempt : recipe} stickyAside /> : picker}
     </Screen>
   );

@@ -1149,6 +1149,9 @@ export const en = {
   },
   gearNav: { gacha: 'Gear Draw', inventory: 'Inventory', upgrade: 'Upgrade' },
   workshop: {
+    failureProgress: 'Failed upgrades in a row: {{count}} · bonus +{{bonus}}%. From 3 failures, each further failure adds 5 points (max +20%). Success resets the count.',
+    loadingChance: 'Loading your current upgrade chance…',
+    retryChance: 'Reload upgrade chance',
     readyBases: 'Choose a base with matching copies',
     matchCount_one: '{{count}} matching copy',
     matchCount_other: '{{count}} matching copies',

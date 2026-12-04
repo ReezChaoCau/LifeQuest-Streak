@@ -1151,6 +1151,9 @@ export const vi: Locale = {
   },
   gearNav: { gacha: 'Quay đồ', inventory: 'Kho đồ', upgrade: 'Nâng cấp' },
   workshop: {
+    failureProgress: 'Đã trượt liên tiếp {{count}} lần · cộng {{bonus}}%. Từ lần trượt thứ 3, mỗi lần tiếp theo cộng 5 điểm (tối đa +20%). Thành công sẽ đặt lại.',
+    loadingChance: 'Đang tải tỉ lệ nâng cấp…',
+    retryChance: 'Tải lại tỉ lệ nâng cấp',
     readyBases: 'Chọn món gốc đã có bản trùng',
     matchCount_one: '{{count}} bản trùng dùng được',
     matchCount_other: '{{count}} bản trùng dùng được',
