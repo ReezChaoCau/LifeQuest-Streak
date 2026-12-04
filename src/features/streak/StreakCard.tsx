@@ -23,41 +23,45 @@ export function StreakCard() {
       ? t('streak.atRiskLine', { hours: status.hoursLeft, minutes: status.minutesLeft })
       : t(`streak.state.${status.state}`);
 
+  // The card and its call to action are sibling buttons: a button inside a button is invalid on web
+  // and lets one tap trigger both.
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${t('streak.daysCount', { count: status.days })}. ${stateLine}`}
-      accessibilityHint={t('streak.openHint')}
-      onPress={() => router.push('/streak')}
-      style={({ pressed }) => [styles.card, { borderColor: status.state === 'atRisk' ? tone.color : colors.lineStrong }, pressed ? styles.pressed : null]}
-    >
+    <View style={[styles.card, { borderColor: status.state === 'atRisk' ? tone.color : colors.lineStrong }]}>
       <View style={[styles.edge, { backgroundColor: tone.color }]} />
-      <View style={styles.row}>
-        <StreakFlame state={status.state} size={40} />
-        <View style={styles.copy}>
-          <View style={styles.countRow}>
-            <AppText variant="display" color={status.days > 0 ? colors.ivory : colors.muted}>
-              {status.days}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('streak.daysCount', { count: status.days })}. ${stateLine}`}
+        accessibilityHint={t('streak.openHint')}
+        onPress={() => router.push('/streak')}
+        style={({ pressed }) => [styles.summary, pressed ? styles.pressed : null]}
+      >
+        <View style={styles.row}>
+          <StreakFlame state={status.state} size={40} />
+          <View style={styles.copy}>
+            <View style={styles.countRow}>
+              <AppText variant="display" color={status.days > 0 ? colors.ivory : colors.muted}>
+                {status.days}
+              </AppText>
+              <AppText variant="heading">{t('streak.daysUnit', { count: status.days })}</AppText>
+            </View>
+            <AppText variant="caption" color={status.state === 'atRisk' ? tone.color : undefined}>
+              {stateLine}
             </AppText>
-            <AppText variant="heading">{t('streak.daysUnit', { count: status.days })}</AppText>
           </View>
-          <AppText variant="caption" color={status.state === 'atRisk' ? tone.color : undefined}>
-            {stateLine}
-          </AppText>
         </View>
-      </View>
-
-      {next && gift ? (
-        <View style={styles.next}>
-          <ProgressBar value={status.days - status.previousMilestone} max={next - status.previousMilestone} fill={tone.color === colors.muted ? colors.gold : tone.color} />
-          <AppText variant="caption">
-            {t('streak.nextLine', { left: next - status.days, mark: next })}{' '}
-            <AppText variant="caption" color={rarityColors[gift.minRarity].base}>
-              {t('streak.giftTier', { rarity: t(`rewards.rarities.${gift.minRarity}`) })}
+  
+        {next && gift ? (
+          <View style={styles.next}>
+            <ProgressBar value={status.days - status.previousMilestone} max={next - status.previousMilestone} fill={tone.color === colors.muted ? colors.gold : tone.color} />
+            <AppText variant="caption">
+              {t('streak.nextLine', { left: next - status.days, mark: next })}{' '}
+              <AppText variant="caption" color={rarityColors[gift.minRarity].base}>
+                {t('streak.giftTier', { rarity: t(`rewards.rarities.${gift.minRarity}`) })}
+              </AppText>
             </AppText>
-          </AppText>
-        </View>
-      ) : null}
+          </View>
+        ) : null}
+      </Pressable>
 
       {status.state === 'atRisk' || status.state === 'idle' || status.state === 'broken' ? (
         <Pressable
@@ -70,7 +74,7 @@ export function StreakCard() {
           </AppText>
         </Pressable>
       ) : null}
-    </Pressable>
+    </View>
   );
 }
 
@@ -89,6 +93,9 @@ const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.crea
     left: 0,
     bottom: 0,
     width: 3,
+  },
+  summary: {
+    gap: spacing.md,
   },
   row: {
     flexDirection: 'row',
