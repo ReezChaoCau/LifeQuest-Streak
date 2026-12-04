@@ -77,6 +77,40 @@ import { equippedEntry, equipItemRecord, purchaseItemRecord, unequipItemRecord }
 import { attributeBreakdown, classStatBonus, createBaseStats, equippedItems, getEffectiveStats } from '../src/domain/services/statsService';
 import { CHARACTER_CLASS_IDS, ITEM_RARITIES, QUEST_CATEGORIES, STAT_KEYS, type Character, type CharacterSkill, type Item, type Player, type PlayerInventory, type Quest, type QuestCompletion, type QuestOccurrence } from '../src/domain/types';
 
+import { STREAK_MILESTONE_GIFTS } from '../src/domain/catalog/streakGifts';
+import { STREAK_FITNESS_CHALLENGES } from '../src/domain/catalog/streakRecovery';
+import {
+  STREAK_DEFAULT_REMINDER_TIME,
+  STREAK_DOUBLE_GAIN,
+  STREAK_DOUBLE_MAX_CHANCE,
+  STREAK_FITNESS_RECOVERIES_PER_MONTH,
+  STREAK_RECOVERY_WINDOW_DAYS,
+  STREAK_SHIELD_GOLD_COST,
+} from '../src/domain/rules';
+import {
+  applyStreakRecovery,
+  assertRecoveryMethod,
+  countingDays,
+  countsTowardStreak,
+  daysBetween,
+  defaultStreakReminder,
+  dueStreakGifts,
+  emptyStreakState,
+  fitnessChallengeFor,
+  freeRecoveriesPerMonth,
+  nextStreakMilestone,
+  parseReminderTime,
+  planStreakReminders,
+  recordStreakActivity,
+  rollStreakDouble,
+  settleStreak,
+  shiftDay,
+  streakDoubleChance,
+  streakRecoveryOffer,
+  streakView,
+} from '../src/domain/services/streakService';
+import { STREAK_RECOVERY_METHODS, type StreakRecovery, type StreakState } from '../src/domain/types';
+
 const timestamp = '2026-11-18T03:00:00.000Z';
 
 function player(overrides: Partial<Player> = {}): Player {
@@ -2973,6 +3007,194 @@ function checkCampaignRules(): void {
   assert.equal(chapterDone.stagesCleared, 0);
 }
 
+function checkStreakRules(): void {
+  const at = timestamp;
+  const base = emptyStreakState('p', at);
+  const record = (state: StreakState, day: string, doubled = false, runId = `run-${day}`) =>
+    recordStreakActivity(state, day, { doubled, newRunId: runId, updatedAt: at });
+
+  // What counts: system daily quests only.
+  assert.equal(countsTowardStreak({ source: 'system', questType: 'daily' }), true);
+  assert.equal(countsTowardStreak({ source: 'custom', questType: 'daily' }), false);
+  assert.equal(countsTowardStreak({ source: 'system', questType: 'weekly' }), false);
+  assert.equal(countsTowardStreak({ source: 'system', questType: 'side' }), false);
+
+  // Counter: +1 a day, once a day; X2 adds 2; the first day opens a run.
+  const day1 = record(base, '2026-11-10');
+  assert.equal(day1.state.currentStreak, 1);
+  assert.equal(day1.state.runId, 'run-2026-11-10');
+  assert.equal(record(day1.state, '2026-11-10').gained, 0);
+  const day2 = record(day1.state, '2026-11-11', true);
+  assert.equal(day2.gained, STREAK_DOUBLE_GAIN);
+  assert.equal(day2.state.currentStreak, 3);
+  assert.equal(day2.state.runId, 'run-2026-11-10');
+  assert.equal(day2.state.bestStreak, 3);
+
+  // X2 chance: summed and capped; the roll is below the chance.
+  assert.equal(streakDoubleChance([0.1, 0.1]), STREAK_DOUBLE_MAX_CHANCE);
+  assert.equal(rollStreakDouble(0.1, 0.05), true);
+  assert.equal(rollStreakDouble(0.1, 0.2), false);
+  assert.equal(rollStreakDouble(0, 0), false);
+
+  // Days across a month end, and a DST-free day count.
+  assert.equal(shiftDay('2026-11-30', 1), '2026-12-01');
+  assert.equal(daysBetween('2026-03-28', '2026-04-02'), 5);
+
+  // Build a 12-day streak ending 2026-11-21.
+  let twelve = base;
+  for (let offset = 0; offset < 12; offset += 1) {
+    twelve = record(twelve, shiftDay('2026-11-10', offset), false, 'run-a').state;
+  }
+  assert.equal(twelve.currentStreak, 12);
+  assert.equal(twelve.lastActiveOn, '2026-11-21');
+
+  // Tomorrow still at risk, not broken. One missed day breaks it.
+  assert.equal(settleStreak(twelve, '2026-11-22').currentStreak, 12);
+  const broken = settleStreak(twelve, '2026-11-23');
+  assert.equal(broken.currentStreak, 0);
+  assert.equal(broken.brokenStreak, 12);
+  assert.equal(broken.missedOn, '2026-11-22');
+  assert.equal(broken.brokenRunId, 'run-a');
+
+  // Free allowance tiers by the lost streak.
+  assert.equal(freeRecoveriesPerMonth(9), 0);
+  assert.equal(freeRecoveriesPerMonth(10), 1);
+  assert.equal(freeRecoveriesPerMonth(50), 2);
+  assert.equal(freeRecoveriesPerMonth(100), 3);
+  assert.equal(freeRecoveriesPerMonth(199), 3);
+  assert.equal(freeRecoveriesPerMonth(200), 5);
+
+  // The day after the miss: every method on offer when gold covers the shield.
+  const offer = streakRecoveryOffer(twelve, '2026-11-23', [], STREAK_SHIELD_GOLD_COST);
+  assert.ok(offer);
+  assert.equal(offer.missedOn, '2026-11-22');
+  assert.equal(offer.expiresOn, shiftDay('2026-11-22', STREAK_RECOVERY_WINDOW_DAYS));
+  assert.equal(offer.freeAllowance, 1);
+  assert.equal(offer.restoredStreak, 12);
+  assert.equal(offer.methods.fitness.available, true);
+  assert.equal(offer.methods.ad.available, true);
+  assert.equal(offer.methods.shield_gold.available, true);
+  assert.equal(streakRecoveryOffer(twelve, '2026-11-23', [], 10)?.methods.shield_gold.refusal, 'not_enough_gold');
+
+  // Two days after the miss with nothing done since: two missed days, not recoverable.
+  assert.equal(streakRecoveryOffer(twelve, '2026-11-24', [], 0), null);
+  // Two days after the miss with the day between done: still recoverable, and the new day joins.
+  const resumed = record(broken, '2026-11-23', false, 'run-b').state;
+  assert.equal(resumed.currentStreak, 1);
+  assert.equal(resumed.runId, 'run-b');
+  const lateOffer = streakRecoveryOffer(resumed, '2026-11-24', [], 0);
+  assert.equal(lateOffer?.restoredStreak, 13);
+  // Past the window: gone.
+  assert.equal(streakRecoveryOffer(record(resumed, '2026-11-24', false, 'x').state, '2026-11-25', [], 0), null);
+
+  // Recovery joins the lost streak, keeps the original run, and covers the missed day.
+  const restored = applyStreakRecovery(resumed, '2026-11-24', at);
+  assert.equal(restored.currentStreak, 13);
+  assert.equal(restored.runId, 'run-a');
+  assert.equal(restored.lastActiveOn, '2026-11-23');
+  assert.equal(restored.missedOn, null);
+  const restoredSameDay = applyStreakRecovery(twelve, '2026-11-23', at);
+  assert.equal(restoredSameDay.currentStreak, 12);
+  assert.equal(restoredSameDay.lastActiveOn, '2026-11-22');
+  assert.equal(settleStreak(restoredSameDay, '2026-11-23').currentStreak, 12);
+  assert.throws(() => applyStreakRecovery(twelve, '2026-11-22', at), DomainError);
+
+  // Monthly limits: free recoveries are counted per local month; fitness has its own cap.
+  const used = (method: StreakRecovery['method'], completedAt: string): StreakRecovery => ({
+    id: `${method}-${completedAt}`,
+    playerId: 'p',
+    missedOn: '2026-11-01',
+    method,
+    challengeId: null,
+    status: 'completed',
+    restoredStreak: 10,
+    goldSpent: 0,
+    createdAt: completedAt,
+    completedAt,
+  });
+  const spent = streakRecoveryOffer(twelve, '2026-11-23', [used('ad', '2026-11-05T12:00:00.000Z')], 0);
+  assert.equal(spent?.methods.fitness.refusal, 'no_free_recovery_left');
+  assert.equal(spent?.methods.ad.refusal, 'no_free_recovery_left');
+  assert.equal(spent?.methods.shield_purchase.available, true);
+  const lastMonth = streakRecoveryOffer(twelve, '2026-11-23', [used('ad', '2026-10-05T12:00:00.000Z')], 0);
+  assert.equal(lastMonth?.methods.ad.available, true);
+  let long = base;
+  for (let offset = 0; offset < 120; offset += 1) {
+    long = record(long, shiftDay('2026-07-25', offset), false, 'run-long').state;
+  }
+  const fitnessSpent = Array.from({ length: STREAK_FITNESS_RECOVERIES_PER_MONTH }, (_, index) =>
+    used('fitness', `2026-11-0${index + 1}T12:00:00.000Z`),
+  );
+  const longOffer = streakRecoveryOffer(long, shiftDay(long.lastActiveOn!, 2), fitnessSpent, 0);
+  assert.equal(longOffer?.freeAllowance, 3);
+  assert.equal(longOffer?.methods.fitness.refusal, 'no_fitness_recovery_left');
+  assert.equal(longOffer?.methods.ad.available, true);
+  assert.throws(() => assertRecoveryMethod(null, 'ad'), DomainError);
+  assert.equal(assertRecoveryMethod(offer, 'shield_gold').goldCost, STREAK_SHIELD_GOLD_COST);
+  assert.ok(STREAK_FITNESS_CHALLENGES.includes(fitnessChallengeFor('2026-11-22', 0)));
+  assert.equal(fitnessChallengeFor('2026-11-22', 0), fitnessChallengeFor('2026-11-22', 0));
+
+  // Gifts: reached (not equal) milestones, once per run, again on a new run.
+  const six = { ...base, currentStreak: 6, runId: 'r1', lastActiveOn: '2026-11-20' };
+  const eight = record(six, '2026-11-21', true).state;
+  assert.equal(eight.currentStreak, 8);
+  assert.deepEqual(dueStreakGifts(eight, []).map((gift) => gift.days), [7]);
+  assert.deepEqual(dueStreakGifts(eight, [7]), []);
+  assert.deepEqual(dueStreakGifts({ ...eight, runId: 'r2' }, []).map((gift) => gift.days), [7]);
+  assert.deepEqual(STREAK_MILESTONE_GIFTS.map((gift) => gift.days), [7, 14, 30, 60, 90]);
+  assert.deepEqual(nextStreakMilestone(8), { days: 14, remaining: 6 });
+  assert.deepEqual(nextStreakMilestone(60), { days: 90, remaining: 30 });
+  assert.equal(nextStreakMilestone(90), null);
+
+  // Status and reminders.
+  const reminder = { enabled: true, time: '20:00' };
+  const morning = new Date(2026, 10, 22, 9, 0);
+  const night = new Date(2026, 10, 22, 21, 0);
+  assert.equal(streakView({ state: twelve, now: morning, reminder, recoveries: [], gold: 0 }).status, 'at_risk');
+  assert.equal(streakView({ state: twelve, now: night, reminder, recoveries: [], gold: 0 }).status, 'urgent');
+  assert.equal(streakView({ state: twelve, now: new Date(2026, 10, 21, 9), reminder, recoveries: [], gold: 0 }).status, 'safe');
+  assert.equal(streakView({ state: twelve, now: new Date(2026, 10, 23, 9), reminder, recoveries: [], gold: 0 }).status, 'recoverable');
+  assert.equal(streakView({ state: base, now: morning, reminder, recoveries: [], gold: 0 }).status, 'idle');
+  const atRisk = streakView({ state: twelve, now: morning, reminder, recoveries: [], gold: 0 });
+  const plan = planStreakReminders({ view: atRisk, now: morning, reminder, daysAhead: 3 });
+  assert.deepEqual(plan.map((entry) => entry.kind), ['today', 'upcoming', 'upcoming']);
+  assert.equal(plan[0]?.at.getHours(), 20);
+  const safeView = streakView({ state: twelve, now: new Date(2026, 10, 21, 9), reminder, recoveries: [], gold: 0 });
+  assert.deepEqual(
+    planStreakReminders({ view: safeView, now: new Date(2026, 10, 21, 9), reminder, daysAhead: 3 }).map((entry) => entry.kind),
+    ['upcoming', 'upcoming'],
+  );
+  assert.deepEqual(planStreakReminders({ view: atRisk, now: morning, reminder: { ...reminder, enabled: false }, daysAhead: 3 }), []);
+  assert.throws(() => parseReminderTime('24:00'), DomainError);
+  assert.equal(defaultStreakReminder().time, STREAK_DEFAULT_REMINDER_TIME);
+
+  // Rebuilding from completions: counting quests only, one entry per local day.
+  const days = countingDays(
+    [
+      { id: 'd', source: 'system', questType: 'daily' },
+      { id: 'c', source: 'custom', questType: 'daily' },
+    ],
+    [
+      { questId: 'd', completedAt: new Date(2026, 10, 20, 8).toISOString() },
+      { questId: 'd', completedAt: new Date(2026, 10, 20, 9).toISOString() },
+      { questId: 'c', completedAt: new Date(2026, 10, 21, 9).toISOString() },
+      { questId: 'd', completedAt: new Date(2026, 10, 19, 9).toISOString() },
+    ],
+  );
+  assert.deepEqual(days, ['2026-11-19', '2026-11-20']);
+
+  // Copy exists in both languages for every challenge and method.
+  for (const id of STREAK_FITNESS_CHALLENGES) {
+    assert.ok(en.streak.challenges[id].title);
+    assert.ok(vi.streak.challenges[id].title);
+  }
+  for (const method of STREAK_RECOVERY_METHODS) {
+    assert.ok(en.streak.methods[method]);
+    assert.ok(vi.streak.methods[method]);
+  }
+}
+
+checkStreakRules();
 checkActivityRules();
 checkAchievementRules();
 checkCampaignRules();

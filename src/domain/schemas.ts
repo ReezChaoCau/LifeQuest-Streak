@@ -14,6 +14,9 @@ import type {
   QuestCompletion,
   QuestOccurrence,
   Skill,
+  StreakGift,
+  StreakRecovery,
+  StreakState,
   UnlockedAchievement,
 } from '@/domain/types';
 import {
@@ -32,6 +35,8 @@ import {
   SKILL_CATEGORIES,
   STAT_KEYS,
   STORED_CLASS_IDS,
+  STREAK_RECOVERY_METHODS,
+  STREAK_RECOVERY_STATUSES,
 } from '@/domain/types';
 import { isCalendarDate } from '@/domain/services/recurrence';
 
@@ -320,3 +325,58 @@ export const gachaResultSchema = z.object({
   itemId: z.string().min(1),
   outcome: z.enum(['rolled', 'upgraded', 'destroyed']),
 }).and(rolledBonusSchema);
+
+const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+export const streakStateSchema = z.object({
+  playerId: z.string().min(1),
+  currentStreak: z.number().int().nonnegative(),
+  bestStreak: z.number().int().nonnegative(),
+  lastActiveOn: localDate.nullable(),
+  runId: z.string().min(1).nullable(),
+  brokenStreak: z.number().int().nonnegative(),
+  brokenRunId: z.string().min(1).nullable(),
+  missedOn: localDate.nullable(),
+  updatedAt: isoTimestamp,
+});
+
+export const streakRecoverySchema = z.object({
+  id: z.string().min(1),
+  playerId: z.string().min(1),
+  missedOn: localDate,
+  method: z.enum(STREAK_RECOVERY_METHODS),
+  challengeId: z.string().min(1).nullable(),
+  status: z.enum(STREAK_RECOVERY_STATUSES),
+  restoredStreak: z.number().int().nonnegative(),
+  goldSpent: z.number().int().nonnegative(),
+  createdAt: isoTimestamp,
+  completedAt: isoTimestamp.nullable(),
+});
+
+export const streakGiftSchema = z.object({
+  id: z.string().min(1),
+  playerId: z.string().min(1),
+  runId: z.string().min(1),
+  milestoneDays: z.number().int().positive(),
+  minRarity: z.enum(ITEM_RARITIES),
+  gachaRolls: z.number().int().nonnegative(),
+  earnedAt: isoTimestamp,
+  claimedAt: isoTimestamp.nullable(),
+});
+
+export const streakReminderSchema = z.object({
+  enabled: z.boolean(),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+});
+
+export function parseStreakState(value: unknown): StreakState {
+  return streakStateSchema.parse(value);
+}
+
+export function parseStreakRecovery(value: unknown): StreakRecovery {
+  return streakRecoverySchema.parse(value);
+}
+
+export function parseStreakGift(value: unknown): StreakGift {
+  return streakGiftSchema.parse(value);
+}

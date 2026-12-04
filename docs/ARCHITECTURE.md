@@ -38,8 +38,24 @@ Bootstrap
 | `src/game/bootstrap.ts` | Startup after sign-in. |
 | `src/game/commands/` | Write paths: quests, character, shop, skill tree, campaign battle. |
 | `src/game/skills/` | Adventure skill unlock sync after level gains. |
-| `src/stores/` | Player, quests, inventory, skills, campaign, achievements, session, auth, notices. |
+| `src/game/streak/` | Daily streak: gift writer, push reminders (expo-notifications), and the X2 Streak hook for items. |
+| `src/stores/` | Player, quests, inventory, skills, campaign, achievements, streak, session, auth, notices. |
 | `src/theme/` | Visual tokens and font loading. |
+
+
+## Daily streak
+
+The streak is stored in `streak_states`, with `streak_recoveries` and `streak_gifts` beside it (migration `20261204120000_streak_core.sql`). Commands:
+
+| Command | When |
+| --- | --- |
+| `loadStreak` | Bootstrap. Replays counting completions the streak has not seen, applies a missed day, schedules reminders. A failure does not block the save. |
+| `advanceStreak` | After `completeQuest` when `countsTowardStreak`. A failure leaves the quest reward saved; the next `loadStreak` replays it. |
+| `startStreakRecovery`, `completeFitnessRecovery`, `cancelStreakRecovery` | Recovery screen. The ad screen is a demo mock and runs before `startStreakRecovery('ad')`. |
+| `claimStreakGift(giftId, open)` | Gift reveal. `open` is supplied by the gacha engine. |
+| `setStreakReminder` | Settings. |
+
+Screens read `useStreakStore` and call `selectStreakView(store, gold)` for the status, the next milestone, and the recovery offer with each method's availability. Items provide the X2 Streak chance through `equippedStreakDoubleChances` in `src/game/streak/streakModifiers.ts`.
 
 ## Persistence
 

@@ -351,3 +351,70 @@ export interface CampaignBattleRewards {
   lootItemId: string | null;
   goldLost: number;
 }
+
+/* ---------------------------------------------------------------------------
+ * Streak core. Rules: docs/GAME_RULES.md "Daily streak". Numbers: rules.ts.
+ * ------------------------------------------------------------------------- */
+
+/** fitness and ad are free recoveries. The two shields are paid recoveries. */
+export const STREAK_RECOVERY_METHODS = ['fitness', 'ad', 'shield_gold', 'shield_purchase'] as const;
+export type StreakRecoveryMethod = (typeof STREAK_RECOVERY_METHODS)[number];
+
+export const STREAK_RECOVERY_STATUSES = ['pending', 'completed'] as const;
+export type StreakRecoveryStatus = (typeof STREAK_RECOVERY_STATUSES)[number];
+
+/**
+ * The stored daily streak. `currentStreak` is a counter, not a count of dates:
+ * the X2 Streak stat can add 2 on one day.
+ */
+export interface StreakState {
+  playerId: string;
+  currentStreak: number;
+  bestStreak: number;
+  /** Local `YYYY-MM-DD` of the last day that counted, or a recovered missed day. */
+  lastActiveOn: string | null;
+  /** One id per unbroken run. Milestone gifts are earned once per run. */
+  runId: string | null;
+  /** The streak that broke and can still be recovered. 0 when there is none. */
+  brokenStreak: number;
+  brokenRunId: string | null;
+  /** The single local day that was missed when the streak broke. */
+  missedOn: string | null;
+  updatedAt: string;
+}
+
+export interface StreakRecovery {
+  id: string;
+  playerId: string;
+  missedOn: string;
+  method: StreakRecoveryMethod;
+  /** Fitness challenge id from the streak recovery catalog, for the fitness method. */
+  challengeId: string | null;
+  status: StreakRecoveryStatus;
+  /** The streak after recovery. 0 while pending. */
+  restoredStreak: number;
+  goldSpent: number;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+/**
+ * A milestone gift waiting to be opened. The gacha engine turns it into items:
+ * one item of at least `minRarity`, plus `gachaRolls` rolls.
+ */
+export interface StreakGift {
+  id: string;
+  playerId: string;
+  runId: string;
+  milestoneDays: number;
+  minRarity: ItemRarity;
+  gachaRolls: number;
+  earnedAt: string;
+  claimedAt: string | null;
+}
+
+export interface StreakReminder {
+  enabled: boolean;
+  /** Local `HH:MM`, 24-hour clock. */
+  time: string;
+}
