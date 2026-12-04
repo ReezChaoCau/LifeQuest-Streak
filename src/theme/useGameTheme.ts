@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, createElement, useContext, type ReactNode } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -52,10 +53,23 @@ export const useThemePreference = create<ThemePreference>()(
   ),
 );
 
-export function useGameTheme() {
+export type GameTheme = ReturnType<typeof makeTheme>;
+
+const ThemeOverrideContext = createContext<ThemeId | null>(null);
+
+/**
+ * Renders its children in a fixed theme, whatever the player picked. For
+ * surfaces with their own look, such as the shareable streak recap.
+ */
+export function GameThemeOverride({ themeId, children }: { themeId: ThemeId; children: ReactNode }) {
+  return createElement(ThemeOverrideContext.Provider, { value: themeId }, children);
+}
+
+export function useGameTheme(): GameTheme {
+  const override = useContext(ThemeOverrideContext);
   const signedIn = useAuthStore((state) => Boolean(state.session));
   const preferredTheme = useThemePreference((state) => state.themeId);
-  return gameThemes[signedIn ? preferredTheme : DEFAULT_THEME];
+  return gameThemes[override ?? (signedIn ? preferredTheme : DEFAULT_THEME)];
 }
 
 export function createThemedStyles<T>(factory: (theme: ReturnType<typeof makeTheme>) => T): Record<ThemeId, T> {

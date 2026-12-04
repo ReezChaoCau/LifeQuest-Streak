@@ -22,7 +22,7 @@ import { InlineFeedback } from '@/components/ui/InlineFeedback';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { captureViewImage, saveImage, shareImage, type ShareImageResult } from '@/lib/shareImage';
 import { useStreakRecapStore, type StreakRecap } from '@/stores/streakRecapStore';
-import { gameThemes, layout, spacing } from '@/theme';
+import { GameThemeOverride, gameThemes, layout, spacing } from '@/theme';
 
 /**
  * The recap is a fixed light poster over a dark scrim, the same under every app
@@ -63,7 +63,11 @@ export function StreakRecapHost() {
   const close = useStreakRecapStore((state) => state.close);
   return (
     <Modal visible={recap !== null} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
-      {recap ? <RecapStage key={`${recap.milestone}:${recap.streak}`} recap={recap} onClose={close} /> : null}
+      {recap ? (
+        <GameThemeOverride themeId="light">
+          <RecapStage key={`${recap.milestone}:${recap.streak}`} recap={recap} onClose={close} />
+        </GameThemeOverride>
+      ) : null}
     </Modal>
   );
 }
