@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/ui/AppText';
@@ -9,6 +10,7 @@ import { Screen } from '@/components/ui/Screen';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { LanguagePicker } from '@/features/settings/LanguagePicker';
 import { ThemePicker } from '@/features/settings/ThemePicker';
+import { WebStreakReminderSettings } from '@/features/settings/WebStreakReminderSettings';
 import { useAuthStore } from '@/stores/authStore';
 import { useSessionStore } from '@/stores/sessionStore';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -41,6 +43,7 @@ export default function SettingsRoute() {
           </AppText>
         ) : null}
       </Panel>
+      {Platform.OS === 'web' ? <WebStreakReminderSettings /> : null}
       <Button
         label={signingOut ? t('auth.working') : t('auth.signOut')}
         tone="secondary"

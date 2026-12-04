@@ -1,9 +1,10 @@
 import { usePathname } from 'expo-router';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { Sidebar } from '@/components/navigation/Sidebar';
 import { RewardNotice } from '@/components/quests/RewardNotice';
+import { WebStreakReminder } from '@/features/streak/WebStreakReminder';
 import { useLayoutMode } from '@/layout/useLayoutMode';
 import { createThemedStyles, useGameTheme } from '@/theme';
 
@@ -18,7 +19,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <View style={styles.root}>
       {showSidebar ? <Sidebar /> : null}
-      <View style={styles.content}>{children}</View>
+      <View style={styles.content}>
+        {Platform.OS === 'web' && !pathname.startsWith('/onboarding') ? <WebStreakReminder /> : null}
+        {children}
+      </View>
       <RewardNotice />
     </View>
   );

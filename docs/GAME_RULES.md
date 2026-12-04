@@ -199,7 +199,9 @@ A gift is earned when the streak reaches the milestone, including a day that jum
 
 ### Warnings and reminders
 
-The streak status is `idle` (no streak), `safe` (today counted), `at_risk` (a streak is running and today has not counted), `urgent` (at risk and the reminder time has passed), or `recoverable`. The reminder time is a local `HH:MM`, 20:00 by default, and can be turned off. On Android and iOS, push reminders are scheduled at that time for the next 3 days and rebuilt whenever the streak changes. Today's reminder is skipped once today counts. The web build shows the in-app status only.
+The streak status is `idle` (no streak), `safe` (today counted), `at_risk` (a streak is running and today has not counted), `urgent` (at risk and the reminder time has passed), or `recoverable`. The reminder time is a local `HH:MM`, 20:00 by default, and can be turned off. On Android and iOS, local reminders are scheduled for the next 3 days and rebuilt whenever the streak changes. Today's reminder is skipped once today counts.
+
+On web, set the switch and time in **Settings → Streak reminders**. The reminder appears in the app once per local day when LifeQuest is open and today's streak has not counted. With browser permission on HTTPS, a background tab can also display a browser notification. A closed LifeQuest tab does not send reminders.
 
 ## Equipment
 
