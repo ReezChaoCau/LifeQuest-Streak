@@ -1,15 +1,20 @@
 import { useRouter } from 'expo-router';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { RarityLabel } from '@/components/items/RarityLabel';
 import { BackHeader } from '@/components/layout/BackHeader';
 import { ResponsiveColumns } from '@/components/layout/ResponsiveColumns';
-import { AppText, Button, Panel, ProgressBar, Screen, SectionHeader } from '@/components/ui';
+import { AppText, Button, InlineFeedback, Panel, ProgressBar, Screen, SectionHeader } from '@/components/ui';
+import { STREAK_MILESTONE_GIFTS } from '@/domain/catalog/streakGifts';
 import { GACHA_STAT_CAP } from '@/domain/rules';
 import { STREAK_TONE, StreakFlame } from '@/features/streak/StreakFlame';
-import { MILESTONE_GIFT, STREAK_MILESTONES, giftPreviewItem, useStreakStatus } from '@/features/streak/streakStatus';
+import { useStreakStatus } from '@/features/streak/streakStatus';
+import { StreakRecoveryPanel } from '@/features/streak/StreakRecoveryPanel';
+import { claimStreakGift } from '@/game/commands/claimStreakGift';
 import { useRevealStore } from '@/stores/revealStore';
+import { useStreakStore } from '@/stores/streakStore';
 import { colors, radius, spacing } from '@/theme';
 
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -19,7 +24,27 @@ export function StreakScreen() {
   const router = useRouter();
   const status = useStreakStatus();
   const showReveal = useRevealStore((state) => state.show);
+  const gifts = useStreakStore((state) => state.gifts);
+  const claiming = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [claimError, setClaimError] = useState(false);
   const tone = STREAK_TONE[status.state];
+
+  const openGift = async (id: string, milestoneDays: number) => {
+    if (claiming.current) return;
+    claiming.current = true;
+    setBusy(true);
+    setClaimError(false);
+    try {
+      const result = await claimStreakGift(id);
+      showReveal({ ...result, kind: 'gift', milestoneDays });
+    } catch {
+      setClaimError(true);
+    } finally {
+      claiming.current = false;
+      setBusy(false);
+    }
+  };
 
   const hero = (
     <Panel style={[styles.hero, { borderColor: status.state === 'atRisk' ? tone.color : colors.lineStrong }]}>
@@ -74,11 +99,13 @@ export function StreakScreen() {
   const milestones = (
     <Panel>
       <SectionHeader title={t('streak.milestones')} />
-      {STREAK_MILESTONES.map((mark, i) => {
-        const gift = MILESTONE_GIFT[mark];
+      <InlineFeedback message={claimError ? t('streakCore.claimFailed') : null} tone="danger" />
+      {STREAK_MILESTONE_GIFTS.map((gift, i) => {
+        const mark = gift.days;
         const reached = status.days >= mark;
         const isNext = status.nextMilestone === mark;
-        const from = i === 0 ? 0 : STREAK_MILESTONES[i - 1]!;
+        const from = STREAK_MILESTONE_GIFTS[i - 1]?.days ?? 0;
+        const pending = gifts.filter((entry) => entry.milestoneDays === mark && entry.claimedAt === null);
         return (
           <View key={mark} style={styles.milestone}>
             <View style={styles.rail}>
@@ -87,15 +114,15 @@ export function StreakScreen() {
                   {mark}
                 </AppText>
               </View>
-              {i < STREAK_MILESTONES.length - 1 ? <View style={[styles.railLine, reached ? { backgroundColor: STREAK_TONE.secured.color } : null]} /> : null}
+              {i < STREAK_MILESTONE_GIFTS.length - 1 ? <View style={[styles.railLine, reached ? { backgroundColor: STREAK_TONE.secured.color } : null]} /> : null}
             </View>
             <View style={styles.milestoneBody}>
               <AppText variant="heading" color={reached || isNext ? colors.ivory : colors.parchmentDim}>
                 {t('streak.markTitle', { count: mark })}
               </AppText>
               <View style={styles.giftRow}>
-                <RarityLabel rarity={gift.rarity} />
-                <AppText variant="caption">{t('streak.giftDraws', { count: gift.draws })}</AppText>
+                <RarityLabel rarity={gift.minRarity} />
+                <AppText variant="caption">{t('streak.giftDraws', { count: gift.gachaRolls })}</AppText>
               </View>
               {isNext ? (
                 <View style={styles.nextBar}>
@@ -103,48 +130,20 @@ export function StreakScreen() {
                   <AppText variant="caption">{t('streak.daysLeft', { count: mark - status.days })}</AppText>
                 </View>
               ) : null}
-              {reached ? (
+              {pending.map((entry) => (
                 <Button
-                  label={t('streak.previewGift')}
+                  key={entry.id}
+                  label={t('streakCore.claimGift')}
                   tone="secondary"
-                  onPress={() =>
-                    showReveal({
-                      kind: 'gift',
-                      itemId: giftPreviewItem(gift.rarity),
-                      rarity: gift.rarity,
-                      stat: 'doubleStreak',
-                      percent: Math.min(GACHA_STAT_CAP.doubleStreak, 3 * (i + 1)),
-                      bonusDraws: gift.draws,
-                      milestoneDays: mark,
-                      preview: true,
-                    })
-                  }
+                  disabled={busy}
+                  onPress={() => void openGift(entry.id, mark)}
                 />
-              ) : null}
+              ))}
             </View>
           </View>
         );
       })}
-      <AppText variant="caption">{t('streak.giftNote')}</AppText>
-    </Panel>
-  );
-
-  const recovery = (
-    <Panel style={status.state === 'broken' ? { borderColor: streakBorder } : undefined}>
-      <SectionHeader title={t('streak.recoveryTitle')} />
-      <AppText variant="body">{t('streak.recoveryBody')}</AppText>
-      <View style={styles.recoveryOptions}>
-        <View style={styles.option}>
-          <AppText variant="heading">{t('streak.recoveryQuests')}</AppText>
-          <AppText variant="caption">{t('streak.recoveryQuestsBody')}</AppText>
-        </View>
-        <View style={styles.option}>
-          <AppText variant="heading">{t('streak.recoveryAd')}</AppText>
-          <AppText variant="caption">{t('streak.recoveryAdBody')}</AppText>
-        </View>
-      </View>
-      <Button label={t('streak.recoverCta')} disabled={!status.coreReady || status.state !== 'broken'} onPress={() => undefined} />
-      <AppText variant="caption">{status.coreReady ? t('streak.recoveryOnlyBroken') : t('streak.recoveryPending')}</AppText>
+      <AppText variant="caption">{t('streakCore.giftDelivery')}</AppText>
     </Panel>
   );
 
@@ -176,7 +175,7 @@ export function StreakScreen() {
         }
         aside={
           <>
-            {recovery}
+            <StreakRecoveryPanel offer={status.recovery} />
             {doubleStreak}
           </>
         }
@@ -184,8 +183,6 @@ export function StreakScreen() {
     </Screen>
   );
 }
-
-const streakBorder = STREAK_TONE.atRisk.color;
 
 const styles = StyleSheet.create({
   hero: {
@@ -262,15 +259,6 @@ const styles = StyleSheet.create({
   nextBar: {
     gap: spacing.xs,
     marginTop: spacing.xs,
-  },
-  recoveryOptions: {
-    gap: spacing.md,
-  },
-  option: {
-    gap: spacing.xs,
-    borderLeftWidth: 2,
-    borderLeftColor: colors.lineStrong,
-    paddingLeft: spacing.md,
   },
   meterHead: {
     flexDirection: 'row',

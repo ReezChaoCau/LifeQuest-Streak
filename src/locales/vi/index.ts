@@ -1519,7 +1519,17 @@ export const vi: Locale = {
     characterCreated: 'Nhân vật đã được ghi vào hồ sơ.',
     saveExists: 'Tài khoản này đã có một hồ sơ.',
   },
-  streak: {
+  streakCore: {
+    claimGift: 'Mở quà',
+    claimFailed: 'Không mở được quà. Vui lòng thử lại.',
+    giftDelivery: 'Khi mở quà, vật phẩm đảm bảo và vật phẩm từ các lượt quay thưởng sẽ được thêm vào kho.',
+    recoveryFailed: 'Không khôi phục được chuỗi. Vui lòng thử lại.',
+    restored: 'Đã khôi phục chuỗi.',
+    confirmChallenge: 'Tôi đã hoàn thành thử thách',
+    cancelChallenge: 'Hủy thử thách',
+    demoAd: 'Xem quảng cáo demo',
+    adPlaying: 'Đang phát quảng cáo demo…',
+    demoShield: 'Dùng khiên demo (miễn phí)',
     status: {
       idle: 'Hoàn thành một nhiệm vụ ngày để bắt đầu chuỗi.',
       safe: 'Hôm nay đã được tính. Chuỗi của bạn an toàn.',

@@ -1,5 +1,6 @@
 import { getPlayer } from '@/data/repositories/playerRepository';
 import { getStreakState, listStreakGifts, saveStreakState } from '@/data/repositories/streakRepository';
+import { DomainError } from '@/domain/errors';
 import { localDateKey } from '@/domain/services/recurrence';
 import {
   emptyStreakState,
@@ -20,26 +21,27 @@ import { useStreakStore } from '@/stores/streakStore';
 export async function advanceStreak(now: Date, roll: () => number = Math.random): Promise<StreakAdvance> {
   const updatedAt = now.toISOString();
   const player = await getPlayer();
-  const stored = (await getStreakState(player.id)) ?? emptyStreakState(player.id, updatedAt);
-  const doubled = rollStreakDouble(await currentStreakDoubleChance(), roll());
-  const advance = recordStreakActivity(stored, localDateKey(now), {
-    doubled,
-    newRunId: createId(),
-    updatedAt,
-  });
-  if (advance.gained === 0) {
+  const doubled = rollStreakDouble(await currentStreakDoubleChance(player.id), roll());
+  const store = useStreakStore.getState();
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const stored = await getStreakState(player.id);
+    const advance = recordStreakActivity(stored ?? emptyStreakState(player.id, updatedAt), localDateKey(now), {
+      doubled,
+      newRunId: createId(),
+      updatedAt,
+    });
+    if (advance.gained === 0) {
+      store.setState(advance.state);
+      return advance;
+    }
+    if (!(await saveStreakState(advance.state, stored))) continue;
+
+    store.setState(advance.state);
+    store.setLastGainDoubled(advance.doubled);
+    const newGifts = await grantDueStreakGifts(advance.state, await listStreakGifts(player.id), updatedAt);
+    if (newGifts.length > 0) store.addGifts(newGifts);
+    await syncStreakReminders();
     return advance;
   }
-
-  await saveStreakState(advance.state);
-  const store = useStreakStore.getState();
-  const newGifts = await grantDueStreakGifts(advance.state, await listStreakGifts(player.id), updatedAt);
-
-  store.setState(advance.state);
-  store.setLastGainDoubled(advance.doubled);
-  if (newGifts.length > 0) {
-    store.addGifts(newGifts);
-  }
-  await syncStreakReminders();
-  return advance;
+  throw new DomainError('streak_changed');
 }

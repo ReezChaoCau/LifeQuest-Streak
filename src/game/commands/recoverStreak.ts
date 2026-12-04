@@ -1,11 +1,11 @@
-import { getPlayer, savePlayer } from '@/data/repositories/playerRepository';
+import { getPlayer } from '@/data/repositories/playerRepository';
 import {
+  commitStreakRecovery,
   deleteStreakRecovery,
   getStreakState,
   listStreakGifts,
   listStreakRecoveries,
   saveStreakRecovery,
-  saveStreakState,
 } from '@/data/repositories/streakRepository';
 import { DomainError } from '@/domain/errors';
 import { localDateKey } from '@/domain/services/recurrence';
@@ -58,24 +58,19 @@ async function finishRecovery(
     completedAt: context.at,
   };
 
-  let player = context.player;
-  if (goldCost > 0) {
-    player = { ...player, gold: player.gold - goldCost, updatedAt: context.at };
-    await savePlayer(player);
-  }
-  await saveStreakRecovery(completed);
-  await saveStreakState(restored);
-  const newGifts = await grantDueStreakGifts(restored, await listStreakGifts(player.id), context.at);
-
+  const player = await commitStreakRecovery(restored, completed, context.state);
   const store = useStreakStore.getState();
   store.setState(restored);
   store.setRecoveries([...context.recoveries.filter((item) => item.id !== completed.id), completed]);
-  if (newGifts.length > 0) {
-    store.addGifts(newGifts);
-  }
   const character = usePlayerStore.getState().character;
   if (goldCost > 0 && character) {
     usePlayerStore.getState().setProfile(player, character);
+  }
+  try {
+    const newGifts = await grantDueStreakGifts(restored, await listStreakGifts(player.id), context.at);
+    if (newGifts.length > 0) store.addGifts(newGifts);
+  } catch (error: unknown) {
+    console.warn('Streak gifts could not be refreshed.', error);
   }
   await syncStreakReminders();
   return completed;

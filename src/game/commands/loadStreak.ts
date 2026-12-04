@@ -6,6 +6,7 @@ import {
   saveStreakState,
 } from '@/data/repositories/streakRepository';
 import { listQuestCompletions, listQuests } from '@/data/repositories/questRepository';
+import { DomainError } from '@/domain/errors';
 import { localDateKey } from '@/domain/services/recurrence';
 import {
   countingDays,
@@ -54,7 +55,11 @@ export async function loadStreak(playerId: string): Promise<void> {
   state = settleStreak(state, localDateKey(now));
   if (!sameState(stored, state)) {
     state = { ...state, updatedAt };
-    await saveStreakState(state);
+    if (!(await saveStreakState(state, stored))) {
+      const latest = await getStreakState(playerId);
+      if (!latest) throw new DomainError('streak_changed');
+      state = latest;
+    }
   }
   const newGifts = await grantDueStreakGifts(state, gifts, updatedAt);
 

@@ -20,6 +20,7 @@ import { usePlayerStore } from '@/stores/playerStore';
 import { useProgressStore } from '@/stores/progressStore';
 import { useQuestStore } from '@/stores/questStore';
 import { useSkillStore } from '@/stores/skillStore';
+import { selectStreakView, useStreakStore } from '@/stores/streakStore';
 import { colors, spacing } from '@/theme';
 
 const MONTHS = [
@@ -48,6 +49,7 @@ export function ActivityOverview() {
   const unlocked = useProgressStore((state) => state.unlocked);
   const skills = useSkillStore((state) => state.skills);
   const inventory = useInventoryStore((state) => state.inventory);
+  const streak = useStreakStore();
 
   if (!player || !character) {
     return null;
@@ -55,6 +57,7 @@ export function ActivityOverview() {
 
   const now = new Date();
   const overview = activityOverview(quests, occurrences, completions, now);
+  const dailyStreak = selectStreakView(streak, player.gold, now)?.currentStreak ?? 0;
   const milestone = upcomingMilestone(
     achievementProgress(
       {
@@ -104,7 +107,7 @@ export function ActivityOverview() {
               />
               <Stat label={t('activity.expToday')} value={formatNumber(overview.todayExperience)} />
               <Stat label={t('activity.goldToday')} value={formatNumber(overview.todayGold)} />
-              <Stat label={t('activity.dailyStreak')} value={formatNumber(overview.dailyStreak)} />
+              <Stat label={t('activity.dailyStreak')} value={formatNumber(dailyStreak)} />
             </View>
             {overview.dailyCompleted < overview.dailyTotal ? (
               <Pressable

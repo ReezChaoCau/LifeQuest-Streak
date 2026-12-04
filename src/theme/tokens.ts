@@ -25,18 +25,18 @@ export const colors = {
  * `glow` is the same hue at low opacity for tinted backgrounds and light bursts.
  */
 export const rarityColors = {
-  common: { base: '#A39A8C', glow: 'rgba(163, 154, 140, 0.14)' },
-  uncommon: { base: '#86B07E', glow: 'rgba(134, 176, 126, 0.16)' },
-  rare: { base: '#74A3D4', glow: 'rgba(116, 163, 212, 0.18)' },
-  epic: { base: '#B48CE0', glow: 'rgba(180, 140, 224, 0.20)' },
-  legendary: { base: '#F0B652', glow: 'rgba(240, 182, 82, 0.24)' },
+  common: { base: colors.muted, glow: 'rgba(88, 107, 130, 0.12)' },
+  uncommon: { base: colors.sage, glow: 'rgba(18, 102, 71, 0.12)' },
+  rare: { base: colors.gold, glow: 'rgba(32, 84, 203, 0.12)' },
+  epic: { base: '#743BAD', glow: 'rgba(116, 59, 173, 0.12)' },
+  legendary: { base: '#986000', glow: 'rgba(152, 96, 0, 0.14)' },
 } as const;
 
 /** Streak flame states: lit, guttering before midnight, and gone out. */
 export const streakColors = {
-  lit: '#F0B652',
+  lit: '#986000',
   litGlow: 'rgba(240, 182, 82, 0.16)',
-  risk: '#E0743A',
+  risk: '#A4441A',
   riskGlow: 'rgba(224, 116, 58, 0.16)',
   out: '#6B635A',
 } as const;

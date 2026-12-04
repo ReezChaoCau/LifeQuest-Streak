@@ -3,9 +3,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { AppText, ProgressBar } from '@/components/ui';
+import { STREAK_MILESTONE_GIFTS } from '@/domain/catalog/streakGifts';
 import { RARITY_COLOR } from '@/features/equipment/rarityColor';
 import { STREAK_TONE, StreakFlame } from '@/features/streak/StreakFlame';
-import { MILESTONE_GIFT, useStreakStatus } from '@/features/streak/streakStatus';
+import { useStreakStatus } from '@/features/streak/streakStatus';
 import { colors, motion, radius, spacing } from '@/theme';
 
 /** Home's streak summary: how long, whether today is safe, and what the next milestone gives. */
@@ -15,7 +16,7 @@ export function StreakCard() {
   const status = useStreakStatus();
   const tone = STREAK_TONE[status.state];
   const next = status.nextMilestone;
-  const gift = next ? MILESTONE_GIFT[next as keyof typeof MILESTONE_GIFT] : null;
+  const gift = STREAK_MILESTONE_GIFTS.find((entry) => entry.days === next);
   const stateLine =
     status.state === 'atRisk'
       ? t('streak.atRiskLine', { hours: status.hoursLeft, minutes: status.minutesLeft })
@@ -50,8 +51,8 @@ export function StreakCard() {
           <ProgressBar value={status.days - status.previousMilestone} max={next - status.previousMilestone} fill={tone.color === colors.muted ? colors.gold : tone.color} />
           <AppText variant="caption">
             {t('streak.nextLine', { left: next - status.days, mark: next })}{' '}
-            <AppText variant="caption" color={RARITY_COLOR[gift.rarity]}>
-              {t('streak.giftTier', { rarity: t(`rewards.rarities.${gift.rarity}`) })}
+            <AppText variant="caption" color={RARITY_COLOR[gift.minRarity]}>
+              {t('streak.giftTier', { rarity: t(`rewards.rarities.${gift.minRarity}`) })}
             </AppText>
           </AppText>
         </View>

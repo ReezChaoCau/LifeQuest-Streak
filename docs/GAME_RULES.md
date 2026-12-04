@@ -151,7 +151,7 @@ The daily streak is stored on the save (`streak_states`). It is separate from th
 
 Completing a system daily quest counts for that local day. Custom, weekly, main, and side quests do not count. The rule is the single predicate `countsTowardStreak`.
 
-The first counting completion of a local day adds 1 to the streak. Later completions the same day add nothing. The streak is a counter, not a count of dates: when the X2 Streak stat triggers, that day adds 2. The X2 chance is the sum of the stat on equipped items, capped at 15%, and it is rolled once, on the first counting completion of the day. Until items carry the stat, the chance is 0.
+The first counting completion of a local day adds 1 to the streak. Later completions the same day add nothing. The streak is a counter, not a count of dates: when the X2 Streak stat triggers, that day adds 2. The X2 chance is the sum of the stat on equipped items, capped at 15%, and it is rolled once, on the first counting completion of the day.
 
 A streak that starts from 0 opens a new run. The best streak is kept.
 
@@ -191,10 +191,11 @@ When the free recoveries or the fitness recoveries for the month are used up, on
 | 7 | Uncommon or better | 1 |
 | 14 | Common or better | 1 |
 | 30 | Common or better | 2 |
+| 45 | Rare or better | 2 |
 | 60 | Epic or better | 3 |
 | 90 | Legendary | 3 |
 
-A gift is earned when the streak reaches the milestone, including a day that jumps past it by 2. Each gift is earned once per run. A broken streak that is not recovered starts a new run, so the gifts can be earned again. Gifts wait in `streak_gifts` until the gacha engine opens them; opening a gift marks it claimed once.
+A gift is earned when the streak reaches the milestone, including a day that jumps past it by 2. Each gift is earned once per run. A broken streak that is not recovered starts a new run, so the gifts can be earned again. Opening a gift deposits the guaranteed item and the results of its bonus draws in Inventory, then marks the gift claimed in the same database transaction.
 
 ### Warnings and reminders
 

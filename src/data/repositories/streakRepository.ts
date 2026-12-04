@@ -1,6 +1,11 @@
+import { z } from 'zod';
+
+import { toPlayer, type PlayerRow } from '@/data/repositories/playerRepository';
 import { getSetting, setSetting } from '@/data/repositories/settingsRepository';
 import { supabase, throwIfError } from '@/data/supabase/client';
+import { DomainError } from '@/domain/errors';
 import {
+  gachaResultSchema,
   parseStreakGift,
   parseStreakRecovery,
   parseStreakState,
@@ -106,23 +111,30 @@ export async function getStreakState(playerId: string): Promise<StreakState | nu
   return data ? toState(data as StreakStateRow) : null;
 }
 
-export async function saveStreakState(state: StreakState): Promise<void> {
+function stateRow(state: StreakState): StreakStateRow {
   parseStreakState(state);
-  const { error } = await supabase.from('streak_states').upsert(
-    {
-      player_id: state.playerId,
-      current_streak: state.currentStreak,
-      best_streak: state.bestStreak,
-      last_active_on: state.lastActiveOn,
-      run_id: state.runId,
-      broken_streak: state.brokenStreak,
-      broken_run_id: state.brokenRunId,
-      missed_on: state.missedOn,
-      updated_at: state.updatedAt,
-    },
-    { onConflict: 'player_id' },
-  );
+  return {
+    player_id: state.playerId,
+    current_streak: state.currentStreak,
+    best_streak: state.bestStreak,
+    last_active_on: state.lastActiveOn,
+    run_id: state.runId,
+    broken_streak: state.brokenStreak,
+    broken_run_id: state.brokenRunId,
+    missed_on: state.missedOn,
+    updated_at: state.updatedAt,
+  };
+}
+
+export async function saveStreakState(state: StreakState, before: StreakState | null): Promise<boolean> {
+  const values = stateRow(state);
+  const table = supabase.from('streak_states');
+  const write = before
+    ? table.update(values).eq('player_id', state.playerId).eq('updated_at', before.updatedAt)
+    : table.upsert(values, { onConflict: 'player_id', ignoreDuplicates: true });
+  const { data, error } = await write.select('player_id');
   throwIfError(error, 'Could not save the streak.');
+  return Boolean(data?.length);
 }
 
 export async function listStreakRecoveries(playerId: string): Promise<StreakRecovery[]> {
@@ -135,24 +147,36 @@ export async function listStreakRecoveries(playerId: string): Promise<StreakReco
   return (data ?? []).map((row) => toRecovery(row as StreakRecoveryRow));
 }
 
-export async function saveStreakRecovery(recovery: StreakRecovery): Promise<void> {
+function recoveryRow(recovery: StreakRecovery): StreakRecoveryRow {
   parseStreakRecovery(recovery);
-  const { error } = await supabase.from('streak_recoveries').upsert(
-    {
-      id: recovery.id,
-      player_id: recovery.playerId,
-      missed_on: recovery.missedOn,
-      method: recovery.method,
-      challenge_id: recovery.challengeId,
-      status: recovery.status,
-      restored_streak: recovery.restoredStreak,
-      gold_spent: recovery.goldSpent,
-      created_at: recovery.createdAt,
-      completed_at: recovery.completedAt,
-    },
-    { onConflict: 'id' },
-  );
+  return {
+    id: recovery.id,
+    player_id: recovery.playerId,
+    missed_on: recovery.missedOn,
+    method: recovery.method,
+    challenge_id: recovery.challengeId,
+    status: recovery.status,
+    restored_streak: recovery.restoredStreak,
+    gold_spent: recovery.goldSpent,
+    created_at: recovery.createdAt,
+    completed_at: recovery.completedAt,
+  };
+}
+
+export async function saveStreakRecovery(recovery: StreakRecovery): Promise<void> {
+  const { error } = await supabase.from('streak_recoveries').upsert(recoveryRow(recovery), { onConflict: 'id' });
   throwIfError(error, 'Could not save the streak recovery.');
+}
+
+export async function commitStreakRecovery(state: StreakState, recovery: StreakRecovery, previous: StreakState) {
+  const { data, error } = await supabase.rpc('commit_streak_recovery', {
+    p_state: stateRow(state), p_recovery: recoveryRow(recovery), p_previous_state: stateRow(previous),
+  }).single();
+  if (error?.message === 'not_enough_gold' || error?.message === 'streak_not_recoverable' || error?.code === '23505') {
+    throw new DomainError(error.code === '23505' ? 'streak_not_recoverable' : error.message);
+  }
+  throwIfError(error, 'Could not complete streak recovery.');
+  return toPlayer(data as PlayerRow);
 }
 
 export async function deleteStreakRecovery(id: string): Promise<void> {
@@ -186,22 +210,15 @@ export async function insertStreakGift(gift: StreakGift): Promise<void> {
   throwIfError(error, 'Could not save the streak gift.');
 }
 
-/** Marks an unclaimed gift claimed. Returns false when it was already claimed. */
-export async function markStreakGiftClaimed(id: string, claimedAt: string): Promise<boolean> {
-  const { data, error } = await supabase
-    .from('streak_gifts')
-    .update({ claimed_at: claimedAt })
-    .eq('id', id)
-    .is('claimed_at', null)
-    .select('id');
-  throwIfError(error, 'Could not claim the streak gift.');
-  return (data ?? []).length > 0;
-}
+const giftResultSchema = gachaResultSchema.and(z.object({
+  claimedAt: z.iso.datetime({ offset: true }),
+  bonusDraws: z.number().int().nonnegative(),
+}));
 
-/** Undo for `markStreakGiftClaimed` when opening the gift failed. */
-export async function resetStreakGiftClaim(id: string): Promise<void> {
-  const { error } = await supabase.from('streak_gifts').update({ claimed_at: null }).eq('id', id);
-  throwIfError(error, 'Could not reset the streak gift.');
+export async function openStreakGift(id: string) {
+  const { data, error } = await supabase.rpc('open_streak_gift', { p_gift_id: id });
+  throwIfError(error, 'Could not claim the streak gift.');
+  return giftResultSchema.parse(data);
 }
 
 export async function getStreakReminder(): Promise<StreakReminder> {

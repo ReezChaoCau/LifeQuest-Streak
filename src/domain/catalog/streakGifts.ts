@@ -18,6 +18,7 @@ export const STREAK_MILESTONE_GIFTS: readonly StreakMilestoneGift[] = [
   { days: 7, minRarity: 'uncommon', gachaRolls: 1 },
   { days: 14, minRarity: 'common', gachaRolls: 1 },
   { days: 30, minRarity: 'common', gachaRolls: 2 },
+  { days: 45, minRarity: 'rare', gachaRolls: 2 },
   { days: 60, minRarity: 'epic', gachaRolls: 3 },
   { days: 90, minRarity: 'legendary', gachaRolls: 3 },
 ];

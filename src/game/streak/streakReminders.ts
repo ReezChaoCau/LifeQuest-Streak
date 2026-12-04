@@ -69,7 +69,7 @@ export async function refreshStreakReminders(view: StreakView | null, reminder: 
     }
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-        name: i18n.t('streak.reminders.channel'),
+        name: i18n.t('streakCore.reminders.channel'),
         importance: Notifications.AndroidImportance.HIGH,
       });
     }
@@ -79,8 +79,8 @@ export async function refreshStreakReminders(view: StreakView | null, reminder: 
       await Notifications.scheduleNotificationAsync({
         identifier: `${IDENTIFIER_PREFIX}${index}`,
         content: {
-          title: i18n.t(`streak.reminders.${entry.kind}.title`),
-          body: i18n.t(`streak.reminders.${entry.kind}.body`, { count: entry.streak }),
+          title: i18n.t(`streakCore.reminders.${entry.kind}.title`),
+          body: i18n.t(`streakCore.reminders.${entry.kind}.body`, { count: entry.streak }),
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,

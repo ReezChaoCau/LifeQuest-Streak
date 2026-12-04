@@ -1517,7 +1517,17 @@ export const en = {
     characterCreated: 'Your character has been written into the record.',
     saveExists: 'A save already exists for this account.',
   },
-  streak: {
+  streakCore: {
+    claimGift: 'Open gift',
+    claimFailed: 'Could not open the gift. Please try again.',
+    giftDelivery: 'Opening a gift adds the guaranteed item and all bonus draws to your inventory.',
+    recoveryFailed: 'Could not recover the streak. Please try again.',
+    restored: 'Streak restored.',
+    confirmChallenge: 'I completed the challenge',
+    cancelChallenge: 'Cancel challenge',
+    demoAd: 'Watch demo ad',
+    adPlaying: 'Demo ad playing…',
+    demoShield: 'Use demo shield (no payment)',
     status: {
       idle: 'Complete a daily quest to start a streak.',
       safe: 'Today counts. Your streak is safe.',

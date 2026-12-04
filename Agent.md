@@ -52,7 +52,7 @@ User-facing sentences live in `src/locales`. Ids, enums, and stored values stay 
 
 ## Interface
 
-Use white surfaces, a blue primary accent and Montserrat for titles and body text. Use the tokens in `src/theme`. Keep status and rarity colors distinct.
+Use white surfaces, a blue primary accent and Space Grotesk for titles and body text. Use the tokens in `src/theme`. Keep status and rarity colors distinct.
 
 Primitives live in `src/components/ui`. Compose them in features instead of restyling one screen at a time.
 

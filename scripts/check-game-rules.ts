@@ -3141,7 +3141,7 @@ function checkStreakRules(): void {
   assert.deepEqual(dueStreakGifts(eight, []).map((gift) => gift.days), [7]);
   assert.deepEqual(dueStreakGifts(eight, [7]), []);
   assert.deepEqual(dueStreakGifts({ ...eight, runId: 'r2' }, []).map((gift) => gift.days), [7]);
-  assert.deepEqual(STREAK_MILESTONE_GIFTS.map((gift) => gift.days), [7, 14, 30, 60, 90]);
+  assert.deepEqual(STREAK_MILESTONE_GIFTS.map((gift) => gift.days), [7, 14, 30, 45, 60, 90]);
   assert.deepEqual(nextStreakMilestone(8), { days: 14, remaining: 6 });
   assert.deepEqual(nextStreakMilestone(60), { days: 90, remaining: 30 });
   assert.equal(nextStreakMilestone(90), null);
@@ -3185,12 +3185,12 @@ function checkStreakRules(): void {
 
   // Copy exists in both languages for every challenge and method.
   for (const id of STREAK_FITNESS_CHALLENGES) {
-    assert.ok(en.streak.challenges[id].title);
-    assert.ok(vi.streak.challenges[id].title);
+    assert.ok(en.streakCore.challenges[id].title);
+    assert.ok(vi.streakCore.challenges[id].title);
   }
   for (const method of STREAK_RECOVERY_METHODS) {
-    assert.ok(en.streak.methods[method]);
-    assert.ok(vi.streak.methods[method]);
+    assert.ok(en.streakCore.methods[method]);
+    assert.ok(vi.streakCore.methods[method]);
   }
 }
 

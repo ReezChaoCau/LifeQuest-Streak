@@ -31,7 +31,10 @@ npx supabase db push \
   --yes
 ```
 
-Alternatively, run the files in `supabase/migrations/` in order in the dashboard SQL Editor.
+Alternatively, run the unapplied files in `supabase/migrations/` in order in the dashboard SQL Editor.
+For deployments already running the items/gacha branch, apply
+`20261204120000_streak_core.sql` followed by `20261204130000_integrate_streak_gacha.sql`
+before publishing the merged web build. Keep the existing deployment's Supabase project and client key.
 
 `supabase/.temp/` is local CLI state and is gitignored.
 
