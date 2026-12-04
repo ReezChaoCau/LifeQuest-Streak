@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 
 import { DomainError } from '@/domain/errors';
-import { STAT_KEYS, type CharacterStats } from '@/domain/types';
+import { STAT_KEYS, type CharacterStats, type GearEffect, type RolledBonus } from '@/domain/types';
 import { formatNumber } from '@/lib/format';
 
 const ERROR_CODES = [
@@ -31,4 +31,14 @@ export function equipmentErrorMessage(error: unknown, t: TFunction): string {
     return t(`equipment.errors.${error.message}`);
   }
   return t('notifications.saveFailed');
+}
+
+export function formatGearEffect(effect: GearEffect, t: TFunction): string {
+  return t('gacha.bonus', { stat: t(`gacha.stats.${effect.stat}`), percent: effect.percent });
+}
+
+export function formatGearEffects(roll: RolledBonus, t: TFunction): string {
+  return roll.secondary
+    ? [formatGearEffect(roll, t), formatGearEffect(roll.secondary, t)].join(' · ')
+    : formatGearEffect(roll, t);
 }

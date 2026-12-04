@@ -15,7 +15,7 @@ import type { StreakState } from '@/features/streak/streakStatus';
 import { useGameTheme } from '@/theme';
 
 /** Lit when today is secured, guttering while at risk, an outline once it has gone out. */
-export function StreakFlame({ state, size = 56 }: { state: StreakState; size?: number }) {
+export function StreakFlame({ state, size = 56, dayRemaining = 1 }: { state: StreakState; size?: number; dayRemaining?: number }) {
   const { streakTone } = useGameTheme();
   const reducedMotion = useReducedMotion();
   const flicker = useSharedValue(1);
@@ -35,12 +35,13 @@ export function StreakFlame({ state, size = 56 }: { state: StreakState; size?: n
   }, [flicker, reducedMotion, state]);
 
   const style = useAnimatedStyle(() => ({ opacity: flicker.value }));
+  const flameSize = state === 'atRisk' ? Math.round(size * (0.52 + 0.48 * dayRemaining)) : size;
   const lit = state === 'secured' || state === 'atRisk';
 
   return (
     <View style={[styles.wrap, { width: size * 1.5, height: size * 1.5, borderRadius: size * 0.75, backgroundColor: tone.glow }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Animated.View style={style}>
-        <Ionicons name={lit ? 'flame' : 'flame-outline'} size={size} color={tone.color} />
+        <Ionicons name={lit ? 'flame' : 'flame-outline'} size={flameSize} color={tone.color} />
       </Animated.View>
     </View>
   );

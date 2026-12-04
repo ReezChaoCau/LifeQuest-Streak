@@ -162,10 +162,14 @@ export interface Item {
 export const GACHA_STATS = ['coinBoost', 'luckyRoll', 'doubleStreak'] as const;
 export type GachaStat = (typeof GACHA_STATS)[number];
 
-export interface RolledBonus {
-  rarity: ItemRarity;
+export interface GearEffect {
   stat: GachaStat;
   percent: number;
+}
+
+export interface RolledBonus extends GearEffect {
+  rarity: ItemRarity;
+  secondary?: GearEffect;
 }
 
 export interface InventoryEntry {

@@ -42,7 +42,7 @@ Mobile web screenshots in the Original theme with sample game data:
 - **Story campaign** — 5 chapters of turn combat (Attack / Skill / Run) with equipped active skills
 - **Skill tree** — One branching tree per class: passive / active / attribute nodes; adventure skills unlock by level; +2 skill points per level; max rank 5; up to 5 actives equipped
 - **Progression** — EXP, gold, levels, attribute points, passive quest bonuses
-- **Equipment & gacha** — buy or draw gear in five rarities. Equip individual copies for Coin Boost, Lucky Roll, or Double Streak. Upgrade a copy with a duplicate at the risk of losing both.
+- **Equipment & gacha** — buy or draw gear in five rarities. Equip individual copies for Coin Boost, Lucky Roll, or Double Streak. Draw 1, 5, or 10 copies at a time. In Upgrade, use up to four matching copies for a better chance of promotion. New Epic and Legendary rolls can carry two effects.
 - **Draw reveal** — break the seal to reveal the item. Higher rarities add brighter effects, and Legendary items get a light sweep.
 - **Daily streaks** — finish a system daily quest to keep the streak. Milestones at 7, 14, 30, 45, 60, and 90 award gear and bonus draws. Eligible broken streaks can be recovered through a fitness challenge, demo ad, or Recovery Shield.
 - **Achievements** — unlock milestones and collect their one-time rewards.
@@ -74,6 +74,7 @@ app/                      Expo Router routes
   campaign/battle.tsx     Campaign battle screen
   character/skills.tsx    Skill tree screen
   gacha.tsx               Draw gear and view rarity odds
+  upgrade.tsx             Upgrade a rolled piece with duplicates
   inventory.tsx           Equipment, owned copies, and upgrades
   streak.tsx              Streak status, recovery, and milestone gifts
   quest/                  Quest detail / edit / board
@@ -137,6 +138,7 @@ API keys alone are **not** enough. A fresh project needs schema, RLS, the item c
    - [Items and gacha migration](supabase/migrations/20261203090000_items_and_gacha.sql) — rolled copies, equipment bonuses, upgrades, and quest payouts
    - [Streak core migration](supabase/migrations/20261204120000_streak_core.sql) — daily streaks, recovery, and milestone gifts
    - [Streak and gacha integration](supabase/migrations/20261204130000_integrate_streak_gacha.sql) — gift claims, bonus draws, and atomic streak recovery
+   - [Gear Workshop](supabase/migrations/20261204210000_gear_workshop.sql) — batch draws, multiple upgrade materials, second gear effects, and revised streak gifts
 3. **Auth (choose one):**
    - Keep the auto-confirm trigger from step 2, **or**
    - Dashboard → **Authentication** → **Providers** → **Email** → turn **Confirm email** off (and you can skip the second migration).

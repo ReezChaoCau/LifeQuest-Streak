@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -10,12 +11,9 @@ import { InlineFeedback } from '@/components/ui/InlineFeedback';
 import { Panel } from '@/components/ui/Panel';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { findCatalogItem } from '@/domain/catalog/items';
-import { GachaActionButton } from '@/features/equipment/GachaActionButton';
-import { UPGRADE_SUCCESS } from '@/domain/rules';
-import { upgradeMaterials } from '@/domain/services/gachaService';
 import { equippedEntry } from '@/domain/services/equipmentService';
-import { EQUIPMENT_SLOTS, type EquipmentSlot, type RolledBonus } from '@/domain/types';
-import { equipmentErrorMessage, formatStatBonuses } from '@/features/equipment/itemText';
+import { EQUIPMENT_SLOTS, type EquipmentSlot } from '@/domain/types';
+import { equipmentErrorMessage, formatGearEffects, formatStatBonuses } from '@/features/equipment/itemText';
 import { equipItem } from '@/game/commands/equipItem';
 import { unequipItem } from '@/game/commands/unequipItem';
 import { useInventoryStore } from '@/stores/inventoryStore';
@@ -25,6 +23,7 @@ export function EquipmentBoard() {
   const { id, colors, rarityColors } = useGameTheme();
   const styles = stylesByTheme[id];
   const { t } = useTranslation();
+  const router = useRouter();
   const inventory = useInventoryStore((state) => state.inventory);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -39,12 +38,7 @@ export function EquipmentBoard() {
   const selected = entry ? findCatalogItem(entry.itemId) : undefined;
   const occupied = selected ? equippedEntry(inventory, selected.slot) : undefined;
   const replacing = occupied && occupied.id !== selectedId;
-  const targetRarity = entry?.roll?.rarity;
-  const materials = entry ? upgradeMaterials(inventory, entry) : [];
 
-  function bonusText(bonus: RolledBonus) {
-    return t('gacha.bonus', { stat: t(`gacha.stats.${bonus.stat}`), percent: bonus.percent });
-  }
 
   async function equip(itemId: string, copyId: string) {
     setBusy(true);
@@ -106,7 +100,7 @@ export function EquipmentBoard() {
                 {item ? (
                   <AppText variant="caption" color={colors.goldBright}>
                     {formatStatBonuses(item.statBonuses, t)}
-                    {copy?.roll ? ` · ${bonusText(copy.roll)}` : null}
+                    {copy?.roll ? ` · ${formatGearEffects(copy.roll, t)}` : null}
                   </AppText>
                 ) : null}
               </Pressable>
@@ -165,7 +159,7 @@ export function EquipmentBoard() {
                     </AppText>
                     <AppText variant="body" color={colors.goldBright}>
                       {formatStatBonuses(item.statBonuses, t)}
-                      {entry.roll ? ` · ${bonusText(entry.roll)}` : null}
+                      {entry.roll ? ` · ${formatGearEffects(entry.roll, t)}` : null}
                     </AppText>
                   </>
                 ) : null}
@@ -184,7 +178,7 @@ export function EquipmentBoard() {
             <AppText variant="body" color={colors.goldBright}>
               {formatStatBonuses(selected.statBonuses, t)}
             </AppText>
-            {entry.roll ? <AppText variant="body">{bonusText(entry.roll)}</AppText> : null}
+            {entry.roll ? <AppText variant="body">{formatGearEffects(entry.roll, t)}</AppText> : null}
             {replacing ? (
               <AppText variant="caption">{t('equipment.replaceHint', { name: t(`items.${occupied.itemId}.name`) })}</AppText>
             ) : null}
@@ -201,21 +195,9 @@ export function EquipmentBoard() {
                 }}
               />
             )}
-            {targetRarity && materials.length > 0 ? (
-              <>
-                <AppText variant="caption">{t('gacha.upgradeRisk', { chance: UPGRADE_SUCCESS[targetRarity] })}</AppText>
-                {materials.map((material) => (
-                  <GachaActionButton key={entry.id + material.id}
-                    action={{ kind: 'upgrade', targetId: entry.id, materialId: material.id, targetRarity }}
-                    label={t('gacha.useCopy', {
-                      rarity: t(`rewards.rarities.${material.roll.rarity}`), bonus: bonusText(material.roll),
-                    })}
-                    onFeedback={(message, failed) => {
-                      setError(failed ? message : null);
-                      setNotice(failed ? null : message);
-                    }} />
-                ))}
-              </>
+            {entry.roll && entry.roll.rarity !== 'legendary' && occupied?.id !== entry.id ? (
+              <Button label={t('workshop.title')} tone="secondary"
+                onPress={() => router.push({ pathname: '/upgrade', params: { target: entry.id } })} />
             ) : null}
           </View>
         ) : (

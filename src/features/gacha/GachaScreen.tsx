@@ -10,22 +10,19 @@ import { BackHeader } from '@/components/layout/BackHeader';
 import { ResponsiveColumns } from '@/components/layout/ResponsiveColumns';
 import { AppText, Button, CoinMark, EmptyState, InlineFeedback, Panel, Screen, SectionHeader } from '@/components/ui';
 import { GACHA_CATALOG } from '@/domain/catalog/items';
-import { GACHA_BASE_ODDS, GACHA_ROLL_COST, GACHA_STAT_CAP } from '@/domain/rules';
+import { GACHA_BASE_ODDS, GACHA_ROLL_COST, GACHA_STAT_CAP, GEAR_ROLL_COUNTS } from '@/domain/rules';
 import { equippedGachaStats, gachaOdds } from '@/domain/services/gachaService';
-import { ITEM_RARITIES, type RolledBonus } from '@/domain/types';
-import { GachaActionButton } from '@/features/equipment/GachaActionButton';
+import { ITEM_RARITIES } from '@/domain/types';
+import type { GachaAction, GachaResult } from '@/data/repositories/gachaRepository';
+import { formatGearEffects } from '@/features/equipment/itemText';
+import { useGearAction } from '@/features/equipment/useGearAction';
 import { formatNumber } from '@/lib/format';
 import { useInventoryStore } from '@/stores/inventoryStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useRevealStore } from '@/stores/revealStore';
 import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
-interface Drawn extends RolledBonus {
-  entryId: string;
-  itemId: string;
-}
-
-const HISTORY_LIMIT = 8;
+const HISTORY_LIMIT = 20;
 
 export function GachaScreen() {
   const { id, colors, rarityColors } = useGameTheme();
@@ -35,8 +32,19 @@ export function GachaScreen() {
   const player = usePlayerStore((state) => state.player);
   const inventory = useInventoryStore((state) => state.inventory);
   const showReveal = useRevealStore((state) => state.show);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [history, setHistory] = useState<Drawn[]>([]);
+  const { submit, busy, retry, error } = useGearAction();
+  const [history, setHistory] = useState<GachaResult[]>([]);
+  const [lastDrawCount, setLastDrawCount] = useState(0);
+
+  async function draw(action?: GachaAction) {
+    const results = await submit(action);
+    if (!results?.length) return;
+    const strongest = results.reduce((best, result) =>
+      ITEM_RARITIES.indexOf(result.rarity) > ITEM_RARITIES.indexOf(best.rarity) ? result : best);
+    setHistory((items) => [...results, ...items].slice(0, HISTORY_LIMIT));
+    setLastDrawCount(results.length);
+    showReveal({ ...strongest, kind: 'rolled' });
+  }
 
   const header = (
     <BackHeader eyebrow={t('rewards.title')} title={t('gachaScreen.title')} subtitle={t('gachaScreen.subtitle')} fallback="/rewards" />
@@ -73,23 +81,24 @@ export function GachaScreen() {
         <AppText variant="caption">{t('gachaScreen.onHand')}</AppText>
       </View>
       <View style={styles.drawButton}>
-        <GachaActionButton
-          action={{ kind: 'roll' }}
-          label={t('gacha.draw', { cost: GACHA_ROLL_COST })}
-          disabled={short > 0}
-          onFeedback={(message, failed) => setNotice(failed ? message : null)}
-          onResult={(result) => {
-            setHistory((items) => [{ ...result }, ...items].slice(0, HISTORY_LIMIT));
-            showReveal({ kind: 'rolled', itemId: result.itemId, rarity: result.rarity, stat: result.stat, percent: result.percent });
-          }}
-        />
+        {retry ? (
+          <Button disabled={busy} label={t('gacha.retry')} onPress={() => void draw()} />
+        ) : GEAR_ROLL_COUNTS.map((count) => (
+          <Button key={count} tone={count === 1 ? 'primary' : 'secondary'}
+            label={t('workshop.roll', { count, cost: count * GACHA_ROLL_COST })}
+            disabled={busy || player.gold < count * GACHA_ROLL_COST}
+            onPress={() => void draw({ kind: 'roll', count })} />
+        ))}
       </View>
+      {lastDrawCount > 1 ? (
+        <AppText variant="caption" style={styles.center}>{t('workshop.batch', { count: lastDrawCount })}</AppText>
+      ) : null}
       {short > 0 ? (
         <AppText variant="caption" style={styles.center}>
           {t('gachaScreen.short', { amount: short })}
         </AppText>
       ) : null}
-      <InlineFeedback message={notice} tone="danger" />
+      <InlineFeedback message={error} tone="danger" />
     </Panel>
   );
 
@@ -120,8 +129,8 @@ export function GachaScreen() {
                 <AppText variant="body" numberOfLines={1}>
                   {t(`items.${drawn.itemId}.name`)}
                 </AppText>
-                <AppText variant="caption" numberOfLines={1}>
-                  {t('gacha.bonus', { stat: t(`gacha.stats.${drawn.stat}`), percent: drawn.percent })}
+                <AppText variant="caption">
+                  {formatGearEffects(drawn, t)}
                 </AppText>
               </View>
               <RarityLabel rarity={drawn.rarity} />
@@ -214,6 +223,7 @@ const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
     gap: spacing.sm,
   },
   drawButton: {
+    gap: spacing.sm,
     alignSelf: 'stretch',
     maxWidth: 360,
     width: '100%',

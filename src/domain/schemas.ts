@@ -172,11 +172,20 @@ export const itemSchema = z.object({
   goldValue: z.number().int().nonnegative(),
 });
 
-export const rolledBonusSchema = z.object({
-  rarity: z.enum(ITEM_RARITIES),
+const gearEffectFields = {
   stat: z.enum(GACHA_STATS),
   percent: z.number().int().positive(),
-}).refine((roll) => roll.percent <= GACHA_STAT_CAP[roll.stat]);
+};
+const gearEffectSchema = z.object(gearEffectFields)
+  .refine((effect) => effect.percent <= GACHA_STAT_CAP[effect.stat]);
+
+export const rolledBonusSchema = z.object({
+  ...gearEffectFields,
+  rarity: z.enum(ITEM_RARITIES),
+  secondary: gearEffectSchema.optional(),
+}).refine((roll) => roll.percent <= GACHA_STAT_CAP[roll.stat] && (
+  !roll.secondary || ((roll.rarity === 'epic' || roll.rarity === 'legendary') && roll.stat !== roll.secondary.stat)
+));
 
 export const inventoryEntrySchema = z.object({
   roll: rolledBonusSchema.optional(),

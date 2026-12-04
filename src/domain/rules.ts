@@ -61,6 +61,10 @@ export const CAMPAIGN_RUN_MAX_CHANCE = 0.8;
 
 // Client previews. The gacha migration enforces the same rules at commit time.
 export const GACHA_ROLL_COST = 50;
+export const GEAR_ROLL_COUNTS = [1, 5, 10] as const;
+export const MAX_UPGRADE_MATERIALS = 4;
+export const EXTRA_MATERIAL_SUCCESS = 5;
+export const MAX_UPGRADE_SUCCESS = 95;
 export const GACHA_BASE_ODDS = [45, 33, 15, 6, 1] as const;
 export const GACHA_MAX_LUCK_ODDS = [35, 28, 22, 11, 4] as const;
 export const GACHA_STAT_CAP = { coinBoost: 10, luckyRoll: 15, doubleStreak: 15 } as const;

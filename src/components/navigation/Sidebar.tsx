@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
+import { StreakFlame } from '@/features/streak/StreakFlame';
+import { useStreakStatus } from '@/features/streak/streakStatus';
 import { createThemedStyles, layout, spacing, useGameTheme } from '@/theme';
 
 const ICONS = {
@@ -12,6 +14,8 @@ const ICONS = {
   book: { idle: 'book-outline', current: 'book' },
   map: { idle: 'map-outline', current: 'map' },
   shield: { idle: 'shield-outline', current: 'shield' },
+  sparkles: { idle: 'sparkles-outline', current: 'sparkles' },
+  hammer: { idle: 'hammer-outline', current: 'hammer' },
   diamond: { idle: 'diamond-outline', current: 'diamond' },
   flag: { idle: 'flag-outline', current: 'flag' },
 } as const satisfies Record<string, { idle: keyof typeof Ionicons.glyphMap; current: keyof typeof Ionicons.glyphMap }>;
@@ -22,6 +26,8 @@ const DESTINATIONS = [
   { href: '/campaign', label: 'navigation.campaign', icon: 'map' },
   { href: '/character', label: 'navigation.character', icon: 'shield' },
   { href: '/rewards', label: 'navigation.rewards', icon: 'diamond' },
+  { href: '/gacha', label: 'gachaScreen.title', icon: 'sparkles' },
+  { href: '/upgrade', label: 'workshop.title', icon: 'hammer' },
   { href: '/progress', label: 'navigation.progress', icon: 'flag' },
 ] as const;
 
@@ -38,6 +44,11 @@ export function Sidebar() {
   const { t } = useTranslation();
   const pathname = usePathname();
   const router = useRouter();
+  const status = useStreakStatus();
+  const streakCurrent = isCurrent(pathname, '/streak');
+  const streakLine = status.state === 'atRisk'
+    ? t('streak.atRiskLine', { hours: status.hoursLeft, minutes: status.minutesLeft })
+    : t(`streak.state.${status.state}`);
   const settingsCurrent = isCurrent(pathname, '/settings');
 
   return (
@@ -52,7 +63,17 @@ export function Sidebar() {
           LifeQuest
         </AppText>
       </View>
-      <View style={styles.nav}>
+      <Pressable accessibilityRole="button" accessibilityState={{ selected: streakCurrent }}
+        accessibilityLabel={`${t('streak.daysCount', { count: status.days })}. ${streakLine}`}
+        onPress={() => router.push('/streak')}
+        style={[styles.item, styles.streak, streakCurrent ? styles.itemCurrent : null]}>
+        <StreakFlame state={status.state} size={24} dayRemaining={status.dayRemaining} />
+        <View style={styles.streakText}>
+          <AppText variant="heading">{t('streak.daysCount', { count: status.days })}</AppText>
+          <AppText variant="caption">{streakLine}</AppText>
+        </View>
+      </Pressable>
+      <ScrollView style={styles.navScroll} contentContainerStyle={styles.nav}>
         {DESTINATIONS.map((item) => {
           const current = isCurrent(pathname, item.href);
           const color = current ? colors.goldBright : colors.parchmentDim;
@@ -78,7 +99,7 @@ export function Sidebar() {
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: settingsCurrent }}
@@ -141,8 +162,15 @@ const stylesByTheme = createThemedStyles(({ id, colors, radius }) => StyleSheet.
     fontSize: 36,
     lineHeight: 38,
   } : { letterSpacing: 0.8 },
+  streak: {
+    backgroundColor: colors.surfaceMuted,
+    borderColor: colors.line,
+    marginBottom: spacing.sm,
+    paddingVertical: spacing.sm,
+  },
+  streakText: { flex: 1, minWidth: 0 },
+  navScroll: { flex: 1 },
   nav: {
-    flex: 1,
     gap: spacing.xs,
   },
   item: {

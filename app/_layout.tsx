@@ -186,6 +186,7 @@ export default function RootLayout() {
               <Stack.Screen name="character/skills" />
               <Stack.Screen name="gacha" />
               <Stack.Screen name="inventory" />
+              <Stack.Screen name="upgrade" />
               <Stack.Screen name="streak" />
             </Stack>
             <StreakRecapHost />

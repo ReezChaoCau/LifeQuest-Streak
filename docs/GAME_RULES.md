@@ -188,14 +188,14 @@ When the free recoveries or the fitness recoveries for the month are used up, on
 
 | Streak reached | Guaranteed item | Gacha rolls |
 | ---: | --- | ---: |
-| 7 | Uncommon or better | 1 |
-| 14 | Common or better | 1 |
-| 30 | Common or better | 2 |
-| 45 | Rare or better | 2 |
-| 60 | Epic or better | 3 |
+| 7 | Common | 1 |
+| 14 | Uncommon | 1 |
+| 30 | Rare | 2 |
+| 45 | Rare | 2 |
+| 60 | Epic | 3 |
 | 90 | Legendary | 3 |
 
-A gift is earned when the streak reaches the milestone, including a day that jumps past it by 2. Each gift is earned once per run. A broken streak that is not recovered starts a new run, so the gifts can be earned again. Opening a gift deposits the guaranteed item and the results of its bonus draws in Inventory, then marks the gift claimed in the same database transaction.
+The milestone item is drawn from the listed rarity. Lucky Roll applies to the bonus draws. A gift is earned when the streak reaches the milestone, including a day that jumps past it by 2. Each gift is earned once per run. A broken streak that is not recovered starts a new run, so the gifts can be earned again. Opening a gift deposits the guaranteed item and the results of its bonus draws in Inventory, then marks the gift claimed in the same database transaction.
 
 ### Milestone recap
 
@@ -203,7 +203,7 @@ When a counting completion brings the streak to a recap milestone, a recap opens
 
 ### Warnings and reminders
 
-The streak status is `idle` (no streak), `safe` (today counted), `at_risk` (a streak is running and today has not counted), `urgent` (at risk and the reminder time has passed), or `recoverable`. The reminder time is a local `HH:MM`, 20:00 by default, and can be turned off. On Android and iOS, local reminders are scheduled for the next 3 days and rebuilt whenever the streak changes. Today's reminder is skipped once today counts.
+The streak status is `idle` (no streak), `safe` (today counted), `at_risk` (a streak is running and today has not counted), `urgent` (at risk and the reminder time has passed), or `recoverable`. The reminder time is a local `HH:MM`, 20:00 by default, and can be turned off. On Android and iOS, local reminders are scheduled for the next 3 days and rebuilt whenever the streak changes. Today's reminder is skipped once today counts. The sidebar shows the current streak. The at-risk flame becomes smaller as local midnight approaches.
 
 On web, set the switch and time in **Settings → Streak reminders**. The reminder appears in the app once per local day when LifeQuest is open and today's streak has not counted. With browser permission on HTTPS, a background tab can also display a browser notification. A closed LifeQuest tab does not send reminders.
 
@@ -259,7 +259,7 @@ Each battle is turn-based. The player chooses Attack, Skill, or Run. Attack deal
 
 ## Gacha and duplicate upgrades
 
-A draw costs **50 gold on hand** and grants one unequipped copy. All twelve shop pieces can drop, plus the Epic Ember Sabre (+3 STR, +2 AGI) and Legendary Astral Mantle (+3 WIS, +3 VIT). Draws first choose a rarity, then choose uniformly from that tier. Every copy has a separate inventory id, even when the player already owns the same model.
+A draw costs **50 gold on hand** and grants one unequipped copy. Gear Draw is accessible from the sidebar and offers batches of 1, 5, and 10 for 50, 250, and 500 gold. All copies in a batch are awarded together. The reveal shows the rarest result and the recent list shows every result. All twelve shop pieces can drop, plus the Epic Ember Sabre (+3 STR, +2 AGI) and Legendary Astral Mantle (+3 WIS, +3 VIT). Draws first choose a rarity, then choose uniformly from that tier. Every copy has a separate inventory id, even when the player already owns the same model.
 
 | Rarity | Base draw chance | At 15% Lucky Roll | Upgrade success to next tier |
 | --- | ---: | ---: | ---: |
@@ -269,9 +269,9 @@ A draw costs **50 gold on hand** and grants one unequipped copy. All twelve shop
 | Epic | 6% | 11% | 20% |
 | Legendary | 1% | 4% | Max tier |
 
-A roll chooses Coin Boost, Lucky Roll or Double Streak with equal probability. Number tiers 1–5 in the order above. The random stat is a whole percent from 1 to tier × 2 for Coin Boost or tier × 3 for the other stats. The bonus belongs to that copy permanently and is active while it occupies its weapon, armor or accessory slot. Shop and campaign pieces retain their original combat attributes.
+A roll chooses Coin Boost, Lucky Roll or Double Streak with equal probability. Number tiers 1–5 in the order above. The random stat is a whole percent from 1 to tier × 2 for Coin Boost or tier × 3 for the other stats. The bonus belongs to that copy permanently and is active while it occupies its weapon, armor or accessory slot. New Epic and Legendary rolls get a second, distinct effect, with a maximum of tier × 1 for Coin Boost and tier × 2 for other effects. The equipment caps apply across all effects. Older copies retain their effects. Shop and campaign pieces retain their original combat attributes.
 
 - **Coin Boost** adds `floor(base quest gold × equipped percent / 100)` to both spendable and lifetime gold. The sum across slots is capped at 10%. Each actual one-time or recurring completion records its final award. Purchases, campaign payouts and achievement grants use their normal amounts.
 - **Lucky Roll** is capped at 15% across slots. At intermediate values the five odds interpolate linearly between the two table columns. At 15%, exactly 15 percentage points move from Common/Uncommon to Rare/Epic/Legendary.
 - **Double Streak** exposes an equipped chance capped at 15% for the streak engine. The streak command owns the once-per-day decision.
-- **Upgrade** takes a target and one distinct rolled copy of the same catalog item. Both must be unequipped. Success consumes the material, promotes the target one tier, and increases its existing bonus by 2 percentage points for Coin Boost or 3 for the other stats, up to the stat cap. Combat attributes come from the model. Failure consumes both selected copies. The material's rarity does not affect the chance.
+- **Upgrade** has a dedicated workshop. After choosing an unequipped base, select 1–4 unequipped rolled copies of the same catalog item. Each copy after the first adds 5 percentage points, capped at 95%. Every selected material is consumed. Success promotes the base one tier and adds 2 percentage points to its primary Coin Boost or 3 to its other primary effects, up to the cap. Successful upgrades to Epic or Legendary give a missing second effect at 1%. Failure also destroys the base. Material rarity does not affect the chance.
