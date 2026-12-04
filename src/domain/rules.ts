@@ -131,3 +131,9 @@ export const STREAK_REMINDER_DAYS_AHEAD = 3;
  */
 export const STREAK_RECAP_DAYS: readonly number[] = [30, 60];
 export const STREAK_RECAP_EVERY = 100;
+
+/**
+ * Streak values where the streak flame takes its next look (Spark through Eternal).
+ * Purely visual: reaching one grants nothing. See docs/GAME_RULES.md#flame-ranks.
+ */
+export const STREAK_FLAME_DAYS: readonly number[] = [1, 3, 7, 14, 30, 60, 90, 100, 180, 365, 500, 730];

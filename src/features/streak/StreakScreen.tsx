@@ -9,6 +9,8 @@ import { ResponsiveColumns } from '@/components/layout/ResponsiveColumns';
 import { AppText, Button, InlineFeedback, Panel, ProgressBar, Screen, SectionHeader } from '@/components/ui';
 import { streakGiftsThrough } from '@/domain/catalog/streakGifts';
 import { GACHA_STAT_CAP } from '@/domain/rules';
+import { FlameRanks } from '@/features/streak/FlameRanks';
+import { flameTierFor } from '@/features/streak/flameTiers';
 import { StreakFlame } from '@/features/streak/StreakFlame';
 import { useStreakStatus } from '@/features/streak/streakStatus';
 import { StreakRecoveryPanel } from '@/features/streak/StreakRecoveryPanel';
@@ -54,13 +56,18 @@ export function StreakScreen() {
 
   const hero = (
     <Panel style={[styles.hero, { borderColor: status.state === 'atRisk' ? tone.color : colors.lineStrong }]}>
-      <StreakFlame state={status.state} dayRemaining={status.dayRemaining} size={72} />
+      <StreakFlame state={status.state} days={status.days} dayRemaining={status.dayRemaining} size={84} />
       <AppText variant="display" style={styles.bigCount} color={status.days > 0 ? colors.ivory : colors.muted}>
         {status.days}
       </AppText>
       <AppText variant="heading" style={styles.center}>
         {t('streak.daysUnitLong', { count: status.days })}
       </AppText>
+      {status.days > 0 ? (
+        <AppText variant="label" color={tone.color === colors.muted ? colors.parchmentDim : tone.color}>
+          {t('streak.flame.rank', { name: t(`streak.flame.tiers.${flameTierFor(status.days).id}`) })}
+        </AppText>
+      ) : null}
       <View style={[styles.statePill, { borderColor: tone.color }]}>
         <AppText variant="label" color={tone.color === colors.muted ? colors.parchmentDim : tone.color}>
           {t(`streak.pill.${status.state}`)}
@@ -187,6 +194,7 @@ export function StreakScreen() {
           <>
             {hero}
             {week}
+            <FlameRanks days={status.days} />
             {milestones}
           </>
         }

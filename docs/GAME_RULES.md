@@ -204,6 +204,10 @@ The milestone item is drawn from the listed rarity. Lucky Roll applies to the bo
 
 When a counting completion brings the streak to a recap milestone, a recap opens over the screen: the streak, the character's level, the achievements unlocked and quests completed, the milestone gift when that day has one, and a last page with a card the player can share as a picture or save. Recap milestones are 30 and 60 days, then every multiple of 100 (100, 200, 300, …). A day that jumps past one by 2 opens it. A recovery does not open it. The Streak screen can open the recap for the current streak at any time. Rules: `streakRecapMilestone` in `src/domain/services/streakService.ts`; numbers: `STREAK_RECAP_DAYS` and `STREAK_RECAP_EVERY` in `src/domain/rules.ts`.
 
+### Flame ranks
+
+The streak flame changes look as the current streak grows. The ranks are Spark (1 day), Kindle (3), Flame (7), Blaze (14), Scarlet (30), Rose (60), Amethyst (90), Sapphire (100), Glacier (180), Solar (365), Phoenix (500), and Eternal (730). A rank is shown while the current streak is at or above its value, so a broken streak goes back to the first rank. Solar, Phoenix, and Eternal wear crowns. Ranks are cosmetic: reaching one grants nothing and does not change milestone gifts or the recap. At risk, the flame of the current rank flickers and shrinks toward midnight; with no active streak, an unlit outline is shown. The Streak screen lists every rank with the next one and the days left. Numbers: `STREAK_FLAME_DAYS` in `src/domain/rules.ts`.
+
 ### Warnings and reminders
 
 The streak status is `idle` (no streak), `safe` (today counted), `at_risk` (a streak is running and today has not counted), `urgent` (at risk and the reminder time has passed), or `recoverable`. The reminder time is a local `HH:MM`, 20:00 by default, and can be turned off. On Android and iOS, local reminders are scheduled for the next 3 days and rebuilt whenever the streak changes. Today's reminder is skipped once today counts. The sidebar shows the current streak. The at-risk flame becomes smaller as local midnight approaches.
