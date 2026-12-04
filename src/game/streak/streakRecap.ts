@@ -1,4 +1,4 @@
-import { STREAK_MILESTONE_GIFTS } from '@/domain/catalog/streakGifts';
+import { streakGiftAt } from '@/domain/catalog/streakGifts';
 import { milestoneTotals } from '@/domain/services/achievementService';
 import { experienceToAdvance } from '@/domain/services/levelService';
 import { streakRecapMilestone, type StreakAdvance } from '@/domain/services/streakService';
@@ -30,7 +30,7 @@ export function buildStreakRecap(state: StreakState, milestone: number, doubled:
     achievementsUnlocked: achievements.unlockedCount,
     achievementsTotal: achievements.totalCount,
     questsCompleted: useQuestStore.getState().completions.length,
-    gift: STREAK_MILESTONE_GIFTS.find((gift) => gift.days === milestone) ?? null,
+    gift: streakGiftAt(milestone),
   };
 }
 

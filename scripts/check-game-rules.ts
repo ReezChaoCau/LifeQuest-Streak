@@ -3169,13 +3169,14 @@ function checkStreakRules(): void {
   const six = { ...base, currentStreak: 6, runId: 'r1', lastActiveOn: '2026-11-20' };
   const eight = record(six, '2026-11-21', true).state;
   assert.equal(eight.currentStreak, 8);
-  assert.deepEqual(dueStreakGifts(eight, []).map((gift) => gift.days), [7]);
-  assert.deepEqual(dueStreakGifts(eight, [7]), []);
-  assert.deepEqual(dueStreakGifts({ ...eight, runId: 'r2' }, []).map((gift) => gift.days), [7]);
-  assert.deepEqual(STREAK_MILESTONE_GIFTS.map((gift) => gift.days), [7, 14, 30, 45, 60, 90]);
+  assert.deepEqual(dueStreakGifts(eight, []).map((gift) => gift.days), [1, 3, 7]);
+  assert.deepEqual(dueStreakGifts(eight, [1, 3, 7]), []);
+  assert.deepEqual(dueStreakGifts({ ...eight, runId: 'r2' }, []).map((gift) => gift.days), [1, 3, 7]);
+  assert.deepEqual(STREAK_MILESTONE_GIFTS.map((gift) => gift.days), [1, 3, 7, 14, 30, 60, 90, 100]);
   assert.deepEqual(nextStreakMilestone(8), { days: 14, remaining: 6 });
   assert.deepEqual(nextStreakMilestone(60), { days: 90, remaining: 30 });
-  assert.equal(nextStreakMilestone(90), null);
+  assert.deepEqual(nextStreakMilestone(100), { days: 110, remaining: 10 });
+  assert.deepEqual(nextStreakMilestone(115), { days: 120, remaining: 5 });
 
   // Status and reminders.
   const reminder = { enabled: true, time: '20:00' };

@@ -7,7 +7,7 @@ import { RarityLabel } from '@/components/items/RarityLabel';
 import { BackHeader } from '@/components/layout/BackHeader';
 import { ResponsiveColumns } from '@/components/layout/ResponsiveColumns';
 import { AppText, Button, InlineFeedback, Panel, ProgressBar, Screen, SectionHeader } from '@/components/ui';
-import { STREAK_MILESTONE_GIFTS } from '@/domain/catalog/streakGifts';
+import { streakGiftsThrough } from '@/domain/catalog/streakGifts';
 import { GACHA_STAT_CAP } from '@/domain/rules';
 import { StreakFlame } from '@/features/streak/StreakFlame';
 import { useStreakStatus } from '@/features/streak/streakStatus';
@@ -112,15 +112,16 @@ export function StreakScreen() {
     </Panel>
   );
 
+  const milestoneList = streakGiftsThrough(Math.max(100, status.nextMilestone ?? status.days));
   const milestones = (
     <Panel>
       <SectionHeader title={t('streak.milestones')} />
       <InlineFeedback message={claimError ? t('streakCore.claimFailed') : null} tone="danger" />
-      {STREAK_MILESTONE_GIFTS.map((gift, i) => {
+      {milestoneList.map((gift, i) => {
         const mark = gift.days;
         const reached = status.days >= mark;
         const isNext = status.nextMilestone === mark;
-        const from = STREAK_MILESTONE_GIFTS[i - 1]?.days ?? 0;
+        const from = milestoneList[i - 1]?.days ?? 0;
         const pending = gifts.filter((entry) => entry.milestoneDays === mark && entry.claimedAt === null);
         return (
           <View key={mark} style={styles.milestone}>
@@ -130,7 +131,7 @@ export function StreakScreen() {
                   {mark}
                 </AppText>
               </View>
-              {i < STREAK_MILESTONE_GIFTS.length - 1 ? <View style={[styles.railLine, reached ? { backgroundColor: streakTone.secured.color } : null]} /> : null}
+              {i < milestoneList.length - 1 ? <View style={[styles.railLine, reached ? { backgroundColor: streakTone.secured.color } : null]} /> : null}
             </View>
             <View style={styles.milestoneBody}>
               <AppText variant="heading" color={reached || isNext ? colors.ivory : colors.parchmentDim}>

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { AppText, ProgressBar } from '@/components/ui';
-import { STREAK_MILESTONE_GIFTS } from '@/domain/catalog/streakGifts';
+import { streakGiftAt } from '@/domain/catalog/streakGifts';
 import { StreakFlame } from '@/features/streak/StreakFlame';
 import { useStreakStatus } from '@/features/streak/streakStatus';
 import { createThemedStyles, motion, spacing, useGameTheme } from '@/theme';
@@ -17,7 +17,7 @@ export function StreakCard() {
   const status = useStreakStatus();
   const tone = streakTone[status.state];
   const next = status.nextMilestone;
-  const gift = STREAK_MILESTONE_GIFTS.find((entry) => entry.days === next);
+  const gift = next === null ? null : streakGiftAt(next);
   const stateLine =
     status.state === 'atRisk'
       ? t('streak.atRiskLine', { hours: status.hoursLeft, minutes: status.minutesLeft })

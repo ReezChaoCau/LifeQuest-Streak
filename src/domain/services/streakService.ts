@@ -1,4 +1,4 @@
-import { STREAK_MILESTONE_GIFTS, type StreakMilestoneGift } from '@/domain/catalog/streakGifts';
+import { STREAK_MILESTONE_GIFTS, streakGiftsThrough, type StreakMilestoneGift } from '@/domain/catalog/streakGifts';
 import { STREAK_FITNESS_CHALLENGES, type StreakFitnessChallengeId } from '@/domain/catalog/streakRecovery';
 import { DomainError } from '@/domain/errors';
 import {
@@ -367,13 +367,14 @@ export function dueStreakGifts(
     return [];
   }
   const earned = new Set(earnedDaysForRun);
-  return STREAK_MILESTONE_GIFTS.filter(
+  return streakGiftsThrough(state.currentStreak).filter(
     (gift) => gift.days <= state.currentStreak && !earned.has(gift.days),
   );
 }
 
 export function nextStreakMilestone(currentStreak: number): { days: number; remaining: number } | null {
-  const next = STREAK_MILESTONE_GIFTS.find((gift) => gift.days > currentStreak);
+  const next = STREAK_MILESTONE_GIFTS.find((gift) => gift.days > currentStreak)
+    ?? { days: 110 + Math.floor(Math.max(0, currentStreak - 100) / 10) * 10 };
   return next ? { days: next.days, remaining: next.days - currentStreak } : null;
 }
 

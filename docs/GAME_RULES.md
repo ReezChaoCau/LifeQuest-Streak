@@ -188,12 +188,15 @@ When the free recoveries or the fitness recoveries for the month are used up, on
 
 | Streak reached | Guaranteed item | Gacha rolls |
 | ---: | --- | ---: |
+| 1 | Common | 1 |
+| 3 | Common | 1 |
 | 7 | Common | 1 |
 | 14 | Uncommon | 1 |
 | 30 | Rare | 2 |
-| 45 | Rare | 2 |
 | 60 | Epic | 3 |
 | 90 | Legendary | 3 |
+| 100 | Legendary | 3 |
+| 110, 120, 130, … | Legendary | 3 |
 
 The milestone item is drawn from the listed rarity. Lucky Roll applies to the bonus draws. A gift is earned when the streak reaches the milestone, including a day that jumps past it by 2. Each gift is earned once per run. A broken streak that is not recovered starts a new run, so the gifts can be earned again. Opening a gift deposits the guaranteed item and the results of its bonus draws in Inventory, then marks the gift claimed in the same database transaction.
 

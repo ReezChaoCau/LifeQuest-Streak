@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { STREAK_MILESTONE_GIFTS } from '@/domain/catalog/streakGifts';
+import { STREAK_MILESTONE_GIFTS, streakGiftsThrough } from '@/domain/catalog/streakGifts';
 import { activityOverview, type DayMark } from '@/domain/services/activityService';
 import { equippedGachaStats } from '@/domain/services/gachaService';
 import type { StreakRecoveryOffer } from '@/domain/services/streakService';
@@ -66,7 +66,7 @@ export function useStreakStatus(): StreakStatus {
     hoursLeft: Math.floor(left / 60),
     minutesLeft: left % 60,
     dayRemaining: (midnight.getTime() - now.getTime()) / (midnight.getTime() - dayStart.getTime()),
-    previousMilestone: milestones.findLast((mark) => mark <= days) ?? 0,
+    previousMilestone: streakGiftsThrough(days).at(-1)?.days ?? 0,
     nextMilestone: view?.nextMilestone?.days ?? (view ? null : milestones[0] ?? null),
     week: overview.week,
     doubleStreakChance: inventory ? equippedGachaStats(inventory).doubleStreak : 0,
