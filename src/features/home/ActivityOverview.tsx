@@ -21,7 +21,7 @@ import { useProgressStore } from '@/stores/progressStore';
 import { useQuestStore } from '@/stores/questStore';
 import { useSkillStore } from '@/stores/skillStore';
 import { selectStreakView, useStreakStore } from '@/stores/streakStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 const MONTHS = [
   'january',
@@ -39,6 +39,8 @@ const MONTHS = [
 ] as const;
 
 export function ActivityOverview() {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const player = usePlayerStore((state) => state.player);
@@ -186,6 +188,8 @@ export function ActivityOverview() {
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   return (
     <View style={styles.stat}>
       <AppText variant="caption" color={colors.muted}>
@@ -197,6 +201,8 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function SuggestionRow({ suggestion }: { suggestion: ActivitySuggestion }) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const quests = useQuestStore((state) => state.quests);
@@ -236,7 +242,7 @@ function SuggestionRow({ suggestion }: { suggestion: ActivitySuggestion }) {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   wrap: {
     gap: spacing.lg,
   },
@@ -290,4 +296,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.72,
   },
-});
+}));

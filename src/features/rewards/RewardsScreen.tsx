@@ -9,9 +9,11 @@ import { EquipmentShop } from '@/features/rewards/EquipmentShop';
 import { formatNumber } from '@/lib/format';
 import { useInventoryStore } from '@/stores/inventoryStore';
 import { usePlayerStore } from '@/stores/playerStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 export function RewardsScreen() {
+  const { id } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const player = usePlayerStore((state) => state.player);
   const inventory = useInventoryStore((state) => state.inventory);
@@ -58,7 +60,7 @@ export function RewardsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   vault: {
     borderColor: colors.lineStrong,
   },
@@ -68,4 +70,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.md,
   },
-});
+}));

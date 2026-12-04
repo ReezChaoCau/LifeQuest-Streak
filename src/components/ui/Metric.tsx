@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, spacing } from '@/theme';
+import { spacing, useGameTheme } from '@/theme';
 
 interface MetricProps {
   label: string;
@@ -9,6 +9,7 @@ interface MetricProps {
 }
 
 export function Metric({ label, value }: MetricProps) {
+  const { colors } = useGameTheme();
   return (
     <View style={styles.metric}>
       <AppText variant="caption" color={colors.muted}>

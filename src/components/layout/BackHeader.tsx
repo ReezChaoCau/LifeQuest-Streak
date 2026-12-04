@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { colors, layout, motion, spacing } from '@/theme';
+import { layout, motion, spacing, useGameTheme } from '@/theme';
 
 interface BackHeaderProps {
   eyebrow: string;
@@ -16,6 +16,7 @@ interface BackHeaderProps {
 
 /** Header for screens pushed on the stack: a back control and the usual title block. */
 export function BackHeader({ eyebrow, title, subtitle, fallback }: BackHeaderProps) {
+  const { colors } = useGameTheme();
   const { t } = useTranslation();
   const router = useRouter();
   return (

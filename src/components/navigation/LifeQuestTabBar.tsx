@@ -3,7 +3,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 function iconName(routeName: string, focused: boolean): keyof typeof Ionicons.glyphMap {
   switch (routeName) {
@@ -31,6 +31,8 @@ export function LifeQuestTabBar({
   navigateToTab,
   insets,
 }: BottomTabBarProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
       {state.routes.map((route, index) => {
@@ -75,7 +77,7 @@ export function LifeQuestTabBar({
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   bar: {
     flexDirection: 'row',
     backgroundColor: colors.backgroundRaised,
@@ -97,7 +99,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   markerActive: {
-    backgroundColor: colors.arcadeCoral,
+    backgroundColor: colors.highlight,
   },
   tabPressed: {
     opacity: 0.72,
@@ -108,4 +110,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
     textAlign: 'center',
   },
-});
+}));

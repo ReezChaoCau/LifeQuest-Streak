@@ -14,12 +14,11 @@ import { GACHA_BASE_ODDS, GACHA_ROLL_COST, GACHA_STAT_CAP } from '@/domain/rules
 import { equippedGachaStats, gachaOdds } from '@/domain/services/gachaService';
 import { ITEM_RARITIES, type RolledBonus } from '@/domain/types';
 import { GachaActionButton } from '@/features/equipment/GachaActionButton';
-import { RARITY_COLOR } from '@/features/equipment/rarityColor';
 import { formatNumber } from '@/lib/format';
 import { useInventoryStore } from '@/stores/inventoryStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useRevealStore } from '@/stores/revealStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 interface Drawn extends RolledBonus {
   entryId: string;
@@ -29,6 +28,8 @@ interface Drawn extends RolledBonus {
 const HISTORY_LIMIT = 8;
 
 export function GachaScreen() {
+  const { id, colors, rarityColors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const player = usePlayerStore((state) => state.player);
@@ -143,7 +144,7 @@ export function GachaScreen() {
         return (
           <View key={rarity} style={styles.poolGroup}>
             <RarityLabel rarity={rarity} pips />
-            <AppText variant="caption" color={rarity === 'legendary' || rarity === 'epic' ? RARITY_COLOR[rarity] : undefined}>
+            <AppText variant="caption" color={rarity === 'legendary' || rarity === 'epic' ? rarityColors[rarity].base : undefined}>
               {pieces.map((piece) => t(`items.${piece.id}.name`)).join(', ')}
             </AppText>
           </View>
@@ -174,7 +175,7 @@ export function GachaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   altar: {
     alignItems: 'center',
     paddingVertical: spacing.xxl,
@@ -230,4 +231,4 @@ const styles = StyleSheet.create({
   poolGroup: {
     gap: spacing.xs,
   },
-});
+}));

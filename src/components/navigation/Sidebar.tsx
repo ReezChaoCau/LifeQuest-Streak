@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, layout, radius, spacing } from '@/theme';
+import { createThemedStyles, layout, spacing, useGameTheme } from '@/theme';
 
 const ICONS = {
   home: { idle: 'home-outline', current: 'home' },
@@ -33,6 +33,8 @@ function isCurrent(pathname: string, href: string): boolean {
 }
 
 export function Sidebar() {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const pathname = usePathname();
   const router = useRouter();
@@ -41,7 +43,12 @@ export function Sidebar() {
   return (
     <SafeAreaView edges={['top', 'left', 'bottom']} style={styles.safe}>
       <View style={styles.brand}>
-        <AppText variant="title" color={colors.ink} style={styles.brandTitle}>
+        {id !== 'arcade' ? <AppText variant="label">{t('home.eyebrow')}</AppText> : null}
+        <AppText
+          variant={id === 'arcade' ? 'title' : 'heading'}
+          color={id === 'arcade' ? colors.ink : colors.goldBright}
+          style={styles.brandTitle}
+        >
           LifeQuest
         </AppText>
       </View>
@@ -102,7 +109,7 @@ export function Sidebar() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ id, colors, radius }) => StyleSheet.create({
   safe: {
     width: layout.sidebarWidth,
     backgroundColor: colors.backgroundRaised,
@@ -111,7 +118,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.lg,
   },
-  brand: {
+  brand: id === 'arcade' ? {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     marginTop: spacing.lg,
@@ -120,12 +127,20 @@ const styles = StyleSheet.create({
     borderColor: colors.goldBright,
     borderWidth: 2,
     borderRadius: radius.xs,
-    boxShadow: `3px 3px 0px ${colors.arcadeCoral}`,
+    boxShadow: `3px 3px 0px ${colors.highlight}`,
+  } : {
+    paddingHorizontal: spacing.sm,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xl,
+    gap: spacing.xs,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+    marginBottom: spacing.md,
   },
-  brandTitle: {
+  brandTitle: id === 'arcade' ? {
     fontSize: 36,
     lineHeight: 38,
-  },
+  } : { letterSpacing: 0.8 },
   nav: {
     flex: 1,
     gap: spacing.xs,
@@ -141,8 +156,8 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   itemCurrent: {
-    backgroundColor: colors.surface,
-    borderColor: colors.lineStrong,
+    backgroundColor: id === 'arcade' ? colors.surface : colors.surfaceMuted,
+    borderColor: id === 'arcade' ? colors.lineStrong : 'transparent',
   },
   itemPressed: {
     backgroundColor: colors.surfaceMuted,
@@ -154,4 +169,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
     textTransform: 'none',
   },
-});
+}));

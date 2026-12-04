@@ -14,9 +14,10 @@ import { startCampaignBattle } from '@/game/commands/startCampaignBattle';
 import { useLayoutMode } from '@/layout/useLayoutMode';
 import { useCampaignStore } from '@/stores/campaignStore';
 import { usePlayerStore } from '@/stores/playerStore';
-import { colors, spacing } from '@/theme';
+import { spacing, useGameTheme } from '@/theme';
 
 export function CampaignScreen() {
+  const { colors } = useGameTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const { mode } = useLayoutMode();

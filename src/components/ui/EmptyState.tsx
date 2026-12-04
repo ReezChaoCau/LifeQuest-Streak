@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, spacing } from '@/theme';
+import { spacing, useGameTheme } from '@/theme';
 
 interface EmptyStateProps {
   icon: keyof typeof Ionicons.glyphMap;
@@ -11,6 +11,7 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ icon, title, message }: EmptyStateProps) {
+  const { colors } = useGameTheme();
   return (
     <View style={styles.wrap}>
       <Ionicons name={icon} size={26} color={colors.goldDeep} />

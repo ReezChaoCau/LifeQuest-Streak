@@ -1141,6 +1141,10 @@ export const en = {
       },
     },
   },
+  appearance: {
+    title: 'Appearance',
+    themes: { classic: 'Original · Dark & gold', light: 'Light · Blue & white', arcade: 'Arcade · Purple & coral' },
+  },
   settings: {
     title: 'Settings',
     subtitle: 'How the record is read.',

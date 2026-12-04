@@ -9,17 +9,19 @@ import { ResponsiveColumns } from '@/components/layout/ResponsiveColumns';
 import { AppText, Button, InlineFeedback, Panel, ProgressBar, Screen, SectionHeader } from '@/components/ui';
 import { STREAK_MILESTONE_GIFTS } from '@/domain/catalog/streakGifts';
 import { GACHA_STAT_CAP } from '@/domain/rules';
-import { STREAK_TONE, StreakFlame } from '@/features/streak/StreakFlame';
+import { StreakFlame } from '@/features/streak/StreakFlame';
 import { useStreakStatus } from '@/features/streak/streakStatus';
 import { StreakRecoveryPanel } from '@/features/streak/StreakRecoveryPanel';
 import { claimStreakGift } from '@/game/commands/claimStreakGift';
 import { useRevealStore } from '@/stores/revealStore';
 import { useStreakStore } from '@/stores/streakStore';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
 export function StreakScreen() {
+  const { id, streakTone, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const status = useStreakStatus();
@@ -28,7 +30,7 @@ export function StreakScreen() {
   const claiming = useRef(false);
   const [busy, setBusy] = useState(false);
   const [claimError, setClaimError] = useState(false);
-  const tone = STREAK_TONE[status.state];
+  const tone = streakTone[status.state];
 
   const openGift = async (id: string, milestoneDays: number) => {
     if (claiming.current) return;
@@ -83,7 +85,7 @@ export function StreakScreen() {
             <View
               style={[
                 styles.dayMark,
-                day.active ? { backgroundColor: STREAK_TONE.secured.color, borderColor: STREAK_TONE.secured.color } : null,
+                day.active ? { backgroundColor: streakTone.secured.color, borderColor: streakTone.secured.color } : null,
                 day.isToday && !day.active ? { borderColor: tone.color, borderStyle: 'dashed' } : null,
               ]}
             />
@@ -109,12 +111,12 @@ export function StreakScreen() {
         return (
           <View key={mark} style={styles.milestone}>
             <View style={styles.rail}>
-              <View style={[styles.node, reached ? { backgroundColor: STREAK_TONE.secured.color, borderColor: STREAK_TONE.secured.color } : isNext ? { borderColor: STREAK_TONE.secured.color } : null]}>
+              <View style={[styles.node, reached ? { backgroundColor: streakTone.secured.color, borderColor: streakTone.secured.color } : isNext ? { borderColor: streakTone.secured.color } : null]}>
                 <AppText variant="label" color={reached ? colors.ink : isNext ? colors.goldBright : colors.muted}>
                   {mark}
                 </AppText>
               </View>
-              {i < STREAK_MILESTONE_GIFTS.length - 1 ? <View style={[styles.railLine, reached ? { backgroundColor: STREAK_TONE.secured.color } : null]} /> : null}
+              {i < STREAK_MILESTONE_GIFTS.length - 1 ? <View style={[styles.railLine, reached ? { backgroundColor: streakTone.secured.color } : null]} /> : null}
             </View>
             <View style={styles.milestoneBody}>
               <AppText variant="heading" color={reached || isNext ? colors.ivory : colors.parchmentDim}>
@@ -184,7 +186,7 @@ export function StreakScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ radius, colors }) => StyleSheet.create({
   hero: {
     alignItems: 'center',
     paddingVertical: spacing.xxl,
@@ -199,7 +201,7 @@ const styles = StyleSheet.create({
   statePill: {
     borderWidth: 1,
     borderRadius: radius.xs,
-    backgroundColor: colors.arcadePink,
+    backgroundColor: colors.highlightSurface,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },
@@ -266,4 +268,4 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'baseline',
   },
-});
+}));

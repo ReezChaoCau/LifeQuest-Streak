@@ -19,7 +19,7 @@ import { questTypeColor } from '@/features/quests/questTypeColor';
 import { usePlayerStore } from '@/stores/playerStore';
 import { formatNumber } from '@/lib/format';
 import { useQuestStore } from '@/stores/questStore';
-import { colors, spacing } from '@/theme';
+import { spacing, useGameTheme } from '@/theme';
 
 interface QuestCardProps {
   entry: QuestEntry;
@@ -27,6 +27,7 @@ interface QuestCardProps {
 }
 
 export function QuestCard({ entry, showComplete = true }: QuestCardProps) {
+  const { colors } = useGameTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const quests = useQuestStore((state) => state.quests);
@@ -63,7 +64,7 @@ export function QuestCard({ entry, showComplete = true }: QuestCardProps) {
 
   return (
     <Panel style={styles.panel}>
-      <View style={[styles.accent, { backgroundColor: questTypeColor(quest.questType) }]} />
+      <View style={[styles.accent, { backgroundColor: questTypeColor(quest.questType, colors) }]} />
       <Pressable
         accessibilityRole="button"
         onPress={() => {
@@ -78,7 +79,7 @@ export function QuestCard({ entry, showComplete = true }: QuestCardProps) {
           <Badge label={t(`quests.difficulties.${quest.difficulty}`)} />
         </View>
         <View style={styles.metaRow}>
-          <Badge color={questTypeColor(quest.questType)} label={t(`quests.types.${quest.questType}`)} />
+          <Badge color={questTypeColor(quest.questType, colors)} label={t(`quests.types.${quest.questType}`)} />
           <Badge label={t(`quests.source.${quest.source}`)} />
           {suggested ? <Badge label={t('quests.affinity')} /> : null}
           <AppText variant="caption" style={styles.reward}>

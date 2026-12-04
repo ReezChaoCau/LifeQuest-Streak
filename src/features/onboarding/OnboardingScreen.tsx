@@ -20,7 +20,7 @@ import { createCharacter } from '@/game/commands/createCharacter';
 import { LanguagePicker } from '@/features/settings/LanguagePicker';
 import { useLayoutMode } from '@/layout/useLayoutMode';
 import { useSessionStore } from '@/stores/sessionStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 const STEPS = ['welcome', 'identity', 'class', 'confirm'] as const;
 type Step = (typeof STEPS)[number];
@@ -42,6 +42,8 @@ const AVATAR_ICONS = {
 } as const satisfies Record<AvatarId, keyof typeof Ionicons.glyphMap>;
 
 export function OnboardingScreen() {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const router = useRouter();
   const { mode } = useLayoutMode();
@@ -296,7 +298,7 @@ export function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   steps: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -365,4 +367,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-});
+}));

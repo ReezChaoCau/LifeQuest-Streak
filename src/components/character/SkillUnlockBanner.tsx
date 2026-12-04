@@ -7,9 +7,11 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
 import { useSkillNoticeStore } from '@/stores/skillStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 export function SkillUnlockBanner() {
+  const { id } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const pathname = usePathname();
   const skillIds = useSkillNoticeStore((state) => state.skillIds);
@@ -40,7 +42,7 @@ export function SkillUnlockBanner() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   panel: {
     borderColor: colors.lineStrong,
   },
@@ -49,4 +51,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-});
+}));

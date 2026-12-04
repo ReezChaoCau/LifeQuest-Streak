@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, layout, motion, radius, spacing } from '@/theme';
+import { createThemedStyles, layout, motion, spacing, useGameTheme } from '@/theme';
 
 interface FilterChipProps {
   label: string;
@@ -10,7 +10,10 @@ interface FilterChipProps {
   onPress: () => void;
 }
 
-export function FilterChip({ label, active, tone = colors.gold, onPress }: FilterChipProps) {
+export function FilterChip({ label, active, tone: customTone, onPress }: FilterChipProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
+  const tone = customTone ?? colors.gold;
   return (
     <Pressable
       accessibilityRole="button"
@@ -30,7 +33,7 @@ export function FilterChip({ label, active, tone = colors.gold, onPress }: Filte
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.create({
   chip: {
     minHeight: layout.touchTarget - 8,
     flexDirection: 'row',
@@ -50,4 +53,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: motion.pressOpacity,
   },
-});
+}));

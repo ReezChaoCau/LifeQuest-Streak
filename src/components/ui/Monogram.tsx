@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors } from '@/theme';
+import { createThemedStyles, useGameTheme } from '@/theme';
 
 interface MonogramProps {
   name: string;
@@ -19,6 +19,8 @@ function initials(name: string): string {
 }
 
 export function Monogram({ name }: MonogramProps) {
+  const { id } = useGameTheme();
+  const styles = stylesByTheme[id];
   return (
     <View style={styles.frame} accessibilityElementsHidden>
       <AppText variant="heading">{initials(name)}</AppText>
@@ -26,7 +28,7 @@ export function Monogram({ name }: MonogramProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   frame: {
     width: 56,
     height: 56,
@@ -36,4 +38,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

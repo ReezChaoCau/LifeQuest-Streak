@@ -15,9 +15,11 @@ import { formatNumber } from '@/lib/format';
 import { useInventoryStore } from '@/stores/inventoryStore';
 import { usePlayerStore } from '@/stores/playerStore';
 import { useSkillStore } from '@/stores/skillStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 export function CharacterScreen() {
+  const { id } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const character = usePlayerStore((state) => state.character);
   const inventory = useInventoryStore((state) => state.inventory);
@@ -93,7 +95,7 @@ export function CharacterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   identityPanel: {
     borderColor: colors.lineStrong,
   },
@@ -111,4 +113,4 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     gap: 2,
   },
-});
+}));

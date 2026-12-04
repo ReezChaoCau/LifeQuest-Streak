@@ -16,13 +16,14 @@ import { upgradeMaterials } from '@/domain/services/gachaService';
 import { equippedEntry } from '@/domain/services/equipmentService';
 import { EQUIPMENT_SLOTS, type EquipmentSlot, type RolledBonus } from '@/domain/types';
 import { equipmentErrorMessage, formatStatBonuses } from '@/features/equipment/itemText';
-import { RARITY_COLOR } from '@/features/equipment/rarityColor';
 import { equipItem } from '@/game/commands/equipItem';
 import { unequipItem } from '@/game/commands/unequipItem';
 import { useInventoryStore } from '@/stores/inventoryStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 export function EquipmentBoard() {
+  const { id, colors, rarityColors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const inventory = useInventoryStore((state) => state.inventory);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -111,7 +112,7 @@ export function EquipmentBoard() {
               </Pressable>
               {item && rarity ? (
                 <View style={styles.slotMeta}>
-                  <Badge label={t(`rewards.rarities.${rarity}`)} color={RARITY_COLOR[rarity]} />
+                  <Badge label={t(`rewards.rarities.${rarity}`)} color={rarityColors[rarity].base} />
                   <Button
                     label={t('equipment.unequip')}
                     tone="secondary"
@@ -150,7 +151,7 @@ export function EquipmentBoard() {
                   <AppText variant="heading" style={styles.name}>
                     {item ? t(`items.${item.id}.name`) : t('character.unknownItem')}
                   </AppText>
-                  {rarity ? <Badge label={t(`rewards.rarities.${rarity}`)} color={RARITY_COLOR[rarity]} /> : null}
+                  {rarity ? <Badge label={t(`rewards.rarities.${rarity}`)} color={rarityColors[rarity].base} /> : null}
                 </View>
                 {item ? (
                   <>
@@ -225,7 +226,7 @@ export function EquipmentBoard() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   section: {
     gap: spacing.md,
   },
@@ -261,4 +262,4 @@ const styles = StyleSheet.create({
   detail: {
     gap: spacing.sm,
   },
-});
+}));

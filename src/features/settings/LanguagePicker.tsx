@@ -6,7 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { setAppLanguage } from '@/i18n';
 import type { AppLanguage } from '@/i18n/languages';
 import { useSettingsStore } from '@/stores/settingsStore';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 const OPTIONS: readonly { id: AppLanguage; label: 'settings.english' | 'settings.vietnamese' }[] = [
   { id: 'en', label: 'settings.english' },
@@ -18,6 +18,8 @@ interface LanguagePickerProps {
 }
 
 export function LanguagePicker({ onChanged }: LanguagePickerProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const language = useSettingsStore((state) => state.language);
   const [pending, setPending] = useState<AppLanguage | null>(null);
@@ -77,7 +79,7 @@ export function LanguagePicker({ onChanged }: LanguagePickerProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.create({
   wrap: {
     gap: spacing.sm,
   },
@@ -104,4 +106,4 @@ const styles = StyleSheet.create({
   pressed: {
     opacity: 0.72,
   },
-});
+}));

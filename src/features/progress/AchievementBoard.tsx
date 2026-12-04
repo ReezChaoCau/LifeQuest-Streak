@@ -12,7 +12,7 @@ import { requirementTarget } from '@/domain/services/achievementService';
 import type { UnlockedAchievement } from '@/domain/types';
 import { requirementLabel, rewardLabel, unlockDate } from '@/features/progress/achievementText';
 import { formatNumber } from '@/lib/format';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 interface AchievementBoardProps {
   progress: readonly AchievementProgress[];
@@ -21,6 +21,8 @@ interface AchievementBoardProps {
 }
 
 export function AchievementBoard({ progress, unlocked, recent }: AchievementBoardProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const unlockedByMilestone = new Map(unlocked.map((entry) => [entry.milestoneId, entry]));
@@ -146,7 +148,7 @@ function grantedLabel(entry: UnlockedAchievement, t: ReturnType<typeof useTransl
   return rewardLabel(entry.goldAwarded, entry.experienceAwarded, t);
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   section: {
     gap: spacing.md,
   },
@@ -173,4 +175,4 @@ const styles = StyleSheet.create({
   tier: {
     gap: spacing.xs,
   },
-});
+}));

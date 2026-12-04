@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/ui/AppText';
 import { ITEM_RARITIES } from '@/domain/types';
-import { RARITY_COLOR } from '@/features/equipment/rarityColor';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 interface OddsBarProps {
   odds: readonly number[];
@@ -18,13 +17,15 @@ function percent(value: number) {
 
 /** Five-tier draw chances as one segmented bar, with the shift from base odds when Lucky Roll is worn. */
 export function OddsBar({ odds, base, legend = true }: OddsBarProps) {
+  const { id, rarityColors, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const summary = ITEM_RARITIES.map((rarity, i) => `${t(`rewards.rarities.${rarity}`)} ${percent(odds[i] ?? 0)}`).join(', ');
   return (
     <View style={styles.wrap}>
       <View style={styles.bar} accessible accessibilityLabel={summary}>
         {ITEM_RARITIES.map((rarity, i) => (
-          <View key={rarity} style={{ flex: Math.max(odds[i] ?? 0, 0.6), backgroundColor: RARITY_COLOR[rarity] }} />
+          <View key={rarity} style={{ flex: Math.max(odds[i] ?? 0, 0.6), backgroundColor: rarityColors[rarity].base }} />
         ))}
       </View>
       {legend ? (
@@ -34,12 +35,12 @@ export function OddsBar({ odds, base, legend = true }: OddsBarProps) {
             return (
               <View key={rarity} style={styles.cell}>
                 <View style={styles.nameRow}>
-                  <View style={[styles.swatch, { backgroundColor: RARITY_COLOR[rarity] }]} />
+                  <View style={[styles.swatch, { backgroundColor: rarityColors[rarity].base }]} />
                   <AppText variant="caption" numberOfLines={1} style={styles.name}>
                     {t(`rewards.rarities.${rarity}`)}
                   </AppText>
                 </View>
-                <AppText variant="heading" color={RARITY_COLOR[rarity]}>
+                <AppText variant="heading" color={rarityColors[rarity].base}>
                   {percent(odds[i] ?? 0)}
                 </AppText>
                 {Math.abs(delta) >= 0.05 ? (
@@ -57,7 +58,7 @@ export function OddsBar({ odds, base, legend = true }: OddsBarProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ radius }) => StyleSheet.create({
   wrap: {
     gap: spacing.md,
   },
@@ -91,4 +92,4 @@ const styles = StyleSheet.create({
   name: {
     flexShrink: 1,
   },
-});
+}));

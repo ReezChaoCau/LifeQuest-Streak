@@ -2,7 +2,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, layout, motion, radius, spacing } from '@/theme';
+import { createThemedStyles, layout, motion, spacing, useGameTheme } from '@/theme';
 
 interface ButtonProps {
   label: string;
@@ -12,6 +12,8 @@ interface ButtonProps {
 }
 
 export function Button({ label, onPress, tone = 'primary', disabled = false }: ButtonProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const primary = tone === 'primary';
   const reducedMotion = useReducedMotion();
   const scale = useSharedValue(1);
@@ -57,14 +59,14 @@ export function Button({ label, onPress, tone = 'primary', disabled = false }: B
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ id, radius, colors }) => StyleSheet.create({
   base: {
     minHeight: layout.touchTarget,
     paddingHorizontal: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.xs,
-    borderWidth: 2,
+    borderWidth: id === 'arcade' ? 2 : 1,
   },
   content: {
     width: '100%',
@@ -72,8 +74,8 @@ const styles = StyleSheet.create({
   },
   primary: {
     backgroundColor: colors.gold,
-    borderColor: colors.goldBright,
-    boxShadow: `2px 3px 0px ${colors.goldBright}`,
+    borderColor: id === 'arcade' ? colors.goldBright : colors.gold,
+    boxShadow: id === 'arcade' ? `2px 3px 0px ${colors.goldBright}` : undefined,
   },
   secondary: {
     backgroundColor: 'transparent',
@@ -81,6 +83,7 @@ const styles = StyleSheet.create({
   },
   pressedPrimary: {
     backgroundColor: colors.goldBright,
+    borderColor: colors.goldBright,
     boxShadow: 'none',
   },
   pressedSecondary: {
@@ -98,4 +101,4 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     flexShrink: 1,
   },
-});
+}));

@@ -2,11 +2,11 @@ import 'react-native-gesture-handler';
 import 'react-native-reanimated';
 import '@/i18n';
 
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -20,25 +20,30 @@ import { AuthScreen } from '@/features/auth/AuthScreen';
 import { bootstrapGame, resetBootstrap } from '@/game/bootstrap';
 import { initAuthListener, useAuthStore } from '@/stores/authStore';
 import { useSessionStore } from '@/stores/sessionStore';
-import { fontAssets } from '@/theme/fonts';
-import { colors } from '@/theme/tokens';
+import { createThemedStyles, fontAssets, useGameTheme } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-const navigationTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: colors.background,
-    card: colors.backgroundRaised,
-    primary: colors.gold,
-    text: colors.ivory,
-    border: colors.line,
-    notification: colors.gold,
-  },
-};
-
 export default function RootLayout() {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
+  const isDark = id === 'classic';
+  const statusBar = isDark ? 'light' : 'dark';
+  const navigationTheme = useMemo(() => {
+    const base = isDark ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        background: colors.background,
+        card: colors.backgroundRaised,
+        primary: colors.gold,
+        text: colors.ivory,
+        border: colors.line,
+        notification: colors.gold,
+      },
+    };
+  }, [colors, isDark]);
   const { t } = useTranslation();
   const [fontsLoaded, fontError] = useFonts(fontAssets);
   const authReady = useAuthStore((state) => state.ready);
@@ -50,8 +55,9 @@ export default function RootLayout() {
   useEffect(() => {
     if (Platform.OS === 'web') {
       document.body.style.backgroundColor = colors.background;
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
     }
-  }, []);
+  }, [colors.background, isDark]);
 
   useEffect(() => {
     void initAuthListener();
@@ -98,7 +104,7 @@ export default function RootLayout() {
   if (errorMessage) {
     return (
       <View style={styles.boot}>
-        <StatusBar style="dark" />
+        <StatusBar style={statusBar} />
         <BootMessage
           title={t('notifications.roadClosed')}
           message={errorMessage}
@@ -141,7 +147,7 @@ export default function RootLayout() {
     return (
       <GestureHandlerRootView style={styles.root}>
         <SafeAreaProvider>
-          <StatusBar style="dark" />
+          <StatusBar style={statusBar} />
           <AuthScreen
             onAuthenticated={() => {
               setBooted(false);
@@ -161,7 +167,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <ThemeProvider value={navigationTheme}>
-          <StatusBar style="dark" />
+          <StatusBar style={statusBar} />
           <AppShell>
             <Stack
               screenOptions={{
@@ -189,7 +195,7 @@ export default function RootLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.background,
@@ -200,4 +206,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

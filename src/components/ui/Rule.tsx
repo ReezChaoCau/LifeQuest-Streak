@@ -1,8 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 export function Rule() {
+  const { id } = useGameTheme();
+  const styles = stylesByTheme[id];
   return (
     <View style={styles.row}>
       <View style={styles.line} />
@@ -12,7 +14,7 @@ export function Rule() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -29,4 +31,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.goldDeep,
     transform: [{ rotate: '45deg' }],
   },
-});
+}));

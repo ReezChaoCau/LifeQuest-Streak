@@ -12,10 +12,9 @@ import { EQUIPMENT_CATALOG } from '@/domain/catalog/items';
 import { ownsItem } from '@/domain/services/equipmentService';
 import { EQUIPMENT_SLOTS, type Player, type PlayerInventory } from '@/domain/types';
 import { equipmentErrorMessage, formatStatBonuses } from '@/features/equipment/itemText';
-import { RARITY_COLOR } from '@/features/equipment/rarityColor';
 import { purchaseItem } from '@/game/commands/purchaseItem';
 import { formatNumber } from '@/lib/format';
-import { colors, spacing } from '@/theme';
+import { spacing, useGameTheme } from '@/theme';
 
 interface EquipmentShopProps {
   player: Player;
@@ -23,6 +22,7 @@ interface EquipmentShopProps {
 }
 
 export function EquipmentShop({ player, inventory }: EquipmentShopProps) {
+  const { rarityColors, colors } = useGameTheme();
   const { t } = useTranslation();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -60,7 +60,7 @@ export function EquipmentShop({ player, inventory }: EquipmentShopProps) {
                   <AppText variant="heading" style={styles.name}>
                     {t(`items.${item.id}.name`)}
                   </AppText>
-                  <Badge label={t(`rewards.rarities.${item.rarity}`)} color={RARITY_COLOR[item.rarity]} />
+                  <Badge label={t(`rewards.rarities.${item.rarity}`)} color={rarityColors[item.rarity].base} />
                 </View>
                 <AppText variant="caption">{t(`items.${item.id}.description`)}</AppText>
                 <AppText variant="body" color={colors.goldBright}>

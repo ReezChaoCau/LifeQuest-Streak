@@ -8,9 +8,11 @@ import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
 import { formatNumber } from '@/lib/format';
 import { useLevelUpStore } from '@/stores/levelUpStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 export function LevelUpBanner() {
+  const { id } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const pathname = usePathname();
   const router = useRouter();
@@ -49,7 +51,7 @@ export function LevelUpBanner() {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   panel: {
     borderColor: colors.lineStrong,
   },
@@ -58,4 +60,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-});
+}));

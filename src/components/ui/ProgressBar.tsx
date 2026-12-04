@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { colors, motion, radius } from '@/theme';
+import { createThemedStyles, motion, useGameTheme } from '@/theme';
 
 interface ProgressBarProps {
   value: number;
@@ -10,7 +10,9 @@ interface ProgressBarProps {
   fill?: string;
 }
 
-export function ProgressBar({ value, max, fill = colors.gold }: ProgressBarProps) {
+export function ProgressBar({ value, max, fill }: ProgressBarProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const ratio = max <= 0 ? 0 : Math.min(1, Math.max(0, value / max));
   const reducedMotion = useReducedMotion();
   const progress = useSharedValue(0);
@@ -29,12 +31,12 @@ export function ProgressBar({ value, max, fill = colors.gold }: ProgressBarProps
       accessibilityValue={{ min: 0, max, now: value }}
       style={styles.track}
     >
-      <Animated.View style={[styles.fill, { backgroundColor: fill }, fillStyle]} />
+      <Animated.View style={[styles.fill, { backgroundColor: fill ?? colors.gold }, fillStyle]} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.create({
   track: {
     height: 8,
     backgroundColor: colors.track,
@@ -44,4 +46,4 @@ const styles = StyleSheet.create({
   fill: {
     height: '100%',
   },
-});
+}));

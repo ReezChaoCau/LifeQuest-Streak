@@ -13,7 +13,7 @@ import { ITEM_RARITIES, type InventoryEntry, type PlayerInventory } from '@/doma
 import { GachaActionButton } from '@/features/equipment/GachaActionButton';
 import { formatStatBonuses } from '@/features/equipment/itemText';
 import { useRevealStore } from '@/stores/revealStore';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 interface ItemDetailProps {
   inventory: PlayerInventory;
@@ -26,6 +26,8 @@ interface ItemDetailProps {
 
 /** Everything about one copy, with equip and the duplicate upgrade and its risk spelled out. */
 export function ItemDetail({ inventory, entry, busy, onEquip, onFeedback, onConsumed }: ItemDetailProps) {
+  const { id, colors } = useGameTheme();
+  const styles = stylesByTheme[id];
   const { t } = useTranslation();
   const showReveal = useRevealStore((state) => state.show);
   const item = findCatalogItem(entry.itemId);
@@ -124,7 +126,7 @@ export function ItemDetail({ inventory, entry, busy, onEquip, onFeedback, onCons
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   frame: {
     padding: spacing.lg,
     gap: spacing.md,
@@ -152,4 +154,4 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-});
+}));

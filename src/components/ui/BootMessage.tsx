@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fonts, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 interface BootMessageProps {
   title: string;
@@ -19,6 +19,8 @@ export function BootMessage({
   secondaryLabel,
   onSecondary,
 }: BootMessageProps) {
+  const { id } = useGameTheme();
+  const styles = stylesByTheme[id];
   return (
     <View style={styles.wrap}>
       <Text style={styles.eyebrow}>LIFEQUEST</Text>
@@ -40,7 +42,7 @@ export function BootMessage({
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ fonts, colors }) => StyleSheet.create({
   wrap: {
     gap: spacing.md,
     paddingHorizontal: spacing.xl,
@@ -92,4 +94,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     fontSize: 13,
   },
-});
+}));

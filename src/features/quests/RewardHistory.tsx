@@ -6,7 +6,7 @@ import { Panel } from '@/components/ui/Panel';
 import { questTitle } from '@/features/quests/questText';
 import { formatNumber } from '@/lib/format';
 import type { Quest, QuestCompletion, QuestOccurrence } from '@/domain/types';
-import { colors, spacing } from '@/theme';
+import { spacing, useGameTheme } from '@/theme';
 
 interface RewardHistoryProps {
   completions: readonly QuestCompletion[];
@@ -21,6 +21,7 @@ export function RewardHistory({
   occurrences,
   showQuestTitle = false,
 }: RewardHistoryProps) {
+  const { colors } = useGameTheme();
   const { t } = useTranslation();
 
   if (completions.length === 0) {

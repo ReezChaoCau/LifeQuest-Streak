@@ -2,8 +2,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 import type { EquipmentSlot, ItemRarity } from '@/domain/types';
-import { RARITY_COLOR, RARITY_GLOW } from '@/features/equipment/rarityColor';
-import { colors } from '@/theme';
+import { useGameTheme } from '@/theme';
 
 export const SLOT_ICON: Record<EquipmentSlot, keyof typeof MaterialCommunityIcons.glyphMap> = {
   weapon: 'sword',
@@ -19,7 +18,8 @@ interface ItemGlyphProps {
 
 /** A slot icon set inside a rotated square that carries the rarity hue. */
 export function ItemGlyph({ slot, rarity, size = 44 }: ItemGlyphProps) {
-  const tone = rarity ? RARITY_COLOR[rarity] : colors.faint;
+  const { rarityColors, colors } = useGameTheme();
+  const tone = rarity ? rarityColors[rarity].base : colors.faint;
   const inner = Math.round(size * 0.72);
   return (
     <View style={[styles.wrap, { width: size, height: size }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -30,7 +30,7 @@ export function ItemGlyph({ slot, rarity, size = 44 }: ItemGlyphProps) {
             width: inner,
             height: inner,
             borderColor: tone,
-            backgroundColor: rarity ? RARITY_GLOW[rarity] : 'transparent',
+            backgroundColor: rarity ? rarityColors[rarity].glow : 'transparent',
           },
         ]}
       />

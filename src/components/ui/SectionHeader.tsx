@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 interface SectionHeaderProps {
   title: string;
@@ -9,6 +9,8 @@ interface SectionHeaderProps {
 }
 
 export function SectionHeader({ title, aside }: SectionHeaderProps) {
+  const { id } = useGameTheme();
+  const styles = stylesByTheme[id];
   return (
     <View style={styles.wrap}>
       <View style={styles.row}>
@@ -26,7 +28,7 @@ export function SectionHeader({ title, aside }: SectionHeaderProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const stylesByTheme = createThemedStyles(({ colors }) => StyleSheet.create({
   wrap: {
     gap: spacing.sm,
   },
@@ -48,4 +50,4 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: colors.lineStrong,
   },
-});
+}));
