@@ -1562,9 +1562,24 @@ export const en = {
     gift: 'Streak gift for {{count}} days',
     reminders: {
       channel: 'Streak reminders',
+      webHelp: 'Reminders use your local time and work while LifeQuest is open, including in a background tab if you allow browser notifications.',
+      turnOn: 'Turn on streak reminders',
+      turnOff: 'Turn off streak reminders',
+      timeLabel: 'Reminder time (HH:MM)',
+      saveTime: 'Save reminder time',
+      saved: 'Reminder settings saved.',
+      invalidTime: 'Use a 24-hour time, for example 20:00.',
+      saveError: 'Reminder settings could not be saved. Try again.',
+      allowBrowser: 'Allow browser notifications',
+      dismiss: 'Dismiss',
+      permission: {
+        granted: 'Browser notifications are allowed.',
+        denied: 'Browser notifications are blocked. You can allow them in your browser settings. Reminders still appear in the app.',
+        unavailable: 'This browser can show reminders inside LifeQuest only.',
+      },
       today: {
         title: 'Your streak is waiting',
-        body: 'Complete a daily quest today to keep your {{count}}-day streak.',
+        body: 'Complete a system daily quest today to keep your {{count}}-day streak.',
       },
       recover: {
         title: 'Your streak can still be saved',
@@ -1572,7 +1587,7 @@ export const en = {
       },
       upcoming: {
         title: 'Keep the streak going',
-        body: "Complete today's daily quest to keep your streak alive.",
+        body: 'Complete a system daily quest to build your streak.',
       },
     },
   },

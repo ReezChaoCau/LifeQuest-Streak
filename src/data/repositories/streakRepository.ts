@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import { toPlayer, type PlayerRow } from '@/data/repositories/playerRepository';
-import { getSetting, setSetting } from '@/data/repositories/settingsRepository';
-import { supabase, throwIfError } from '@/data/supabase/client';
+import { getSetting } from '@/data/repositories/settingsRepository';
+import { requireUserId, supabase, throwIfError } from '@/data/supabase/client';
 import { DomainError } from '@/domain/errors';
 import {
   gachaResultSchema,
@@ -233,6 +233,10 @@ export async function getStreakReminder(): Promise<StreakReminder> {
 
 export async function saveStreakReminder(reminder: StreakReminder): Promise<void> {
   const parsed = streakReminderSchema.parse(reminder);
-  await setSetting(REMINDER_ENABLED_KEY, parsed.enabled ? 'true' : 'false');
-  await setSetting(REMINDER_TIME_KEY, parsed.time);
+  const playerId = await requireUserId();
+  const { error } = await supabase.from('settings').upsert([
+    { player_id: playerId, key: REMINDER_ENABLED_KEY, value: String(parsed.enabled) },
+    { player_id: playerId, key: REMINDER_TIME_KEY, value: parsed.time },
+  ], { onConflict: 'player_id,key' });
+  throwIfError(error, 'Could not save the streak reminder.');
 }

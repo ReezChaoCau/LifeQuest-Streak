@@ -1564,9 +1564,24 @@ export const vi: Locale = {
     gift: 'Quà chuỗi {{count}} ngày',
     reminders: {
       channel: 'Nhắc nhở chuỗi',
+      webHelp: 'Nhắc theo giờ địa phương khi LifeQuest còn mở. Nếu cho phép thông báo trình duyệt, bạn vẫn có thể nhận nhắc khi chuyển sang tab khác.',
+      turnOn: 'Bật nhắc chuỗi',
+      turnOff: 'Tắt nhắc chuỗi',
+      timeLabel: 'Giờ nhắc (HH:MM)',
+      saveTime: 'Lưu giờ nhắc',
+      saved: 'Đã lưu cài đặt nhắc chuỗi.',
+      invalidTime: 'Nhập giờ theo định dạng 24 giờ, ví dụ 20:00.',
+      saveError: 'Không lưu được cài đặt nhắc chuỗi. Hãy thử lại.',
+      allowBrowser: 'Cho phép thông báo trình duyệt',
+      dismiss: 'Đóng',
+      permission: {
+        granted: 'Đã cho phép thông báo trình duyệt.',
+        denied: 'Thông báo trình duyệt đang bị chặn. Bạn có thể bật lại trong cài đặt trình duyệt. Nhắc vẫn hiện trong ứng dụng.',
+        unavailable: 'Trình duyệt này chỉ hỗ trợ nhắc bên trong LifeQuest.',
+      },
       today: {
         title: 'Chuỗi của bạn đang chờ',
-        body: 'Hoàn thành một nhiệm vụ ngày hôm nay để giữ chuỗi {{count}} ngày.',
+        body: 'Hoàn thành một nhiệm vụ hằng ngày của hệ thống để giữ chuỗi {{count}} ngày.',
       },
       recover: {
         title: 'Chuỗi của bạn vẫn còn cứu được',
@@ -1574,7 +1589,7 @@ export const vi: Locale = {
       },
       upcoming: {
         title: 'Giữ vững chuỗi',
-        body: 'Hoàn thành nhiệm vụ ngày hôm nay để giữ chuỗi.',
+        body: 'Hoàn thành một nhiệm vụ hằng ngày của hệ thống để xây chuỗi.',
       },
     },
   },
