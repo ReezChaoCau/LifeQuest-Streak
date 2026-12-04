@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -410,7 +410,19 @@ function RevealStage({ reveal, onClose }: { reveal: Reveal; onClose: () => void 
                   <AppText variant="label" style={styles.center}>
                     {t('reveal.batchTitle', { count: reveal.batch.length })}
                   </AppText>
-                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.batchList}>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.batchList}
+                    {...(Platform.OS === 'web' ? {
+                      onWheel: (event: WheelEvent) => {
+                        const scroller = event.currentTarget as HTMLElement;
+                        if (scroller.scrollWidth <= scroller.clientWidth || !event.deltaY) return;
+                        scroller.scrollLeft += event.deltaY;
+                        event.preventDefault();
+                      },
+                    } : {})}
+                  >
                     {reveal.batch.map((copy) => {
                       const copyItem = findCatalogItem(copy.itemId);
                       if (!copyItem) return null;

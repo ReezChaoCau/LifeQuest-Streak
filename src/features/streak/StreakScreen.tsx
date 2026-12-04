@@ -35,19 +35,22 @@ export function StreakScreen() {
   const showRecap = useStreakRecapStore((state) => state.show);
   const claiming = useRef(false);
   const [busy, setBusy] = useState(false);
-  const [claimError, setClaimError] = useState(false);
+  const [claimError, setClaimError] = useState<string | null>(null);
   const tone = streakTone[status.state];
 
   const openGift = async (id: string, milestoneDays: number) => {
     if (claiming.current) return;
     claiming.current = true;
     setBusy(true);
-    setClaimError(false);
+    setClaimError(null);
     try {
       const result = await claimStreakGift(id);
       showReveal({ ...result, kind: 'gift', milestoneDays });
-    } catch {
-      setClaimError(true);
+    } catch (error) {
+      const reason = error instanceof Error && error.message.includes('not_found')
+        ? 'streakCore.claimHistoryMissing'
+        : 'streakCore.claimFailed';
+      setClaimError(t(reason));
     } finally {
       claiming.current = false;
       setBusy(false);
@@ -123,7 +126,7 @@ export function StreakScreen() {
   const milestones = (
     <Panel>
       <SectionHeader title={t('streak.milestones')} />
-      <InlineFeedback message={claimError ? t('streakCore.claimFailed') : null} tone="danger" />
+      <InlineFeedback message={claimError} tone="danger" />
       {milestoneList.map((gift, i) => {
         const mark = gift.days;
         const reached = status.days >= mark;

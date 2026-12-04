@@ -1598,6 +1598,7 @@ export const en = {
   streakCore: {
     claimGift: 'Open gift',
     claimFailed: 'Could not open the gift. Please try again.',
+    claimHistoryMissing: 'The gift needs recorded system Daily completions on enough distinct days. Changing the streak count alone does not add those records.',
     giftDelivery: 'Opening a gift adds the guaranteed item and all bonus draws to your inventory.',
     recoveryFailed: 'Could not recover the streak. Please try again.',
     restored: 'Streak restored.',

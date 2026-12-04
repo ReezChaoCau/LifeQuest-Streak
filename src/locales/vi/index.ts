@@ -1600,6 +1600,7 @@ export const vi: Locale = {
   streakCore: {
     claimGift: 'Mở quà',
     claimFailed: 'Không mở được quà. Vui lòng thử lại.',
+    claimHistoryMissing: 'Quà cần lịch sử hoàn thành nhiệm vụ Daily hệ thống trong đủ số ngày khác nhau. Chỉ sửa số ngày streak không tạo thêm lịch sử này.',
     giftDelivery: 'Khi mở quà, vật phẩm đảm bảo và vật phẩm từ các lượt quay thưởng sẽ được thêm vào kho.',
     recoveryFailed: 'Không khôi phục được chuỗi. Vui lòng thử lại.',
     restored: 'Đã khôi phục chuỗi.',
