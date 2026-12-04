@@ -13,6 +13,23 @@ import { useLayoutMode } from '@/layout/useLayoutMode';
 import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
 type Mode = 'signIn' | 'signUp';
+type AuthErrorKey = 'invalidEmail' | 'passwordRequired' | 'invalidCredentials' | 'loginRejected'
+  | 'emailNotConfirmed' | 'tooManyAttempts' | 'accountExists' | 'authUnavailable';
+
+function authErrorKey(error: { code?: string; status?: number }): AuthErrorKey {
+  if (error.status === 429) return 'tooManyAttempts';
+  switch (error.code) {
+    case 'invalid_credentials': return 'loginRejected';
+    case 'email_not_confirmed': return 'emailNotConfirmed';
+    case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit': return 'tooManyAttempts';
+    case 'email_address_invalid': return 'invalidEmail';
+    case 'weak_password': return 'invalidCredentials';
+    case 'email_exists':
+    case 'user_already_exists': return 'accountExists';
+    default: return 'authUnavailable';
+  }
+}
 
 export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void }) {
   const { id, colors } = useGameTheme();
@@ -24,43 +41,51 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void })
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
+  const [error, setError] = useState<AuthErrorKey | null>(null);
+  const [pendingConfirmation, setPendingConfirmation] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
+    if (busy) return;
     setError(null);
-    setInfo(null);
-    const trimmed = email.trim();
-    if (!trimmed || password.length < 6) {
-      setError(t('auth.invalidCredentials'));
+    setPendingConfirmation(false);
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError('invalidEmail');
+      return;
+    }
+    if (!password) {
+      setError('passwordRequired');
+      return;
+    }
+    if (mode === 'signUp' && password.length < 6) {
+      setError('invalidCredentials');
       return;
     }
     setBusy(true);
     try {
       if (mode === 'signIn') {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: trimmed,
+        const { data, error: signInError } = await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
           password,
         });
         if (signInError) {
-          setError(signInError.message);
+          setError(authErrorKey(signInError));
           return;
         }
-        onAuthenticated();
+        if (data.session) onAuthenticated();
+        else setError('authUnavailable');
         return;
       }
 
       const { data, error: signUpError } = await supabase.auth.signUp({
-        email: trimmed,
+        email: normalizedEmail,
         password,
       });
       if (signUpError) {
-        const already =
-          /already|registered|exists/i.test(signUpError.message) ||
-          signUpError.code === 'user_already_exists';
-        setError(already ? t('auth.accountExists') : signUpError.message);
-        if (already) {
+        const key = authErrorKey(signUpError);
+        setError(key);
+        if (key === 'accountExists') {
           setMode('signIn');
         }
         return;
@@ -70,24 +95,12 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void })
         return;
       }
 
-      // Duplicate emails often return no session (and empty identities). Detect without staying signed in.
-      const emptyIdentities = !data.user?.identities?.length;
-      const { data: signedIn } = await supabase.auth.signInWithPassword({
-        email: trimmed,
-        password,
-      });
-      if (signedIn.session) {
-        await supabase.auth.signOut();
-        setError(t('auth.accountExists'));
-        setMode('signIn');
-        return;
-      }
-      if (emptyIdentities || data.user) {
-        setError(t('auth.accountExists'));
-        setMode('signIn');
-        return;
-      }
-      setInfo(t('auth.checkEmail'));
+      // A successful sign-up without a session can require email confirmation.
+      // Supabase may also return an obfuscated user for a duplicate email.
+      setMode('signIn');
+      setPendingConfirmation(true);
+    } catch {
+      setError('authUnavailable');
     } finally {
       setBusy(false);
     }
@@ -131,18 +144,18 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void })
             autoCapitalize="none"
             label={t('auth.password')}
             onChangeText={setPassword}
-            placeholder={t('auth.passwordPlaceholder')}
+            placeholder={t(mode === 'signUp' ? 'auth.passwordPlaceholder' : 'auth.password')}
             secureTextEntry
             value={password}
           />
           {error ? (
             <AppText variant="caption" color={colors.danger}>
-              {error}
+              {t(`auth.${error}`)}
             </AppText>
           ) : null}
-          {info ? (
+          {pendingConfirmation ? (
             <AppText variant="caption" color={colors.sage}>
-              {info}
+              {t('auth.checkEmail')}
             </AppText>
           ) : null}
           <Button
@@ -153,12 +166,13 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: () => void })
             }}
           />
           <Button
+            disabled={busy}
             label={t(mode === 'signIn' ? 'auth.needAccount' : 'auth.haveAccount')}
             tone="secondary"
             onPress={() => {
               setMode(mode === 'signIn' ? 'signUp' : 'signIn');
               setError(null);
-              setInfo(null);
+              setPendingConfirmation(false);
             }}
           />
         </Panel>
