@@ -11,7 +11,7 @@ import { BackHeader } from '@/components/layout/BackHeader';
 import { ResponsiveColumns } from '@/components/layout/ResponsiveColumns';
 import { AppText, Button, CoinMark, EmptyState, InlineFeedback, Panel, Screen, SectionHeader } from '@/components/ui';
 import { GACHA_CATALOG } from '@/domain/catalog/items';
-import { GACHA_BASE_ODDS, GACHA_ROLL_COST, GACHA_STAT_CAP, GEAR_ROLL_COUNTS } from '@/domain/rules';
+import { GACHA_BASE_ODDS, GACHA_ROLL_COST, GACHA_SECONDARY_ODDS, GACHA_STAT_CAP, GEAR_ROLL_COUNTS } from '@/domain/rules';
 import { equippedGachaStats, gachaOdds } from '@/domain/services/gachaService';
 import { ITEM_RARITIES } from '@/domain/types';
 import type { GachaAction, GachaResult } from '@/data/repositories/gachaRepository';
@@ -48,7 +48,11 @@ export function GachaScreen() {
       ITEM_RARITIES.indexOf(result.rarity) > ITEM_RARITIES.indexOf(best.rarity) ? result : best);
     setHistory((items) => [...results, ...items].slice(0, HISTORY_LIMIT));
     setLastDrawCount(results.length);
-    showReveal({ ...strongest, kind: 'rolled' });
+    showReveal({
+      ...strongest,
+      kind: 'rolled',
+      batch: results.length > 1 ? results.map((result) => ({ ...result, kind: 'rolled' as const })) : undefined,
+    });
   }
 
   const header = (
@@ -162,6 +166,9 @@ export function GachaScreen() {
       {showPool ? [...ITEM_RARITIES].reverse().map((rarity) => (
         <View key={rarity} style={styles.group}>
           <RarityLabel rarity={rarity} pips />
+          <AppText variant="caption" color={colors.goldBright}>
+            {t('gachaScreen.secondaryChance', { chance: GACHA_SECONDARY_ODDS[rarity] })}
+          </AppText>
           <AppText variant="caption">
             {GACHA_CATALOG.filter((piece) => piece.rarity === rarity).map((piece) => t(`items.${piece.id}.name`)).join(' · ')}
           </AppText>

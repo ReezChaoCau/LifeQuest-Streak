@@ -27,7 +27,7 @@ export function GearNavigation({ active }: { active: typeof destinations[number]
             onPress={() => { if (!selected) router.navigate(path); }}
             style={({ pressed }) => [styles.link, selected && styles.active, pressed && styles.pressed]}>
             <MaterialCommunityIcons name={icon} size={18} color={color} />
-            <AppText variant="caption" color={color} style={styles.label}>{t(`gearNav.${screen}`)}</AppText>
+            <AppText variant="caption" color={color} style={styles.label} numberOfLines={1}>{t(`gearNav.${screen}`)}</AppText>
           </Pressable>
         );
       })}
@@ -41,7 +41,8 @@ const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.crea
     borderRadius: radius.xs, backgroundColor: colors.surfaceMuted, padding: 3,
   },
   link: {
-    minHeight: layout.touchTarget, flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
+    minHeight: layout.touchTarget, flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0,
+    flexDirection: 'row', alignItems: 'center',
     justifyContent: 'center', gap: spacing.xs, padding: spacing.xs, borderWidth: 1,
     borderColor: 'transparent', borderRadius: radius.xs,
   },

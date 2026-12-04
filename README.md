@@ -43,7 +43,7 @@ Mobile web screenshots in the Original theme with sample game data:
 - **Story campaign** — 5 chapters of turn combat (Attack / Skill / Run) with equipped active skills
 - **Skill tree** — One branching tree per class: passive / active / attribute nodes; adventure skills unlock by level; +2 skill points per level; max rank 5; up to 5 actives equipped
 - **Progression** — EXP, gold, levels, attribute points, passive quest bonuses
-- **Equipment & gacha** — buy or draw gear in five rarities. Equip individual copies for Coin Boost, Lucky Roll, or Double Streak. Draw 1, 5, or 10 copies and inspect each result in Inventory. Preview equipment bonuses before a swap. In Upgrade, review up to four matching copies and the chance of promotion before committing. New Epic and Legendary rolls can carry two effects.
+- **Equipment & gacha** — buy or draw gear in five rarities. Equip individual copies for Coin Boost, Lucky Roll, or Double Streak. Draw 1, 5, or 10 copies and inspect every result in the reveal. Preview equipment bonuses before a swap. In Upgrade, review up to four matching copies and the chance of promotion before committing. Every rarity can roll a second effect, with chances rising from 5% for Common to 80% for Legendary.
 - **Draw reveal** — break the seal to reveal the item. Higher rarities add brighter effects, and Legendary items get a light sweep.
 - **Daily streaks** — finish a system daily quest to keep the streak. Milestones at 7, 14, 30, 45, 60, and 90 award gear and bonus draws. Eligible broken streaks can be recovered through a fitness challenge, demo ad, or Recovery Shield.
 - **Achievements** — unlock milestones and collect their one-time rewards.

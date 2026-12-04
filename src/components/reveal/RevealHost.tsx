@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -405,6 +405,37 @@ function RevealStage({ reveal, onClose }: { reveal: Reveal; onClose: () => void 
                   {t('reveal.previewNote')}
                 </AppText>
               ) : null}
+              {reveal.batch && reveal.batch.length > 1 ? (
+                <View style={styles.batch}>
+                  <AppText variant="label" style={styles.center}>
+                    {t('reveal.batchTitle', { count: reveal.batch.length })}
+                  </AppText>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.batchList}>
+                    {reveal.batch.map((copy) => {
+                      const copyItem = findCatalogItem(copy.itemId);
+                      if (!copyItem) return null;
+                      return (
+                        <Pressable
+                          key={copy.entryId ?? `${copy.itemId}:${copy.rarity}:${copy.percent}`}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('reveal.inspectBatch', { name: t(`items.${copy.itemId}.name`) })}
+                          onPress={() => {
+                            onClose();
+                            router.push(copy.entryId ? { pathname: '/inventory', params: { entry: copy.entryId } } : '/inventory');
+                          }}
+                          style={styles.batchCard}
+                        >
+                          <ItemGlyph slot={copyItem.slot} rarity={copy.rarity} size={36} />
+                          <AppText variant="label" numberOfLines={2} style={styles.batchName}>
+                            {t(`items.${copy.itemId}.name`)}
+                          </AppText>
+                          <RarityLabel rarity={copy.rarity} />
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+              ) : null}
               <View style={styles.actions}>
                 <Button label={t('reveal.done')} onPress={onClose} />
                 {!destroyed && !reveal.preview ? (
@@ -618,5 +649,30 @@ const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.crea
     gap: spacing.sm,
     marginTop: spacing.sm,
     minHeight: layout.touchTarget,
+  },
+  batch: {
+    alignSelf: 'stretch',
+    gap: spacing.sm,
+  },
+  batchList: {
+    gap: spacing.sm,
+    paddingHorizontal: 1,
+    paddingVertical: spacing.xs,
+  },
+  batchCard: {
+    width: 128,
+    minHeight: 126,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    padding: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.surface,
+    borderRadius: radius.xs,
+  },
+  batchName: {
+    minHeight: 34,
+    textAlign: 'center',
   },
 }));

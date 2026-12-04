@@ -1,4 +1,4 @@
-import { EXTRA_MATERIAL_SUCCESS, GACHA_BASE_ODDS, GACHA_MAX_LUCK_ODDS, GACHA_STAT_CAP, MAX_UPGRADE_MATERIALS, MAX_UPGRADE_SUCCESS, UPGRADE_PITY_CAP, UPGRADE_PITY_START, UPGRADE_PITY_STEP, UPGRADE_PRIMARY_GAIN, UPGRADE_SUCCESS } from '@/domain/rules';
+import { EXTRA_MATERIAL_SUCCESS, GACHA_BASE_ODDS, GACHA_MAX_LUCK_ODDS, GACHA_SECONDARY_ODDS, GACHA_STAT_CAP, MAX_UPGRADE_MATERIALS, MAX_UPGRADE_SUCCESS, UPGRADE_PITY_CAP, UPGRADE_PITY_START, UPGRADE_PITY_STEP, UPGRADE_PRIMARY_GAIN, UPGRADE_SUCCESS } from '@/domain/rules';
 import { equippedEntry } from '@/domain/services/equipmentService';
 import { EQUIPMENT_SLOTS, ITEM_RARITIES, type EquipmentSlot, type GachaStat, type InventoryEntry, type ItemRarity, type PlayerInventory, type RolledBonus } from '@/domain/types';
 
@@ -56,7 +56,7 @@ export function upgradePreview(roll: RolledBonus) {
   return {
     rarity,
     percent: Math.min(GACHA_STAT_CAP[roll.stat], roll.percent + UPGRADE_PRIMARY_GAIN[roll.stat]),
-    gainsSecondary: !roll.secondary && (rarity === 'epic' || rarity === 'legendary'),
+    secondaryChance: roll.secondary ? 0 : GACHA_SECONDARY_ODDS[rarity],
   };
 }
 

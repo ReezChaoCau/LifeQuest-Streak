@@ -11,6 +11,7 @@ import {
   BASE_STAT_VALUE,
   CAMPAIGN_CHAPTER_STAGE_COUNTS,
   CLASS_PRIMARY_STAT_BONUS,
+  GACHA_SECONDARY_ODDS,
   PASSIVE_EXPERIENCE_RATE,
   STAT_POINTS_PER_LEVEL,
 } from '../src/domain/rules';
@@ -1705,6 +1706,9 @@ function checkGacha(): void {
   assert.deepEqual(gachaOdds(0), [45, 33, 15, 6, 1]);
   assert.deepEqual(gachaOdds(15), [35, 28, 22, 11, 4]);
   assert.deepEqual(gachaOdds(99), gachaOdds(15));
+  assert.deepEqual(GACHA_SECONDARY_ODDS, {
+    common: 5, uncommon: 15, rare: 35, epic: 60, legendary: 80,
+  });
   for (let luck = 0; luck <= 15; luck++) {
     assert.ok(Math.abs(gachaOdds(luck).reduce((sum, value) => sum + value, 0) - 100) < 1e-9);
   }
@@ -1730,9 +1734,9 @@ function checkGacha(): void {
   assert.deepEqual(projected, equippedGachaStats(equipItemRecord(inv, first.itemId, 'weapon', first.id).inventory));
   assert.equal(equippedGachaStats(inv).luckyRoll, 3);
   assert.deepEqual(upgradePreview({ stat: 'coinBoost', percent: 9, rarity: 'rare' }),
-    { rarity: 'epic', percent: 10, gainsSecondary: true });
+    { rarity: 'epic', percent: 10, secondaryChance: 60 });
   assert.deepEqual(upgradePreview({ stat: 'luckyRoll', percent: 14, rarity: 'epic', secondary: first.roll }),
-    { rarity: 'legendary', percent: 15, gainsSecondary: false });
+    { rarity: 'legendary', percent: 15, secondaryChance: 0 });
   assert.equal(upgradePreview({ ...first.roll, rarity: 'legendary' }), undefined);
   assert.equal(workshopSuccessChance('epic', 1, 2), 20);
   assert.equal(workshopSuccessChance('epic', 1, 3), 25);

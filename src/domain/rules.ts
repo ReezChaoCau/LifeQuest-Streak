@@ -70,6 +70,13 @@ export const UPGRADE_PITY_STEP = 5;
 export const UPGRADE_PITY_CAP = 20;
 export const GACHA_BASE_ODDS = [45, 33, 15, 6, 1] as const;
 export const GACHA_MAX_LUCK_ODDS = [35, 28, 22, 11, 4] as const;
+export const GACHA_SECONDARY_ODDS = {
+  common: 5,
+  uncommon: 15,
+  rare: 35,
+  epic: 60,
+  legendary: 80,
+} as const;
 export const GACHA_STAT_CAP = { coinBoost: 10, luckyRoll: 15, doubleStreak: 15 } as const;
 export const UPGRADE_PRIMARY_GAIN = { coinBoost: 2, luckyRoll: 3, doubleStreak: 3 } as const;
 export const UPGRADE_SUCCESS = { common: 80, uncommon: 60, rare: 40, epic: 20, legendary: 0 } as const;

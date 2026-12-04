@@ -93,7 +93,7 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
           <AppText variant="caption">{t('workshop.selectBase')}</AppText>
           <View style={styles.baseGrid}>
             {bases.map((entry) => (
-              <View key={entry.id} style={styles.baseCell}>
+              <View key={entry.id} style={[styles.baseCell, isMobile ? styles.baseCellMobile : null]}>
                 <GearCopyRow itemId={entry.itemId} roll={entry.roll} disabled={busy || retry}
                   note={t('workshop.matchCount', { count: (groups?.get(entry.itemId)?.length ?? 1) - 1 })}
                   onPress={() => chooseBase(entry.id)} />
@@ -128,7 +128,9 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
       <View style={styles.forecast}>
         <AppText variant="label">{t('workshop.ifSuccessful')}</AppText>
         <AppText variant="body">{t(`gacha.stats.${target.roll.stat}`)}  {target.roll.percent}% → {preview.percent}%</AppText>
-        {preview.gainsSecondary ? <AppText variant="caption">{t('workshop.newEffect')}</AppText> : null}
+        {preview.secondaryChance > 0 ? (
+          <AppText variant="caption">{t('workshop.newEffect', { chance: preview.secondaryChance })}</AppText>
+        ) : null}
         {target.roll.secondary ? <AppText variant="caption">{t('workshop.keepEffect', {
           effect: t(`gacha.stats.${target.roll.secondary.stat}`), percent: target.roll.secondary.percent,
         })}</AppText> : null}
@@ -208,7 +210,8 @@ export function UpgradeScreen({ initialTarget }: { initialTarget?: string }) {
 
 const stylesByTheme = createThemedStyles(({ colors, radius }) => StyleSheet.create({
   baseGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  baseCell: { flexGrow: 1, flexBasis: 250 },
+  baseCell: { flexBasis: '48%', flexGrow: 0, flexShrink: 1 },
+  baseCellMobile: { flexBasis: '100%' },
   recipe: { borderColor: colors.lineStrong },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   identityText: { flex: 1, minWidth: 0, gap: spacing.sm },

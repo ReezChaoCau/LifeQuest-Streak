@@ -8,6 +8,8 @@ export interface Reveal extends RolledBonus {
   kind: RevealKind;
   itemId: string;
   entryId?: string;
+  /** Every awarded copy from a multi-draw. The featured copy is still this reveal. */
+  batch?: Reveal[];
   /** Streak milestone gifts can come with free draws. */
   bonusDraws?: number;
   /** Streak day that unlocked a gift. */
