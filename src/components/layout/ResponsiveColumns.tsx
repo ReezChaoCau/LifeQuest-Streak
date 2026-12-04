@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { useLayoutMode } from '@/layout/useLayoutMode';
 import { spacing } from '@/theme';
@@ -7,9 +7,22 @@ import { spacing } from '@/theme';
 interface ResponsiveColumnsProps {
   main: ReactNode;
   aside?: ReactNode;
+  /** Keep the aside in view while the main column scrolls (web). */
+  stickyAside?: boolean;
 }
 
-export function ResponsiveColumns({ main, aside }: ResponsiveColumnsProps) {
+/**
+ * On web the aside sticks to the top of the scrolling page. When it is taller than the window,
+ * it scrolls on its own so nothing in it is out of reach.
+ */
+const STICKY_ASIDE = {
+  position: 'sticky',
+  top: spacing.lg,
+  maxHeight: `calc(100vh - ${spacing.lg * 2}px)`,
+  overflowY: 'auto',
+} as unknown as ViewStyle;
+
+export function ResponsiveColumns({ main, aside, stickyAside = false }: ResponsiveColumnsProps) {
   const { mode } = useLayoutMode();
   // Mobile stacks. Tablet and desktop use a two-column layout.
   if (!aside || mode === 'mobile') {
@@ -24,7 +37,15 @@ export function ResponsiveColumns({ main, aside }: ResponsiveColumnsProps) {
   return (
     <View style={styles.row}>
       <View style={[styles.main, mode === 'tablet' ? styles.mainTablet : null]}>{main}</View>
-      <View style={[styles.aside, mode === 'tablet' ? styles.asideTablet : null]}>{aside}</View>
+      <View
+        style={[
+          styles.aside,
+          mode === 'tablet' ? styles.asideTablet : null,
+          stickyAside && Platform.OS === 'web' ? STICKY_ASIDE : null,
+        ]}
+      >
+        {aside}
+      </View>
     </View>
   );
 }

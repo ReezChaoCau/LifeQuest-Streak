@@ -15,10 +15,16 @@ interface ItemTileProps {
   selected?: boolean;
   equipped?: boolean;
   onPress?: () => void;
+  /** Fixed tile width, so a grid lines up into even columns. */
+  width?: number;
+  /** Shared content height, so every tile in a grid is as tall as the tallest one. */
+  contentMinHeight?: number;
+  /** Reports this tile's natural content height. */
+  onContentLayout?: (height: number) => void;
 }
 
 /** One owned copy: glyph, name, tier, base attributes and its own rolled bonus. */
-export function ItemTile({ entry, selected = false, equipped = false, onPress }: ItemTileProps) {
+export function ItemTile({ entry, selected = false, equipped = false, onPress, width, contentMinHeight, onContentLayout }: ItemTileProps) {
   const { colors } = useGameTheme();
   const { t } = useTranslation();
   const item = findCatalogItem(entry.itemId);
@@ -35,31 +41,39 @@ export function ItemTile({ entry, selected = false, equipped = false, onPress }:
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={({ pressed }) => [styles.press, pressed ? styles.pressed : null]}
+      style={({ pressed }) => [width === undefined ? styles.press : { width }, pressed ? styles.pressed : null]}
     >
       <RarityFrame rarity={rarity} selected={selected} style={styles.frame}>
-        <View style={styles.top}>
-          {item ? <ItemGlyph slot={item.slot} rarity={rarity} /> : null}
-          {equipped ? (
-            <AppText variant="label" color={colors.sage}>
-              {t('equipment.equipped')}
+        {/* The outer box takes the grid's shared height; the inner one is measured at its natural height. */}
+        <View style={contentMinHeight ? { minHeight: contentMinHeight } : null}>
+          <View
+            style={styles.content}
+            onLayout={onContentLayout ? (event) => onContentLayout(event.nativeEvent.layout.height) : undefined}
+          >
+            <View style={styles.top}>
+              {item ? <ItemGlyph slot={item.slot} rarity={rarity} /> : null}
+              {equipped ? (
+                <AppText variant="label" color={colors.sage}>
+                  {t('equipment.equipped')}
+                </AppText>
+              ) : null}
+            </View>
+            <AppText variant="heading" numberOfLines={2}>
+              {name}
             </AppText>
-          ) : null}
+            {rarity ? <RarityLabel rarity={rarity} pips /> : null}
+            {item ? (
+              <AppText variant="caption" numberOfLines={2}>
+                {formatStatBonuses(item.statBonuses, t)}
+              </AppText>
+            ) : null}
+            {bonus ? (
+              <AppText variant="caption" color={colors.goldBright} numberOfLines={2}>
+                {bonus}
+              </AppText>
+            ) : null}
+          </View>
         </View>
-        <AppText variant="heading" numberOfLines={2}>
-          {name}
-        </AppText>
-        {rarity ? <RarityLabel rarity={rarity} pips /> : null}
-        {item ? (
-          <AppText variant="caption" numberOfLines={2}>
-            {formatStatBonuses(item.statBonuses, t)}
-          </AppText>
-        ) : null}
-        {bonus ? (
-          <AppText variant="caption" color={colors.goldBright} numberOfLines={2}>
-            {bonus}
-          </AppText>
-        ) : null}
       </RarityFrame>
     </Pressable>
   );
@@ -75,7 +89,11 @@ const styles = StyleSheet.create({
     opacity: motion.pressOpacity,
   },
   frame: {
+    flexGrow: 1,
     minHeight: 176,
+  },
+  content: {
+    gap: spacing.sm,
   },
   top: {
     flexDirection: 'row',

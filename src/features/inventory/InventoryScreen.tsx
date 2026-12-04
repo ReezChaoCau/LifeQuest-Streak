@@ -25,6 +25,8 @@ import { useLayoutMode } from '@/layout/useLayoutMode';
 import { useInventoryStore } from '@/stores/inventoryStore';
 import { createThemedStyles, spacing, useGameTheme } from '@/theme';
 
+const TILE_MIN_WIDTH = 160;
+
 function rarityOf(entry: InventoryEntry): ItemRarity | undefined {
   return entry.roll?.rarity ?? findCatalogItem(entry.itemId)?.rarity;
 }
@@ -42,6 +44,8 @@ export function InventoryScreen() {
   const [slotFilter, setSlotFilter] = useState<EquipmentSlot | 'all'>('all');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ message: string; failed: boolean } | null>(null);
+  const [gridWidth, setGridWidth] = useState(0);
+  const [tileHeights, setTileHeights] = useState<Record<string, number>>({});
 
   const worn = useMemo(
     () => new Set(inventory ? EQUIPMENT_SLOTS.flatMap((slot) => equippedEntry(inventory, slot)?.id ?? []) : []),
@@ -69,6 +73,12 @@ export function InventoryScreen() {
       </Screen>
     );
   }
+
+  // Even columns: as many tiles as fit at TILE_MIN_WIDTH, then share the row width out equally.
+  const columns = gridWidth > 0 ? Math.max(1, Math.floor((gridWidth + spacing.md) / (TILE_MIN_WIDTH + spacing.md))) : 0;
+  const tileWidth = columns > 0 ? Math.floor((gridWidth - 1 - spacing.md * (columns - 1)) / columns) : undefined;
+  // Every tile grows to the tallest visible tile's content, so nothing is cut and rows line up.
+  const tileHeight = bag.reduce((tallest, entry) => Math.max(tallest, tileHeights[entry.id] ?? 0), 0);
 
   const selected = inventory.entries.find((entry) => entry.id === selectedId);
   const totals = equippedGachaStats(inventory);
@@ -231,9 +241,20 @@ export function InventoryScreen() {
           <Button label={t('gachaScreen.open')} tone="secondary" onPress={() => router.push('/gacha')} />
         </Panel>
       ) : (
-        <View style={styles.grid}>
+        <View style={styles.grid} onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
           {bag.map((entry) => (
-            <ItemTile key={entry.id} entry={entry} selected={entry.id === selectedId} onPress={() => setSelectedId(entry.id)} />
+            <ItemTile
+              key={entry.id}
+              entry={entry}
+              selected={entry.id === selectedId}
+              onPress={() => setSelectedId(entry.id)}
+              width={tileWidth}
+              contentMinHeight={tileHeight || undefined}
+              onContentLayout={(height) => {
+                const rounded = Math.ceil(height);
+                setTileHeights((current) => (current[entry.id] === rounded ? current : { ...current, [entry.id]: rounded }));
+              }}
+            />
           ))}
         </View>
       )}
@@ -248,7 +269,6 @@ export function InventoryScreen() {
           <AppText variant="caption">{t('equipment.selectHint')}</AppText>
         </Panel>
       )}
-      {bonuses}
     </View>
   );
 
@@ -278,10 +298,12 @@ export function InventoryScreen() {
           main={
             <>
               {equipped}
+              {bonuses}
               {bagSection}
             </>
           }
           aside={aside}
+          stickyAside
         />
       )}
     </Screen>
