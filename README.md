@@ -106,7 +106,7 @@ src/
   locales/                en / vi
   layout/                 Breakpoints (mobile / tablet / desktop)
   theme/                  Tokens, fonts, typography
-docs/                     Product, rules, architecture, Android, screenshots
+docs/                     Product, rules, architecture, Android, screenshots, hackathon notes
 supabase/migrations/      Postgres schema, RLS, gacha, and streak integrations
 scripts/                  Game-rule and SQL integration checks
 ```
@@ -226,6 +226,8 @@ Full steps: [docs/ANDROID_BUILD.md](docs/ANDROID_BUILD.md).
 - [Game rules](docs/GAME_RULES.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Android build](docs/ANDROID_BUILD.md)
+- [Hackathon 6/12 team notes](docs/hackathon/HACKATHON_6_12.md)
+- [Business model & marketing notes](docs/hackathon/AI_SPINOFF_KINH_DOANH_TRUYEN_THONG.md)
 - [Supabase migrations](supabase/migrations/)
 - [Agent / contributor guide](Agent.md)
 
